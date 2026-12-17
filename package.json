@@ -10,7 +10,7 @@
     "check": "tsc --noEmit",
     "wasm": "python tools/build_wasm.py",
     "share": "vite preview web --outDir . --port 1430 --strictPort",
-    "test": "npm run wasm && node --test tests/share/viewer.test.mjs",
+    "test": "npm run wasm && node --test tests/share/viewer.test.mjs tests/overlay/tiletags.test.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

@@ -2,6 +2,7 @@
 
 import { ICON, LIGHT } from "./icons";
 import { gaugeSvg } from "./mark";
+import { threatTag } from "./tiletags";
 import type { ActivityState, Colour, FitStats, Layout, Presence, ThreatLevel, TileState } from "./types";
 
 const CORE: Record<Colour, string> = { green: "#4fd08a", orange: "#f39a2b", red: "#ff5d50" };
@@ -245,7 +246,7 @@ export class TileView {
     const p = m.presence;
     el.classList.toggle("docked", !!p?.docked);
     const t = this.q<HTMLElement>(".threat");
-    const level = m.threat && m.threat !== "unknown" ? m.threat : "";
+    const level = threatTag(m.threat, !!m.intel);
     if (t.dataset.level !== level) {
       t.dataset.level = level;
       // QUIET reads "SYSTEM" over "QUIET" (owner, 2026-12-14).

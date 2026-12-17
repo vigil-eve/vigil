@@ -55,6 +55,8 @@ boards and this file differ, **this file wins**.
    - the **threat level** of the system: QUIET green, ACTIVE amber, DANGER red; nothing while
      unknown. QUIET reads **SYSTEM** over **QUIET** in two small lines, QUIET set larger to the
      same width as SYSTEM, without making the line taller (owner, 2026-12-14).
+     While an INTEL tag shows, QUIET is not shown, so the name keeps its room (an alt tile's
+     name line holds little); ACTIVE and DANGER always show (owner, 2026-12-17).
 3. **Second line**: the ship type (ESI when signed in, else the logs, else the copied fit);
    until known, the system. The hover shows the system, and "Docked in …" for a signed-in
    character.
