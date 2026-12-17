@@ -1,0 +1,131 @@
+# Vigil — External Mapper window spec
+
+Decided by the owner, 2026-12-13. Spec approved the same day; step 0 passed; built the same day
+(this file follows the build).
+
+## Why
+The pilot copies probe scanner results in EVE, pastes them into their group's chain mapper (a
+website: Wanderer, Pathfinder, Tripwire or another) and fixes connections there. The External
+Mapper window shows that website inside Vigil's overlay, so there is no app to switch to.
+
+## What it is, and is not
+- A Vigil window that shows the **real mapper web page** at the URL the pilot gives in Settings.
+  All the mapper's own tools work there: paste signatures, hole types, EOL, mass, notes. Any
+web-based mapper works, including self-hosted ones at their own address: that is why the address
+is a setting.
+- **Vigil reads nothing from the page**, uses no mapper API and stores no mapper key. It only
+  shows the page. The page's own sign-in (cookies) is kept in a data folder for this window only.
+- **Not now (phase 2)**: any mapper API, map keys, sending Vigil's probe copies to the mapper, or
+  mapper data on the travel window.
+- **The owner's OK for this window's network use** (CLAUDE.md "ask before a network call"): the
+  page loads the mapper site and EVE's sign-in pages. Vigil itself makes no call for it.
+
+## Settings › 7 · External Mapper
+New section after D-Scan. The final order is 1 EVE sign-in, 2 Characters, 3 Overlay look,
+4 Voice, 5 Intel, 6 D-Scan, **7 External Mapper**, 8 Fits, 9 Files and data, 10 About.
+
+| Row | Type | Default | Notes |
+|---|---|---|---|
+| Mapper URL | text | empty | The address of the pilot's mapper (their map's link on Wanderer, their group's Pathfinder or Tripwire). Must start with `https://`; otherwise a short red line: "The address must start with https://". Saved on Enter. |
+| (info) | info | — | "Vigil shows this page only; it reads nothing from it." |
+
+Removed by the owner, 2026-12-14: the Open row (the main tile's edge tab opens the window) and the
+Sign out row (the pilot signs out on the mapper page itself).
+
+## Opening it: the edge tab on the main tile
+- Changed by the owner, 2026-12-14: no longer in the gear menu (there is no gear menu now: the gear
+  opens Settings and Quit is a corner button, `TILES.md`).
+- A thin cyan **edge tab** on the outside of the main tile's right edge, next to the icon column
+  (not in the icon grid; alt tiles never have it). It widens a little on hover and shows M A P
+  stacked; tooltip "External mapper". Full look and sizes: `TILES.md`, main tile item 9.
+- A click opens the window, or closes it if it is open. The tab stays lit while it is open.
+- **Shown only when a valid Mapper URL is set** (owner, 2026-12-14); with none, the main tile has
+  no tab. Emptying the URL removes it (and closes the window).
+- Nothing else changes: what the window does and its security rules are as below.
+
+## The window
+- **Remembers** whether it was open, its place and its size. It reopens at the next start, like
+  the travel and context windows.
+- **Movable and resizable while unlocked.** Locked (the main tile's lock): no moving, no resizing.
+- **Steps aside** with the overlay (every client minimized, or EVE not in front with "Hide when
+  EVE is not in front" on). The show/hide hotkey hides it too. While the pilot works in the
+  mapper, Vigil is in front, so it stays.
+- **Not see-through**: the page has its own background, and the opacity sliders don't apply.
+- **Takes the keyboard** when the pilot clicks into it, unlike Vigil's other windows. A click on
+  EVE gives focus back to EVE as usual.
+- **Header strip** in Vigil's style: "EXTERNAL MAPPER", the site's host name (e.g.
+  `wanderer.ltd`), ← back, ⟳ reload, × close. The header is Vigil's own local page; the mapper is
+  a second, separate web view under it in the same window. See the choice below.
+- If the URL changes in Settings, the open window loads the new URL.
+- **Sign-in kept between runs**: the window has its own persistent web data folder,
+  `%APPDATA%\app.vigil.overlay\mapper-webview\`, separate from Vigil's other windows. Vigil
+  has no sign-out button (removed 2026-12-14): the pilot signs out on the mapper page.
+
+## Security (must have)
+1. **The remote page gets no access to Vigil**: no Tauri IPC, no commands, no events.
+   - The mapper web view's label (`mapper-page`) is in no capability. Vigil's capability lists its
+     own windows by name, with no wildcard and no `remote` URL entry.
+   - Tauri 2 also refuses IPC from any remote origin that no capability names.
+   - **Checks**: a test reads every capability file and fails if one names `mapper-page`, uses a
+     wildcard window, or has a `remote` entry. A live check runs in step 1: script in the mapper
+     page tries Vigil's IPC and must be refused.
+2. **Navigation stays on the mapper's host** (the Mapper URL's host name) **plus
+   `login.eveonline.com`** (EVE's sign-in).
+   - Any other link or redirect is blocked in the window and opened in the pilot's default
+     browser instead.
+   - Links that open a new window follow the same rule: allowed hosts load in the same window,
+     others open in the default browser.
+3. **No downloads.** No file pickers.
+   - Camera, microphone, notification, location and every other permission request from the page
+     is denied.
+   - **Except reading the clipboard**: that is left to WebView2's own question to the pilot, so a
+     mapper's "paste" button can still work (changed while building, 2026-12-13). Pasting with
+     Ctrl+V needs no permission at all.
+4. **No developer tools** in release builds.
+5. **The URL is a setting, not a secret.** Cookies and tokens are never read by Vigil and never
+   logged.
+
+## CLAUDE.md rules
+- **Rule 1** (no input to EVE): unchanged. The pilot pastes into the mapper page themselves.
+- **Rule 6** (clipboard): unchanged. Vigil reads only copies made while an EVE window is in front;
+  copies made in the External Mapper window are not EVE copies and are ignored.
+- **A new line in CLAUDE.md** describes this window and what it may and may not do.
+
+## Choices made (owner, 2026-12-13)
+1. **Header strip: (a) a Vigil header and the mapper in one window.** There are two web views in
+   one window: the header is Vigil's own page, and the mapper fills the rest. This uses Tauri's
+   `unstable` feature switch for multi-webview windows (a switch, not a new dependency). The
+   other option, Windows' own title bar, was not chosen.
+2. **Camera, microphone and notification prompts are denied by a handler on WebView2's permission
+   event.** This uses `webview2-com` as a direct dependency: Tauri already uses it, at the same
+   version, so nothing new is downloaded.
+
+## Step 0: the sign-in test, passed 2026-12-13
+- **The test**: a temporary window (not committed) opened a self-hosted mapper in a Tauri
+  web view with its own persistent data folder.
+- **Sign-in**: the owner signed in with EVE inside the web view. It worked, and after a Vigil
+  restart the window was still signed in (no new trip to EVE's login).
+- **Sites**: the sign-in passed through only two hosts, the mapper's and `login.eveonline.com`,
+  so the navigation rule above is enough.
+- **Security**: script in the mapper page tried Vigil's IPC and was refused ("not allowed"), as
+  the security rules require.
+
+## How it is built
+- **The window** (`src-tauri/src/mapper.rs`) is made when opened and closed when closed, so
+  nothing loads while it is shut. It has two web views:
+  - `mapper-bar`: Vigil's own `mapper.html`, the header and a 4 px frame, the whole window;
+  - `mapper-page`: the remote page, laid over the inside (30 px down, 4 px in).
+- **Moving and resizing**: the header moves the window; the frame's edges and corners resize
+  it. Both only while unlocked.
+- **The header's permissions** come from its own capability, `capabilities/mapper-bar.json`,
+  named by web view label. A capability named by window would reach the page too.
+- **Stepping aside**: the log loop tells the Rust side when the overlay steps aside, and the
+  window hides and shows with it. The hotkey hides it too.
+- **A new address**: the window closes and opens again on it, so the navigation rule always
+  uses the current host.
+- **Tests** (`mapper.rs`):
+  - the URL must be https with a host;
+  - the navigation rule;
+  - the page's place inside the window;
+  - **no capability reaches the mapper page**: no capability names the window or the page, none
+    uses a wildcard, none allows a remote URL, and the header has its own, by web view label.

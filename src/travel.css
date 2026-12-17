@@ -1,0 +1,219 @@
+/* Travel window, from the design canvas (Travel.dc.html, layout C). 18% opaque panel. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+#panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 1px solid #3a4a50;
+  border-radius: 6px;
+  background: rgba(10, 16, 20, var(--bg-alpha, 0.18));
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  color: #d9e4e7;
+  overflow: hidden;
+  user-select: none;
+}
+body.aside #panel { visibility: hidden; }
+
+#head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9fb0b5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  cursor: move;
+}
+body.locked #head { cursor: default; }
+#head .spacer { flex: 1; }
+#head button {
+  all: unset;
+  cursor: pointer;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #a9b8bc;
+}
+#head button:hover { color: #ffffff; }
+#head #trips.lit { color: #f5d76e; }
+#head #fit { font-size: 10px; letter-spacing: 0.1em; }
+/* Known-space numbers: one at a time. */
+#stats { display: flex; margin-right: 6px; }
+#stats[hidden] { display: none; }
+#head #stats button { font-size: 9px; letter-spacing: 0.1em; padding: 0 4px; color: #6f8085; }
+#head #stats button.lit { color: #d9e4e7; }
+#head #stats button:hover { color: #ffffff; }
+/* A J-space tile's red kill badge opens zKillboard. */
+[data-zk] { cursor: pointer; }
+#head #close { display: flex; align-items: center; }
+#pct {
+  min-width: 34px;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #c7d3d6;
+}
+
+#view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  cursor: grab;
+}
+#view.panning { cursor: grabbing; }
+#map { display: block; width: 100%; height: 100%; }
+/* Region map zoomed out: dots only, no names. */
+#map.far .lbl, #mini-map.far .lbl { display: none; }
+/* Characters not on the picture, one line at the bottom. */
+#others {
+  position: absolute;
+  left: 10px;
+  right: 22px;
+  bottom: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #a9b8bc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+#empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #a9b8bc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+#grip {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+#grip svg { display: block; }
+body.locked #grip { display: none; }
+
+/* Mini view: the space the main left, lower-left corner of the travel window. */
+#mini {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 190px;
+  height: 130px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 1px solid #3a4a50;
+  border-radius: 5px;
+  background: rgba(10, 16, 20, 0.35);
+  overflow: hidden;
+  cursor: grab;
+}
+#mini[hidden] { display: none; }
+#mini.panning { cursor: grabbing; }
+#mini-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  padding: 0 13px 0 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9fb0b5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  cursor: default;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#mini-head #mini-title { overflow: hidden; text-overflow: ellipsis; }
+#mini-head .spacer { flex: 1; }
+#mini-head button {
+  all: unset;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #a9b8bc;
+  display: flex;
+  align-items: center;
+}
+#mini-head button:hover { color: #ffffff; }
+#mini-view { position: relative; flex: 1; min-height: 0; }
+#mini-map { display: block; width: 100%; height: 100%; }
+#mini-grip {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  cursor: nesw-resize;
+}
+#mini-grip svg { display: block; }
+body.locked #mini-grip { display: none; }
+/* Folded to the header (double click on it). */
+body.folded #panel > :not(#head) { display: none; }
+body.folded #head { border-bottom: none; }
+
+/* Route (milestone 4 step 3): destination box, Shortest/Safer, route line, SET IN EVE. */
+#routebar { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 6px 0 10px; font-size: 11px; border-bottom: 1px solid #2a383d; color: #a9b8bc; white-space: nowrap; overflow: hidden; }
+#routebar .arrow { color: #f5d76e; font-weight: 700; }
+#routebar .spacer { flex: 1; }
+#dest { all: unset; width: 120px; padding: 0 4px; border-bottom: 1px solid #3a4a50; color: #e6eef0; font-size: 11px; cursor: text; }
+#dest::placeholder { color: #6f8085; }
+#dest:focus { border-bottom-color: #f5d76e; }
+#routebar button { all: unset; cursor: pointer; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #a9b8bc; border: 1px solid #3a4a50; border-radius: 3px; line-height: 14px; }
+#routebar button:hover { color: #ffffff; border-color: #8a979b; }
+#routebar button:disabled { opacity: 0.4; cursor: default; }
+#routebar #prefer.safer { color: #4fd08a; border-color: #4fd08a; }
+#routebar #rclear { border: none; font-size: 11px; }
+#routeinfo { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#routeinfo .low { color: #f39a2b; } #routeinfo .null { color: #ff5d50; } #routeinfo .ok { color: #4fd08a; }
+#eve-note { color: #6f8085; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+#eve-note.bad { color: #f39a2b; } #eve-note.good { color: #4fd08a; }
+/* Route safety. */
+#warn { color: #f39a2b; font-weight: 600; cursor: default; }
+#routebar #avoid.on { color: #f39a2b; border-color: #f39a2b; }
+/* Thera/Turnur shortcut line under the route bar. */
+#shortcut { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px 0 10px; font-size: 10.5px; border-bottom: 1px solid #2a383d; color: #a9b8bc; white-space: nowrap; overflow: hidden; }
+#shortcut[hidden] { display: none; }
+#shortcut .tag { color: #f5d76e; font-weight: 700; letter-spacing: 0.06em; }
+#shortcut b { color: #e6eef0; font-weight: 600; }
+#shortcut .dim { color: #6f8085; }
+#shortcut .bad { color: #f39a2b; }
+#shortcut button { all: unset; margin-left: auto; padding: 0 6px; border: 1px solid #f5d76e; border-radius: 3px; color: #f5d76e; font-size: 10px; font-weight: 700; cursor: pointer; }
+#shortcut #sc-stop { border-color: #3a4a50; color: #a9b8bc; }
+/* Right-click menu on the map. */
+#ctx { position: absolute; z-index: 5; min-width: 140px; padding: 4px 0; border: 1px solid #3a4a50; border-radius: 4px; background: rgba(10, 16, 20, 0.95); font-size: 11px; cursor: default; }
+#ctx[hidden] { display: none; }
+#ctx .title { padding: 2px 10px 4px; color: #8a979b; font-size: 10px; letter-spacing: 0.08em; }
+#ctx button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 3px 10px; color: #d9e4e7; cursor: pointer; }
+#ctx button:hover { background: rgba(245, 215, 110, 0.15); color: #ffffff; }
+#ctx .note { padding: 3px 10px; color: #8a979b; }
+[data-sys] { cursor: context-menu; }
+
+/* Settings: no flashing; placement mode (every frame bright and movable). */
+body.no-flash *, body.no-flash *::before, body.no-flash *::after { animation: none !important; transition: none !important; }
+body.placing #panel { border-color: #f5d76e; box-shadow: 0 0 0 1px #f5d76e, 0 0 12px rgba(245, 215, 110, 0.45); }

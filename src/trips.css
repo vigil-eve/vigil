@@ -1,0 +1,109 @@
+/* Trip log window (milestone 5 step 2): trip list on the left, the report on the right.
+   A reading window, so more opaque than the travel and context windows. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+#panel {
+  position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box;
+  border: 1px solid #3a4a50; border-radius: 6px; background: rgba(10, 16, 20, 0.88);
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif; color: #d9e4e7; overflow: hidden; user-select: none;
+}
+body.aside #panel { visibility: hidden; }
+#head { display: flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 6px 0 9px; border-bottom: 1px solid #22303a; cursor: move; white-space: nowrap; }
+body.locked #head { cursor: default; }
+#title { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #e6eef0; }
+#sub { font-size: 10px; color: #8a979b; overflow: hidden; text-overflow: ellipsis; }
+#head .spacer { flex: 1; }
+#head button { all: unset; cursor: pointer; display: flex; align-items: center; padding: 0 4px; line-height: 20px; color: #a9b8bc; }
+#head button:hover { color: #ffffff; }
+body.folded #main { display: none; }
+
+#main { flex: 1; display: flex; min-height: 0; }
+#list { width: 170px; flex: none; overflow-y: auto; border-right: 1px solid #22303a; }
+#report { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12px; }
+#timeline { flex: 1; overflow-y: auto; padding: 6px 10px 16px; }
+#list::-webkit-scrollbar, #timeline::-webkit-scrollbar { width: 6px; }
+#list::-webkit-scrollbar-thumb, #timeline::-webkit-scrollbar-thumb { background: #2a383d; border-radius: 3px; }
+
+/* TIMELINE | MAP */
+#tabs { display: flex; gap: 2px; padding: 4px 10px 0; border-bottom: 1px solid #22303a; flex: none; }
+#tabs button, #chips button { all: unset; cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #8a979b; }
+#tabs button { padding: 2px 8px 4px; }
+#tabs button:hover, #chips button:hover { color: #ffffff; }
+#tabs button.lit { color: #f5d76e; box-shadow: inset 0 -2px 0 #f5d76e; }
+#report[hidden], #mapbox[hidden], #timeline[hidden] { display: none; }
+#tabs .spacer { flex: 1; }
+#tabs button#export.lit { color: #f5d76e; box-shadow: none; }
+
+/* EXPORT: hide my characters, SAVE, then where it went. */
+#exportbar { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid #22303a; font-size: 11px; color: #a9b8bc; flex: none; flex-wrap: wrap; }
+#exportbar[hidden] { display: none; }
+#exportbar label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+#exportbar input { margin: 0; accent-color: #f5d76e; }
+#exportbar button { all: unset; cursor: pointer; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 0 6px; line-height: 15px; border: 1px solid #f5d76e; border-radius: 3px; color: #f5d76e; }
+#exportbar button:hover { color: #ffffff; border-color: #ffffff; }
+#exportbar button:disabled { opacity: 0.5; cursor: default; }
+#saved .ok { color: #4fd08a; }
+#saved .bad { color: #ff5d50; }
+#saved a { color: #6fb7ff; cursor: pointer; margin-left: 4px; }
+#saved a:hover { text-decoration: underline; }
+
+/* The map: chips (one per space visited), then the picture. */
+#mapbox { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 10px; flex: none; }
+#chips button { font-size: 9px; letter-spacing: 0.06em; padding: 0 6px; line-height: 15px; border: 1px solid #3a4a50; border-radius: 3px; }
+#chips button.lit { color: #f5d76e; border-color: #f5d76e; }
+#view { position: relative; flex: 1; min-height: 0; cursor: grab; }
+#view.panning { cursor: grabbing; }
+#map { display: block; width: 100%; height: 100%; }
+#map.far .lbl { display: none; }
+#map [data-sys], #map [data-box] { cursor: pointer; }
+#map-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6f8085; pointer-events: none; }
+#fit { all: unset; position: absolute; right: 8px; top: 6px; cursor: pointer; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; padding: 0 6px; line-height: 15px; border: 1px solid #3a4a50; border-radius: 3px; color: #8a979b; background: rgba(10, 16, 20, 0.8); }
+#fit:hover { color: #ffffff; border-color: #8a979b; }
+
+.trip { padding: 6px 8px; border-bottom: 1px solid #1a252b; cursor: pointer; font-size: 11px; color: #a9b8bc; }
+.trip:hover { background: rgba(255, 255, 255, 0.04); }
+.trip.sel { background: rgba(245, 215, 110, 0.08); box-shadow: inset 2px 0 0 #f5d76e; }
+.trip .date { color: #e6eef0; font-weight: 600; font-size: 12px; }
+.trip .live { color: #4fd08a; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; margin-left: 4px; }
+.trip .dim { color: #6f8085; }
+.trip .del { margin-top: 3px; }
+.trip button { all: unset; cursor: pointer; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 0 5px; border: 1px solid #3a4a50; border-radius: 3px; color: #8a979b; line-height: 14px; margin-right: 4px; }
+.trip button:hover { color: #ffffff; border-color: #8a979b; }
+.trip button.yes { color: #ff5d50; border-color: #ff5d50; }
+
+.empty { color: #6f8085; padding: 12px; font-size: 12px; }
+.sum { color: #a9b8bc; font-size: 11px; margin-bottom: 8px; }
+.sum b { color: #e6eef0; font-weight: 600; }
+.chars { margin-bottom: 6px; font-size: 11px; }
+.chars span { margin-right: 10px; }
+
+.stay { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 3px; cursor: pointer; white-space: nowrap; }
+.stay:hover { background: rgba(255, 255, 255, 0.05); }
+.stay.open { background: rgba(255, 255, 255, 0.06); }
+.stay .t { color: #8a979b; font-size: 11px; width: 34px; flex: none; }
+.stay .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.stay .sys { font-weight: 600; color: #e6eef0; }
+.stay .sec { font-size: 10px; }
+.stay .via { font-size: 10px; color: #6f8085; }
+.stay .len { font-size: 10px; color: #6f8085; }
+.stay .badges { margin-left: auto; display: flex; gap: 4px; }
+.badge { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; padding: 0 4px; border: 1px solid #3a4a50; border-radius: 3px; line-height: 13px; color: #a9b8bc; }
+.badge.quiet { color: #4fd08a; border-color: #4fd08a; }
+.badge.active { color: #f39a2b; border-color: #f39a2b; }
+.badge.danger, .badge.red { color: #ff5d50; border-color: #ff5d50; }
+.route { padding: 2px 4px 2px 44px; color: #f5d76e; font-size: 11px; }
+
+.card { margin: 2px 0 6px 44px; padding: 5px 8px; border-left: 2px solid #2a383d; font-size: 11.5px; color: #c4d0d3; user-select: text; }
+.card div { margin: 2px 0; }
+.card .k { color: #8a979b; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; margin-right: 6px; }
+.card .warn { color: #f39a2b; }
+.card a { color: #6fb7ff; cursor: pointer; text-decoration: none; }
+.card a:hover { text-decoration: underline; }
+
+#grip { position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; cursor: nwse-resize; }
+#grip svg { display: block; }
+body.locked #grip { display: none; }
+
+/* Settings: no flashing; placement mode (every frame bright and movable). */
+body.no-flash *, body.no-flash *::before, body.no-flash *::after { animation: none !important; transition: none !important; }
+body.placing #panel { border-color: #f5d76e; box-shadow: 0 0 0 1px #f5d76e, 0 0 12px rgba(245, 215, 110, 0.45); }

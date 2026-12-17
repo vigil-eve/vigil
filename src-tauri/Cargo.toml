@@ -1,0 +1,42 @@
+[package]
+name = "vigil"
+version = "0.1.0"
+description = "Vigil: a desktop copilot overlay for EVE Online"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log-reader = { path = "../crates/log-reader" }
+rules = { path = "../crates/rules" }
+intel = { path = "../crates/intel" }
+copies = { path = "../crates/copies" }
+threat = { path = "../crates/threat" }
+share = { path = "../crates/share" }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "gzip", "rustls"] }
+tauri-plugin-opener = "2"
+# EVEShipFit (MIT): ship shield, armor and hull from a copied fit.
+esf-dogma-engine = "15.3"
+esf-data = "15.3"
+esf-format = "15.3"
+# Optional EVE sign-in (milestone 4 step 0): PKCE, token check, Windows Credential Manager.
+sha2 = "0.11"
+base64 = "0.23"
+getrandom = "0.4"
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
+keyring = "4.2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "vorbis"] }
+tauri-plugin-updater = { version = "2.14.1", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+# The External Mapper window: deny WebView2 permission requests (same version Tauri uses).
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Threading"] }

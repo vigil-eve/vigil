@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vigil external mapper</title>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./mapper.css">
+</head>
+<body>
+<div id="frame">
+  <header id="head">
+    <span id="title">EXTERNAL MAPPER</span><span id="host"></span>
+    <span class="spacer"></span>
+    <button type="button" id="back" title="Back" aria-label="Back">←</button>
+    <button type="button" id="reload" title="Reload" aria-label="Reload">⟳</button>
+    <button type="button" id="close" title="Close the external mapper" aria-label="Close">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </header>
+</div>
+<!-- Resize by the frame's edges and corners while unlocked (the mapper page fills the inside). -->
+<span class="edge" data-dir="North"></span>
+<span class="edge" data-dir="South"></span>
+<span class="edge" data-dir="West"></span>
+<span class="edge" data-dir="East"></span>
+<span class="edge" data-dir="NorthWest"></span>
+<span class="edge" data-dir="NorthEast"></span>
+<span class="edge" data-dir="SouthWest"></span>
+<span class="edge" data-dir="SouthEast"></span>
+<script type="module" src="./mapper.ts"></script>
+</body>
+</html>

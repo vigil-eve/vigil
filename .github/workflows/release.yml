@@ -1,0 +1,126 @@
+# Builds a release from a version tag (vX.Y.Z) and puts it in a DRAFT release; the owner checks it
+# and publishes it by hand. Never runs on pull requests.
+#
+# build (Windows): tests first, then the signed installer and its updater signature. It holds the
+#   updater key but its token can only read the repository.
+# publish (Linux): latest.json, SHA256SUMS.txt, a build attestation for each file, the draft.
+#   Only this job can write (the release) and attest.
+#
+# Third-party actions are pinned to a full commit hash; the version is in the comment.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: The tag is on main and matches the version
+        shell: bash
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "the tag is not on main"; exit 1; }
+          python tools/release.py version "$GITHUB_REF_NAME"
+
+      - name: Rust
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+
+      - name: npm packages
+        run: npm ci
+
+      # The EVEShipFit data, as the local build (checked against npm's sha512).
+      - name: EVEShipFit data
+        run: python tools/fetch_esf_data.py
+
+      - name: Tests
+        shell: bash
+        run: |
+          cargo test --workspace --locked
+          python tools/test_fixtures.py data/fixtures data/patterns/vigil_log_patterns.json
+          npm test
+          npx --no-install tsc --noEmit
+
+      # Stops if a shipped crate or npm package has a licence that can't ship with AGPL-3.0.
+      - name: Licences file
+        shell: bash
+        run: |
+          cargo install cargo-about --version 0.9.3 --locked --features cli
+          python tools/build_licences.py
+
+      - name: Build the signed installer
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          args: --config src-tauri/tauri.release.conf.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: target/release/bundle/nsis/Vigil_*_x64-setup.exe*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: ${{ runner.temp }}/release
+
+      - name: latest.json, SHA256SUMS.txt and the release notes
+        run: python3 tools/release.py files "$RUNNER_TEMP/release" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
+
+      # GitHub only makes attestations for public repositories on this plan.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/*
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Vigil $version" --notes-file "$RUNNER_TEMP/release-notes.md"

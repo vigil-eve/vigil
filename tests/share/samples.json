@@ -1,0 +1,376 @@
+{
+  "all_words": {
+    "fleets": [
+      "Capital escalation",
+      "Black ops drop",
+      "Tackle gang",
+      "Gate camp",
+      "Wormhole hunter gang",
+      "Cloaked hunter",
+      "Doctrine fleet with EWAR",
+      "Doctrine fleet",
+      "Nano roam",
+      "Industry or PvE"
+    ],
+    "lines": [
+      "No ships, structures only.",
+      "No ships on scan.",
+      "One ship. Could be bait.",
+      "Small group of 9.",
+      "Medium gang of 9.",
+      "Large gang of 9 with logistics: they plan to stay.",
+      "Large gang of 9.",
+      "Fleet of 9.",
+      "Logi 9% of the fleet: heavily supported, hard to break.",
+      "Logi 9% of the fleet: can hold a fight.",
+      "Logi 9% of the fleet: light support.",
+      "Tackle and a bubble: getting out will be hard."
+    ],
+    "signals": [
+      [
+        "BLOPS",
+        "Black Ops",
+        "high"
+      ],
+      [
+        "CAPITAL",
+        "Capital",
+        "high"
+      ],
+      [
+        "HIC",
+        "Heavy Interdictor",
+        "high"
+      ],
+      [
+        "DICTOR",
+        "Interdictor",
+        "high"
+      ],
+      [
+        "T3C",
+        "Strategic Cruiser",
+        "medium"
+      ],
+      [
+        "RECON",
+        "Force Recon",
+        "medium"
+      ],
+      [
+        "COMMAND",
+        "Command Ship",
+        "medium"
+      ],
+      [
+        "COVERT",
+        "Covert Hunter",
+        "medium"
+      ],
+      [
+        "COMBAT",
+        "Combat ships",
+        "medium"
+      ],
+      [
+        "LOGI BS",
+        "Logistics Battleship",
+        "low"
+      ],
+      [
+        "LOGI",
+        "Logistics",
+        "low"
+      ]
+    ]
+  },
+  "dscan": {
+    "link": "https://vigil-eve.github.io/vigil/share/#v1.d.ATwAw_8Bvt8exYvkDg4MAAAABwAFCwACAAEEAgHbXQEABAGm6gECAAgByooBCAAKAdNdAgACAAQEAQMCBA4KDwM",
+    "summary": "Vigil d-scan: 14 ships · tackle gang · HIC ×1, Loki ×2, Machariel ×8, Guardian ×2 · DANGER",
+    "text": "11995\tSecret Item 0\tOnyx\t1000 km\r\n29990\tSecret Item 0\tLoki\t1000 km\r\n29990\tSecret Item 1\tLoki\t1001 km\r\n11987\tSecret Item 0\tGuardian\t1000 km\r\n11987\tSecret Item 1\tGuardian\t1001 km\r\n17738\tSecret Item 0\tMachariel\t1000 km\r\n17738\tSecret Item 1\tMachariel\t1001 km\r\n17738\tSecret Item 2\tMachariel\t1002 km\r\n17738\tSecret Item 3\tMachariel\t1003 km\r\n17738\tSecret Item 4\tMachariel\t1004 km\r\n17738\tSecret Item 5\tMachariel\t1005 km\r\n17738\tSecret Item 6\tMachariel\t1006 km\r\n17738\tSecret Item 7\tMachariel\t1007 km\r\n22544\tSecret Item 0\tHulk\t1000 km\r\n30028\tSecret Item 0\tCombat Scanner Probe I\t1000 km\r\n30028\tSecret Item 1\tCombat Scanner Probe I\t1001 km\r\n30028\tSecret Item 2\tCombat Scanner Probe I\t1002 km\r\n30028\tSecret Item 3\tCombat Scanner Probe I\t1003 km\r\n33475\tSecret Item 0\tMobile Tractor Unit\t1000 km\r\n26468\tSecret Item 0\tRifter Wreck\t1000 km\r\n26468\tSecret Item 1\tRifter Wreck\t1001 km\r\n26468\tSecret Item 2\tRifter Wreck\t1002 km\r\n26468\tSecret Item 3\tRifter Wreck\t1003 km\r\n26468\tSecret Item 4\tRifter Wreck\t1004 km\r\n26468\tSecret Item 5\tRifter Wreck\t1005 km\r\n26468\tSecret Item 6\tRifter Wreck\t1006 km\r\n",
+    "words": {
+      "conditions": [
+        [
+          "Combat Scanner Probe ×4",
+          "someone may be hunting"
+        ],
+        [
+          "Mobile Tractor Unit + 7 wrecks",
+          "a site was just run"
+        ]
+      ],
+      "fleet": "Tackle gang",
+      "lines": [
+        "Medium gang of 14.",
+        "Logi 15% of the fleet: light support."
+      ],
+      "signals": [
+        [
+          "HIC",
+          "Heavy Interdictor",
+          [
+            [
+              "Onyx",
+              1
+            ]
+          ]
+        ],
+        [
+          "T3C",
+          "Strategic Cruiser",
+          [
+            [
+              "Loki",
+              2
+            ]
+          ]
+        ],
+        [
+          "COMBAT",
+          "Combat ships",
+          [
+            [
+              "Machariel",
+              8
+            ]
+          ]
+        ],
+        [
+          "LOGI",
+          "Logistics",
+          [
+            [
+              "Guardian",
+              2
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "dscan_hidden": {
+    "link": "https://vigil-eve.github.io/vigil/share/#v1.d.ATgAx_8Avt8eDgwAAAAHAAULAAIAAQQCAdtdAQAEAabqAQIACAHKigEIAAoB010CAAIABAQBAwIEDgoPAw"
+  },
+  "local": {
+    "dangerous": 11,
+    "link": "https://vigil-eve.github.io/vigil/share/#v1.l.bZLPa9RAFMeTbLJTW1narbQ32btlm5fJZGYQDyroTQSDB_GSZBIQior2H1jFKlQP0h5KRQRBUVpRsCKIrQWtv6q3HnpxtxSFSsH9JVtFBKet63SLc5jD5_u-b76PN_pMaffc8OfMrg5L79Y0rW3iWylvpEyfcJL14_ODuYNnzp3NcWZjLtHzR6W8Zpq-R71tKkg0Prm0oRJwW1WXSnRxaJ-umz5w0qVEsG1bkuJUMa_JVxlmrU4gEs1d2nRivN2J8ceadEqREtrqdLBE5canvGGYPgfeqtpUImNhdrzf9F3b7dkQ9w8MnApOR3GOc9lc4jsz6zrY8D9d4u7X75br6PfPRg0NVS_UUGNqrYJWJm_WUeX6wyq6_X61ilZqhToaGZkuo8U3a2U0_2uqjG4VRmuo_KxQQV-vXq6g6YnFKppdul9Ddx-8rKPvNz5U0MKLL1Wky02kLMOwdCttoFRbm57SdLklTd-8Nc0wNA1Zfw-yTHnS6bQ5bJ58bJy4lj3-NuNfaT_W2Hnkh3m40HuoaBxYzex9kmX3evqXd_Q_7eqbz_S96tgzpveOtXeOWqmsL-c8OjCYc1wGgkYC3K4mwnYQxsRj9F8RBipArgiYKhI8TGwRgiKJHeHYiVSN4wUhjolQrUHY3AUhnM4mESSJQmqTLSUR9UIQnmociIQznmCVh9EIBAnAVnOA6wgah6ACscAJWcBA9XacmJOQb7XFlMjgckDVPGGJByRZ_0rNTDFxCQ44YBUTA5NvBqrISahLEsbB-QM",
+    "pilots": [
+      [
+        2121835718,
+        "Tst Plt 2481d7cd14",
+        [
+          523,
+          92
+        ],
+        true,
+        true,
+        "T595"
+      ],
+      [
+        2120072445,
+        "Tst Plt 30abe5687",
+        [
+          307,
+          90
+        ],
+        true,
+        false,
+        "T676"
+      ],
+      [
+        2118170758,
+        "Tst Plt 317d115818",
+        [
+          2317,
+          86
+        ],
+        true,
+        false,
+        "T514"
+      ],
+      [
+        2115885686,
+        "Tst Plt 3d9bf0db1",
+        [
+          1864,
+          84
+        ],
+        true,
+        false,
+        "T195"
+      ],
+      [
+        2120701544,
+        "Tst Plt 3f0c3e2c8",
+        [
+          1288,
+          83
+        ],
+        true,
+        false,
+        "T514"
+      ],
+      [
+        2116798704,
+        "Tst Plt 26ab3e5d4",
+        [
+          1654,
+          78
+        ],
+        true,
+        false,
+        "T838"
+      ],
+      [
+        2117788962,
+        "Tst Plt 1d0941dd2",
+        [
+          632,
+          71
+        ],
+        true,
+        false,
+        "T676"
+      ],
+      [
+        2120251752,
+        "Tst Plt d5fcb705",
+        [
+          2945,
+          70
+        ],
+        true,
+        false,
+        "T676"
+      ],
+      [
+        2112833939,
+        "Tst Plt 1dc76b1d6",
+        [
+          350,
+          66
+        ],
+        true,
+        false,
+        "T838"
+      ],
+      [
+        2113790936,
+        "Tst Plt 3adf989f3",
+        [
+          1899,
+          59
+        ],
+        true,
+        true,
+        "T595"
+      ],
+      [
+        2112699851,
+        "Tst Plt 387c1d5a10",
+        [
+          2357,
+          56
+        ],
+        true,
+        false,
+        "T838"
+      ],
+      [
+        2118451359,
+        "Tst Plt 2142d7eb11",
+        [
+          2856,
+          47
+        ],
+        false,
+        false,
+        "T133"
+      ],
+      [
+        2113953135,
+        "Tst Plt 8a2b8a815",
+        [
+          1250,
+          47
+        ],
+        false,
+        false,
+        "T676"
+      ],
+      [
+        2114045545,
+        "Tst Plt 22e95b910",
+        [
+          2231,
+          44
+        ],
+        false,
+        false,
+        "T757"
+      ],
+      [
+        2117473725,
+        "Tst Plt 2e753f0317",
+        [
+          1867,
+          44
+        ],
+        false,
+        false,
+        "T514"
+      ],
+      [
+        2118807616,
+        "Tst Plt 3f8f615f19",
+        [
+          1476,
+          43
+        ],
+        false,
+        true,
+        "T919"
+      ],
+      [
+        2121324198,
+        "Tst Plt 1e5453a913",
+        [
+          152,
+          23
+        ],
+        false,
+        true,
+        "T919"
+      ],
+      [
+        2115177972,
+        "Tst Plt 1318214a9",
+        [
+          1304,
+          16
+        ],
+        false,
+        true,
+        "T595"
+      ],
+      [
+        2117689300,
+        "Tst Plt 2f745f8912",
+        [
+          660,
+          3
+        ],
+        false,
+        false,
+        "T514"
+      ]
+    ],
+    "summary": "Vigil Local: 20 · 11 dangerous · 5 in WH groups · biggest: [T676] ×4",
+    "total": 20,
+    "wh": 5
+  },
+  "local_big": {
+    "link": "https://vigil-eve.github.io/vigil/share/#v1.l.rVNpVxNnFL5JJnNBgbAI1OIGdalVM5lMZquttue0tp5-8Jw2tef0g7b6oT-gf4CU4pIiaim7gqwiUEVBUCouPaVVXKmAdcFgBA7IMkssqBHoO5PaX9Cbc5In9733uc_73BnL-cCSzh8G4w7Y1m5P3Q5HLMBfeTTnBKS8bo8M_Vn5DNgpryDx8LvviRNslFeSPVDZWMIYWCR4bGjWabVQXg_LQkGpjwGr1SvAviczJgsvclAcLjBZOIGFv1v3MkZecMsQbAk7gaa8sihBbcdzJ1hJjcsNj3u-Y6wUYRc4OK9O_KtGgNDUC6cVbV5ehhOTL51W0ipyPFy6lcUAKRdcLPTqRQzQNi8ngt8_4jTSblYCrXXcZPdIMmTWlZraBc4NVytyzUkSK8PR_kzGYJdEaJt75rQaYiQOfHcHzVaRWPBHhea0Gq2iDMMtReZUltA3TxYzhhpJ5KHj1rA51kMuO569izF6WVmAc-WHzXrOJcHAUyKHGOIhuD2Qa-ZFToKGyYDTSvK8zENZ44zJI_AeuFc1Z1rPcS5QhkoZQxvPszCSPUpqiCECtJQ_JpQ2r1uCm6cmTBbOLULno6DJwrpk6KsKmiys7IKs4lDkhjwPP5YORhYrCJDrzzbN4XgJuny7GYOd88DlS88iggUPPKw6xBhb84guuNj00gkWwz8BCn_ZE9mazMJP9_WI3xy5eFPArBFEAQ505Znbl4nMnK4pc_uiJEFCeVEpQ0pYHk7oJYyxehGOZhs5ltBVjhk5iWiq_8tAHiKpe8JALHF5LGwgmexk8oaB3G43hHvNU46FfdMG4shjeOGaWUdW_fBpCWPzEv2nOg3AuqBk1uyU3OCvNqcSpzNVcxa5cs9FE7k8sOm2mqXhqfJcFYP5ZxS8PlOv4vGKcQ0bW27rOH61T8ODd-pCWHj2eAjH6qYUvPN8WsPy0kEFa2_tDmFjw7CC93r6dZxqmVax7-RTDc9Odmv4c7aqY21Nu4LH7g3omFl_UsMTfeRrzyhp6_q1XMF2tVrF4tGGEP45MKRgx5FCUtLdGMKq_bMaak2Kjk-6exVs-W1fCCt672o4c6ZDwar6Eh1zc4jw7_NqdXxwsyaEeUUPNewfqFQxK69Gw8OZh1SsOTikYkd7l456R0jH8pHrCubc3aPjaM5uFSvPZYWwtbA6hGHtvoLhcEDHKzkPdGw6vT-EE31BFe8MFuo47T-to7r3hY7aTLOO_c3ndcy-UKZhQ_C0irVlU2RaJ5nW2nZRwfGGYwpWF9Sp-Mh_TUcLebtsdprCqOh582Ni4xyW-ISYxPikBckpqa8tfJ1OW7R4CS5dlp7xhnV51Iq4lasy3rQsW_3Wmri1jth1qyxOxsW6uViwgBlWsAEFdhoAAaIwGmBe5GC-cUYixiikI7lYguLAbkBHPECC3Qy0v_pFfPUXCcT_jsw0RdHkYwQdQXQEU9TVpJ1XknbeTt5xPXlHferXNSlfjVLbG1O3dTu21dHbMh1f5tu-CFFbb1q35to_vxznbaO9c5bPimM-HY7e8u0W34LNgcTNBQkf18V-9M2mI_EfPqA-8Ke-n215L5C00Re90U9v6LFs6LW86096Z1fy-rp5629EvV2QIo8kSsW06EPBR7ubU9h8Bzs7nwk61jXZ17UlrG20rqlKWV3rWPmcWtlNr2iiVrTGLK-lMxqojANR6Zcs6Z-kV8UtPZO4uCBh0XTsorLktJNJaUftaeMxC-F_iX8A",
+    "total": 400
+  }
+}

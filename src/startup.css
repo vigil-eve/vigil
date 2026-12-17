@@ -1,0 +1,113 @@
+/* Start-up screen, from the design canvas ("Start-up screen — revision 2"). */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0a0d10;
+  overflow: hidden;
+}
+.card {
+  box-sizing: border-box;
+  width: 560px;
+  height: 590px;
+  border: 1px solid #3a4a50;
+  border-radius: 8px;
+  background: rgba(10, 16, 20, 0.94);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: #d9e4e7;
+  user-select: none;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #22303a;
+  cursor: default;
+}
+.name { font-size: 26px; font-weight: 700; letter-spacing: 0.22em; color: #e6eef0; line-height: 30px; }
+.version { font-size: 11px; color: #8a979b; letter-spacing: 0.06em; }
+.spacer { flex: 1; align-self: stretch; }
+.countdown { font-size: 10px; color: #5d6f75; }
+.body { flex: 1; padding: 2px 22px 0; }
+h2 { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #9fb0b5; margin: 14px 0 6px; }
+.checks, .news { list-style: none; margin: 0; padding: 0; }
+.check { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+/* Six to eight checks (every warning at once): closer together, so the window still fits them. */
+.checks:has(.check:nth-child(6)) .check { padding: 0; }
+.checks:has(.check:nth-child(7)) .check { line-height: 16px; }
+.checks:has(.check:nth-child(7)) ~ .boxes { margin-top: 10px; }
+.checks:has(.check:nth-child(8)) .check { line-height: 15px; }
+.body:has(.check:nth-child(8)) h2 { margin: 10px 0 4px; }
+.check .sign { width: 12px; font-weight: 700; flex: none; }
+.check.ok .sign { color: #4fd08a; }
+.check.warn .sign { color: #f39a2b; }
+.check .detail { color: #5d6f75; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news li { color: #c7d3d6; }
+.news #updated { color: #4fd08a; font-weight: 600; }
+.body:has(#updated:not([hidden])) h2 { margin: 8px 0 3px; }
+.body:has(#updated:not([hidden])) .boxes { margin-top: 8px; }
+.news li::before { content: "• "; }
+/* Support and Discord side by side, the same height; support alone takes the full width. */
+.boxes { display: flex; gap: 12px; margin-top: 16px; }
+.support, .discord { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; }
+.support {
+  flex: 55 1 0;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid #2f7a52;
+  border-radius: 6px;
+  background: rgba(79, 208, 138, 0.06);
+}
+.support-title { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #4fd08a; }
+.support p { margin: 6px 0 0; }
+.support p:last-of-type { margin-bottom: 10px; }
+.support button { margin-top: auto; }
+.support b { color: #e6eef0; }
+/* Discord's brand rules: the logo as supplied, scaled in proportion, with clear space around it. */
+.discord {
+  flex: 45 1 0;
+  align-items: center;
+  padding: 14px 12px 12px;
+  border: 1px solid #5865f2;
+  border-radius: 6px;
+  background: #171a2e;
+  text-align: center;
+}
+.discord[hidden] { display: none; }
+.discord img { display: block; width: 140px; height: auto; margin-bottom: 12px; }
+.discord p { margin: 0; }
+.discord .join { font-weight: 600; color: #ffffff; }
+.discord .about { margin: 1px 0 10px; font-size: 11px; line-height: 15px; color: #e0e3ff; opacity: 0.8; }
+.discord button { margin-top: auto; }
+.blurple { background: #5865f2; color: #ffffff; }
+.blurple:hover { box-shadow: 0 0 0 1px #e0e3ff; }
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-top: 1px solid #22303a;
+}
+/* The trademark notice: its own line under the buttons. */
+.notice { order: 1; flex-basis: 100%; font-size: 10px; color: #5d6f75; line-height: 13px; }
+button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+button:focus-visible { outline: 1px solid #8fe0b4; outline-offset: 2px; }
+.ghost { border: 1px solid #8a979b; color: #d9e4e7; }
+.ghost:hover { border-color: #d9e4e7; }
+.ghost.small { border-color: #3a4a50; color: #8a979b; }
+.primary { background: #e6eef0; color: #071013; }
+.primary:hover { background: #ffffff; }

@@ -1,0 +1,24 @@
+# Dependabot: security updates only (owner, 2026-12-16).
+# A limit of 0 turns routine version updates off. Security updates have their own limit and still
+# open pull requests, once they are turned on in Settings > Advanced Security.
+# "schedule" is required by GitHub, but only version updates use it.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+
+  # "/" means .github/workflows for this one.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

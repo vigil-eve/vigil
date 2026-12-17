@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://esi.evetech.net; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0d10">
+<meta name="description" content="A D-scan or Local analysis shared from Vigil, a free copilot for EVE Online.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vigil">
+<meta property="og:title" content="Vigil share">
+<meta property="og:description" content="A D-scan or Local analysis shared from Vigil, a free copilot for EVE Online.">
+<title>Vigil share</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="share.css">
+</head>
+<body>
+<div id="panel">
+  <header id="head">
+    <h1><span id="kind">SHARE</span> <span id="where"></span></h1>
+    <span id="when"></span>
+  </header>
+  <div id="bar" hidden>
+    <span id="cue" role="status"></span>
+    <button type="button" id="share" title="Copy this page's link">SHARE</button>
+    <button type="button" id="summary" title="Copy one line for EVE or Discord chat">COPY SUMMARY</button>
+  </div>
+  <main id="body">
+    <noscript>This page needs JavaScript: the analysis is inside the link, and the page unpacks it.</noscript>
+  </main>
+  <details id="make">
+    <summary>Paste your d-scan or Local</summary>
+    <textarea id="paste" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your d-scan or Local" placeholder="In EVE: click the d-scan results or the Local member list, Ctrl+A, Ctrl+C. Then paste here."></textarea>
+    <p id="said" role="status"></p>
+    <div id="choices">
+      <label>System <input id="system" list="systems" autocomplete="off" spellcheck="false" placeholder="optional, shown in the link"></label>
+      <datalist id="systems"></datalist>
+      <span id="spaces" hidden>
+        <label><input type="radio" name="space" id="wormhole" checked> wormhole</label>
+        <label><input type="radio" name="space" id="known"> known space</label>
+      </span>
+    </div>
+    <button type="button" id="go" disabled>ANALYSE</button>
+  </details>
+  <footer id="foot">
+    <p><a href="https://github.com/vigil-eve/vigil/releases" rel="noopener noreferrer">Made with Vigil — free EVE copilot</a></p>
+    <p>This page stores nothing; the data is in the link.</p>
+    <p>EVE Online® and Fenris Creations™ and all related logos and other elements are trademarks of Fenris Creations. © Fenris Creations (formerly CCP hf.). All rights reserved. Vigil is an independent tool and is not affiliated with or endorsed by Fenris Creations.</p>
+  </footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

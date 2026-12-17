@@ -1,0 +1,380 @@
+//! The Online features gate (docs/design/SETTINGS.md, "Online features"; PRIVACY.md): the only
+//! place in Vigil that makes a network request. Every request goes through `Client`, which
+//! refuses:
+//! - a request Vigil makes by itself (`Why::Background`) while the switch is off;
+//! - any address whose host is not in `HOSTS`. Each of them is in PRIVACY.md.
+//!
+//! A new call needs the owner's OK, a PRIVACY.md entry and a test (CLAUDE.md). The tests below
+//! fail if an HTTP client is used anywhere else.
+
+use reqwest::blocking::{RequestBuilder, Response};
+use std::io::Read;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+/// How Vigil names itself to the services it asks (ESI and zKillboard want a contact).
+pub const USER_AGENT: &str = "Vigil/0.1.0 (+https://github.com/vigil-eve; flailleeve@gmail.com)";
+
+/// The only hosts Vigil talks to, over https (`*`: any name before the rest). GitHub serves
+/// the updates: github.com sends on to its file servers, on githubusercontent.com.
+pub const HOSTS: [&str; 6] =
+    ["esi.evetech.net", "zkillboard.com", "api.eve-scout.com", "login.eveonline.com", "github.com", "*.githubusercontent.com"];
+/// A whole download may take this long.
+const FILE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+
+/// Who asked for a request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// Vigil itself: refused while the switch is off.
+    Background,
+    /// The pilot, with a click, at that moment (signing in or out with EVE): not gated.
+    Click,
+}
+
+/// Why there is no answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoAnswer {
+    /// The switch is off: nothing was sent, or the answer was thrown away.
+    Off,
+    /// Network trouble, or an address that is not allowed.
+    Failed,
+}
+
+/// The switch. Off until the settings are read, so nothing can go out before that.
+pub struct Gate(AtomicBool);
+
+static GATE: Gate = Gate::new();
+
+impl Gate {
+    pub const fn new() -> Gate {
+        Gate(AtomicBool::new(false))
+    }
+
+    pub fn set(&self, on: bool) {
+        self.0.store(on, Ordering::SeqCst);
+    }
+
+    pub fn on(&self) -> bool {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    fn lets(&self, why: Why) -> bool {
+        why == Why::Click || self.on()
+    }
+}
+
+/// Follows the setting.
+pub fn set(on: bool) {
+    GATE.set(on);
+}
+
+/// Online features are on.
+pub fn on() -> bool {
+    GATE.on()
+}
+
+fn allowed(url: &reqwest::Url) -> bool {
+    url.scheme() == "https" && url.host_str().is_some_and(|h| HOSTS.iter().any(|p| p.strip_prefix('*').map_or(h == *p, |end| h.ends_with(end))))
+}
+
+/// The HTTP client every part of Vigil uses.
+pub struct Client {
+    http: reqwest::blocking::Client,
+    gate: &'static Gate,
+    allowed: fn(&reqwest::Url) -> bool,
+}
+
+impl Client {
+    pub fn new() -> Option<Client> {
+        Client::with(&GATE, allowed)
+    }
+
+    fn with(gate: &'static Gate, allowed: fn(&reqwest::Url) -> bool) -> Option<Client> {
+        let redirects = reqwest::redirect::Policy::custom(move |a| {
+            if a.previous().len() < 10 && allowed(a.url()) { a.follow() } else { a.stop() }
+        });
+        let http = reqwest::blocking::Client::builder()
+            .user_agent(USER_AGENT)
+            .timeout(Duration::from_secs(20))
+            .redirect(redirects)
+            .build()
+            .ok()?;
+        Some(Client { http, gate, allowed })
+    }
+
+    pub fn get(&self, url: impl AsRef<str>) -> Request<'_> {
+        Request { client: self, builder: self.http.get(url.as_ref()) }
+    }
+
+    pub fn post(&self, url: impl AsRef<str>) -> Request<'_> {
+        Request { client: self, builder: self.http.post(url.as_ref()) }
+    }
+}
+
+pub struct Request<'a> {
+    client: &'a Client,
+    builder: RequestBuilder,
+}
+
+impl Request<'_> {
+    pub fn header(self, name: &str, value: &str) -> Self {
+        Request { builder: self.builder.header(name, value), ..self }
+    }
+
+    pub fn bearer(self, token: &str) -> Self {
+        Request { builder: self.builder.bearer_auth(token), ..self }
+    }
+
+    pub fn body(self, body: String) -> Self {
+        Request { builder: self.builder.body(body), ..self }
+    }
+
+    /// Sends it, if the gate lets it through. Switched off while waiting: the answer is thrown
+    /// away.
+    pub fn send(self, why: Why) -> Result<Reply, NoAnswer> {
+        let gate = self.client.gate;
+        let reply = self.start(why).map(Reply::read);
+        if !gate.lets(why) {
+            return Err(NoAnswer::Off);
+        }
+        reply
+    }
+
+    /// A file of at most `limit` bytes. Switched off on the way: the download stops.
+    pub fn send_file(self, why: Why, limit: u64) -> Result<Vec<u8>, NoAnswer> {
+        let gate = self.client.gate;
+        let mut r = Request { builder: self.builder.timeout(FILE_TIMEOUT), ..self }.start(why)?;
+        if !r.status().is_success() {
+            return Err(NoAnswer::Failed);
+        }
+        let (mut file, mut part) = (Vec::new(), [0u8; 64 * 1024]);
+        loop {
+            let n = r.read(&mut part);
+            if !gate.lets(why) {
+                return Err(NoAnswer::Off);
+            }
+            match n {
+                Ok(0) => return Ok(file),
+                Ok(n) if file.len() as u64 + n as u64 <= limit => file.extend_from_slice(&part[..n]),
+                _ => return Err(NoAnswer::Failed),
+            }
+        }
+    }
+
+    fn start(self, why: Why) -> Result<Response, NoAnswer> {
+        let Client { http, gate, allowed } = self.client;
+        if !gate.lets(why) {
+            return Err(NoAnswer::Off);
+        }
+        let request = self.builder.build().map_err(|_| NoAnswer::Failed)?;
+        if !allowed(request.url()) {
+            return Err(NoAnswer::Failed);
+        }
+        http.execute(request).map_err(|_| NoAnswer::Failed)
+    }
+}
+
+/// An answer, read to its end.
+#[derive(Debug)]
+pub struct Reply {
+    pub status: u16,
+    headers: reqwest::header::HeaderMap,
+    pub body: String,
+}
+
+impl Reply {
+    fn read(r: Response) -> Reply {
+        let (status, headers) = (r.status().as_u16(), r.headers().clone());
+        Reply { status, headers, body: r.text().unwrap_or_default() }
+    }
+
+    pub fn ok(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    pub fn header(&self, name: &str) -> Option<String> {
+        self.headers.get(name).and_then(|v| v.to_str().ok()).map(str::to_owned)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::net::TcpListener;
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicUsize;
+
+    /// A local server that counts connections; `before` runs before each answer.
+    fn server(before: impl Fn() + Send + 'static) -> (String, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let asked = Arc::new(AtomicUsize::new(0));
+        let n = asked.clone();
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                n.fetch_add(1, Ordering::SeqCst);
+                let _ = s.read(&mut [0u8; 2048]);
+                before();
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nhi");
+            }
+        });
+        (url, asked)
+    }
+
+    #[test]
+    fn nothing_goes_out_while_the_switch_is_off() {
+        static G: Gate = Gate::new();
+        let (url, asked) = server(|| {});
+        let c = Client::with(&G, |_| true).unwrap();
+        assert_eq!(c.get(&url).send(Why::Background).err(), Some(NoAnswer::Off), "off until the settings are read");
+        assert_eq!(c.post(&url).body("x".into()).send(Why::Background).err(), Some(NoAnswer::Off));
+        assert_eq!(asked.load(Ordering::SeqCst), 0, "no connection at all");
+        assert_eq!(c.get(&url).send(Why::Click).unwrap().body, "hi", "a click is not gated");
+        G.set(true);
+        assert!(c.get(&url).send(Why::Background).unwrap().ok(), "on at once");
+        assert_eq!(asked.load(Ordering::SeqCst), 2);
+        G.set(false);
+        assert_eq!(c.get(&url).send(Why::Background).err(), Some(NoAnswer::Off), "off at once");
+        assert_eq!(asked.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn an_answer_that_comes_after_switching_off_is_thrown_away() {
+        static G: Gate = Gate::new();
+        G.set(true);
+        let (url, asked) = server(|| G.set(false));
+        let c = Client::with(&G, |_| true).unwrap();
+        assert_eq!(c.get(&url).send(Why::Background).err(), Some(NoAnswer::Off));
+        assert_eq!(asked.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_download_stops_when_switched_off_and_has_a_limit() {
+        static G: Gate = Gate::new();
+        let (url, _) = server(|| {});
+        let c = Client::with(&G, |_| true).unwrap();
+        assert_eq!(c.get(&url).send_file(Why::Background, 10).err(), Some(NoAnswer::Off), "never started");
+        G.set(true);
+        assert_eq!(c.get(&url).send_file(Why::Background, 10).unwrap(), b"hi");
+        assert_eq!(c.get(&url).send_file(Why::Background, 1).err(), Some(NoAnswer::Failed), "too big");
+
+        // Half the file comes, then the switch goes off, then the rest would come.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let _ = s.read(&mut [0u8; 2048]);
+            let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\nhi");
+            G.set(false);
+            let _ = s.write_all(b"ho");
+        });
+        assert_eq!(c.get(&url).send_file(Why::Background, 10).err(), Some(NoAnswer::Off));
+    }
+
+    #[test]
+    fn only_the_listed_hosts_over_https() {
+        let ok = |u: &str| allowed(&reqwest::Url::parse(u).unwrap());
+        assert!(ok("https://esi.evetech.net/universe/ids/"));
+        assert!(ok(crate::updater::LATEST) && ok("https://release-assets.githubusercontent.com/x"));
+        for bad in ["https://evilgithubusercontent.com/", "https://gist.github.com/", "http://github.com/", "http://esi.evetech.net/", "https://example.com/", "https://esi.evetech.net.example.com/", "https://esi.evetech.net@example.com/"] {
+            assert!(!ok(bad), "{bad}");
+        }
+        static G: Gate = Gate::new();
+        G.set(true);
+        let (url, asked) = server(|| {});
+        assert_eq!(Client::with(&G, allowed).unwrap().get(&url).send(Why::Background).err(), Some(NoAnswer::Failed));
+        assert_eq!(asked.load(Ordering::SeqCst), 0);
+    }
+
+    /// PRIVACY.md and the gate name the same hosts, and the same sign-in permissions.
+    #[test]
+    fn privacy_md_lists_every_service() {
+        let text = include_str!("../../PRIVACY.md");
+        let coded = |s: &str| s.split('`').skip(1).step_by(2).map(str::to_owned).collect::<Vec<_>>();
+        let mut hosts: Vec<String> =
+            text.lines().filter(|l| l.starts_with("| **")).filter_map(|l| Some(coded(l.split('|').nth(1)?))).flatten().collect();
+        hosts.sort();
+        let mut expected = HOSTS.map(str::to_owned);
+        expected.sort();
+        assert_eq!(hosts, expected);
+        let mut scopes: Vec<String> = coded(text).into_iter().filter(|c| c.starts_with("esi-")).collect();
+        scopes.sort();
+        let mut expected = crate::sso::SCOPES.map(str::to_owned);
+        expected.sort();
+        assert_eq!(scopes, expected);
+    }
+
+    /// The installer shows the short version. Plain ASCII without backslashes or braces: the MSI
+    /// build turns it into RTF without escaping anything.
+    #[test]
+    fn the_installer_shows_the_privacy_page() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(conf["bundle"]["licenseFile"], "installer/privacy-and-licence.txt");
+        assert_eq!(conf["bundle"]["resources"]["../PRIVACY.md"], "PRIVACY.md");
+        let text = include_str!("../installer/privacy-and-licence.txt");
+        assert!(text.is_ascii() && !text.contains(['\\', '{', '}']));
+        for word in ["ESI", "zKillboard", "EVE-Scout", "GitHub", "EVE's login", "Online features", "PRIVACY.md"] {
+            assert!(text.contains(word), "{word}");
+        }
+    }
+
+    fn files(dir: &Path, ext: &str, out: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                files(&p, ext, out);
+            } else if p.extension().is_some_and(|x| x == ext) {
+                out.push(p);
+            }
+        }
+    }
+
+    /// No HTTP client, socket or page request anywhere but here: a call that goes around the
+    /// gate fails this test.
+    #[test]
+    fn no_network_call_goes_around_the_gate() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut rust = Vec::new();
+        files(&root.join("src-tauri").join("src"), "rs", &mut rust);
+        files(&root.join("crates"), "rs", &mut rust);
+        assert!(rust.len() > 30);
+        for p in rust.iter().filter(|p| !p.ends_with("src/online.rs")) {
+            let text = std::fs::read_to_string(p).unwrap().replace("\r\n", "\n");
+            // Test modules may play a server or a browser on this PC.
+            let code = text.split("#[cfg(test)]\nmod ").next().unwrap();
+            for word in [
+                "reqwest", "ureq", "hyper", "isahc", "curl::", "TcpStream::connect", "UdpSocket", "WinHttp", "WinInet", "URLDownload",
+                "tauri_plugin_http", "tauri_plugin_updater", "tauri_plugin_websocket", "process::Command",
+            ] {
+                // updater.rs may use the plugin to check and run an installer, never to fetch one.
+                if word == "tauri_plugin_updater" && (p.ends_with("src/updater.rs") || p.ends_with("src/main.rs")) {
+                    continue;
+                }
+                assert!(!code.contains(word), "{word} in {}: use online::Client", p.display());
+            }
+            for word in [".check()", ".download(", "download_and_install"] {
+                assert!(!code.contains(word), "{word} in {}: the updater plugin's own requests", p.display());
+            }
+            // An outside page in a window: the External Mapper only (opened by the pilot).
+            assert!(!code.contains("WebviewUrl::External") || p.ends_with("src/mapper.rs"), "{}", p.display());
+        }
+        // The windows' own pages: no request from them, and the CSP would refuse one (a link that
+        // waits for a click is fine).
+        let mut pages = Vec::new();
+        files(&root.join("src"), "ts", &mut pages);
+        files(&root.join("src"), "html", &mut pages);
+        assert!(pages.len() > 20);
+        for p in &pages {
+            let text = std::fs::read_to_string(p).unwrap();
+            for word in ["fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "src=\"http", "url(http", "@import"] {
+                assert!(!text.contains(word), "{word} in {}", p.display());
+            }
+        }
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let csp = conf["app"]["security"]["csp"].as_str().unwrap();
+        assert!(csp.contains("default-src 'self'") && csp.contains("connect-src ipc: http://ipc.localhost"));
+        assert!(!csp.contains("https:"), "no outside address in the CSP");
+    }
+}

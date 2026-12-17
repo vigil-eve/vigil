@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vigil</title>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./startup.css">
+</head>
+<body>
+<main class="card">
+  <header class="head" data-tauri-drag-region>
+    <span id="mark" data-tauri-drag-region></span>
+    <div data-tauri-drag-region>
+      <div class="name" data-tauri-drag-region>VIGIL</div>
+      <div class="version" id="version" data-tauri-drag-region>for EVE Online</div>
+    </div>
+    <span class="spacer" data-tauri-drag-region></span>
+    <span class="countdown" id="countdown" data-tauri-drag-region></span>
+  </header>
+
+  <section class="body">
+    <h2>READY CHECK</h2>
+    <ul class="checks" id="checks"><li class="check"><span class="sign">·</span><span>Checking…</span></li></ul>
+
+    <h2>WHAT'S NEW</h2>
+    <ul class="news">
+      <li id="updated" hidden></li>
+      <li>First preview of Vigil</li>
+      <li>Report bugs and ideas <span id="news-discord" hidden>on Discord or </span>to <b>FlailleEVE@gmail.com</b></li>
+      <li>Fly Safe o7!</li>
+    </ul>
+
+    <div class="boxes">
+      <div class="support">
+        <div class="support-title">SUPPORT VIGIL</div>
+        <p>Vigil is free and open source.</p>
+        <p>ISK donations are appreciated in game to <b>Flaille</b>.</p>
+        <button type="button" class="ghost" id="copy">COPY NAME FOR DONATION</button>
+      </div>
+      <!-- Discord's official logo, as supplied: never redraw, recolour or crop it (STARTUP.md). -->
+      <div class="discord" id="discord" hidden>
+        <img src="./assets/brand/Discord-Logo-White.png" width="140" alt="Discord" draggable="false">
+        <p class="join">Join Vigil's community</p>
+        <p class="about">Tips, updates, bug reports and ideas</p>
+        <button type="button" class="blurple" id="join">JOIN THE DISCORD</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="notice">EVE Online® and Fenris Creations™ and all related logos and other elements are trademarks of Fenris Creations. © Fenris Creations (formerly CCP hf.). All rights reserved.<br>Vigil is an independent tool and is not affiliated with or endorsed by Fenris Creations.</span>
+    <span class="spacer"></span>
+    <button type="button" class="ghost small" id="quit">QUIT</button>
+    <button type="button" class="primary" id="start">START</button>
+  </footer>
+</main>
+<script type="module" src="./startup.ts"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vigil trips</title>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./trips.css">
+</head>
+<body>
+<div id="panel">
+  <header id="head">
+    <span id="title">TRIP LOG</span>
+    <span id="sub"></span>
+    <span class="spacer"></span>
+    <button type="button" id="close" title="Close the trip log" aria-label="Close">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </header>
+  <div id="main">
+    <aside id="list"></aside>
+    <section id="report">
+      <div id="tabs">
+        <button type="button" data-tab="timeline">TIMELINE</button>
+        <button type="button" data-tab="map">MAP</button>
+        <span class="spacer"></span>
+        <button type="button" id="export" title="Save this trip as one HTML file">EXPORT</button>
+      </div>
+      <div id="exportbar" hidden>
+        <label><input type="checkbox" id="hide"> Hide my characters</label>
+        <button type="button" id="save">SAVE</button>
+        <span id="saved"></span>
+      </div>
+      <div id="timeline"></div>
+      <div id="mapbox" hidden>
+        <div id="chips"></div>
+        <div id="view">
+          <svg id="map" xmlns="http://www.w3.org/2000/svg"><g id="world"></g></svg>
+          <div id="map-empty"></div>
+          <button type="button" id="fit" title="Fit the map to the window">FIT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <span id="grip" title="Drag to resize">
+    <svg width="12" height="12" viewBox="0 0 12 12"><path d="M11 4L4 11M11 8L8 11" stroke="#5d6f75" stroke-width="1.3"/></svg>
+  </span>
+</div>
+<script type="module" src="./trips.ts"></script>
+</body>
+</html>

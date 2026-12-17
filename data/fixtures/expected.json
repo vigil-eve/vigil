@@ -1,0 +1,506 @@
+{
+ "files": [
+  {
+   "file": "Gamelogs/20261201_180000_90000001.txt",
+   "kind": "game",
+   "listener": "Test Pilot Alpha",
+   "characterId": "90000001",
+   "lines": [
+    {
+     "signal": "undock",
+     "groups": {
+      "system": "Jita"
+     }
+    },
+    {
+     "signal": "undocking_wait",
+     "groups": {
+      "seconds": "8"
+     }
+    },
+    {
+     "signal": null,
+     "groups": {}
+    },
+    {
+     "signal": "gate_jump",
+     "groups": {
+      "from": "Jita",
+      "to": "Perimeter"
+     }
+    },
+    {
+     "signal": "autopilot",
+     "groups": {
+      "action": "jumping to",
+      "system": "Urlen"
+     }
+    },
+    {
+     "signal": "autopilot",
+     "groups": {
+      "action": "disabled"
+     }
+    },
+    {
+     "signal": "fleet_warp",
+     "groups": {
+      "pilot": "Test Pilot Bravo"
+     }
+    },
+    {
+     "signal": "regroup",
+     "groups": {
+      "pilot": "Test Pilot Bravo"
+     }
+    },
+    {
+     "signal": "stop",
+     "groups": {}
+    },
+    {
+     "signal": "speed",
+     "groups": {
+      "speed": "120"
+     }
+    },
+    {
+     "signal": "hole_info",
+     "groups": {}
+    },
+    {
+     "signal": "hole_info",
+     "groups": {}
+    },
+    {
+     "signal": "phenomena",
+     "groups": {}
+    },
+    {
+     "signal": "decloak",
+     "groups": {
+      "object": "Fullerite-C84"
+     }
+    },
+    {
+     "signal": "drones",
+     "groups": {
+      "target": "Guristas Annihilator"
+     }
+    },
+    {
+     "signal": "dmg_npc",
+     "groups": {
+      "amount": "87",
+      "source": "Guristas Annihilator",
+      "quality": "Smashes"
+     }
+    },
+    {
+     "signal": "dmg_out",
+     "groups": {
+      "amount": "350",
+      "deflected": "120",
+      "quality": "Hits"
+     }
+    },
+    {
+     "signal": "dmg_out",
+     "groups": {
+      "target": "Guristas Annihilator"
+     }
+    },
+    {
+     "signal": "miss_in",
+     "groups": {
+      "attacker": "Guristas Annihilator"
+     }
+    },
+    {
+     "signal": "bounty",
+     "groups": {
+      "isk": "1,250,000"
+     }
+    },
+    {
+     "signal": "dmg_pilot",
+     "groups": {
+      "pilot": "Hostile One",
+      "corp": "HOSTL",
+      "ship": "Loki",
+      "quality": "Penetrates"
+     }
+    },
+    {
+     "signal": "dmg_pilot",
+     "groups": {
+      "pilot": "Hostile Two",
+      "alliance": "XALLY",
+      "ship": "Sabre"
+     }
+    },
+    {
+     "signal": "scram",
+     "groups": {}
+    },
+    {
+     "signal": "disrupt",
+     "groups": {}
+    },
+    {
+     "signal": "tackle_out",
+     "groups": {}
+    },
+    {
+     "signal": "tackle_out",
+     "groups": {}
+    },
+    {
+     "signal": "blocked",
+     "groups": {}
+    },
+    {
+     "signal": "bubble",
+     "groups": {
+      "metres": "20000.0",
+      "source": "Warp Disrupt Probe"
+     }
+    },
+    {
+     "signal": "bubble",
+     "groups": {
+      "owner": "Hostile Two"
+     }
+    },
+    {
+     "signal": "jam",
+     "groups": {
+      "module": "Multispectral ECM II"
+     }
+    },
+    {
+     "signal": "neut",
+     "groups": {
+      "amount": "120",
+      "module": "Heavy Energy Neutralizer II"
+     }
+    },
+    {
+     "signal": "neut_out",
+     "groups": {
+      "amount": "45"
+     }
+    },
+    {
+     "signal": "nos",
+     "groups": {
+      "amount": "18",
+      "dir": "from"
+     }
+    },
+    {
+     "signal": "nos",
+     "groups": {
+      "amount": "22",
+      "dir": "to"
+     }
+    },
+    {
+     "signal": "reps",
+     "groups": {
+      "kind": "shield boosted",
+      "dir": "by"
+     }
+    },
+    {
+     "signal": "reps",
+     "groups": {
+      "kind": "armor repaired",
+      "dir": "to"
+     }
+    },
+    {
+     "signal": "cap_chain",
+     "groups": {
+      "amount": "351",
+      "dir": "by"
+     }
+    },
+    {
+     "signal": "boosts",
+     "groups": {
+      "count": "5"
+     }
+    },
+    {
+     "signal": "boosts",
+     "groups": {
+      "count": "1"
+     }
+    },
+    {
+     "signal": "mining",
+     "groups": {
+      "units": "1250",
+      "ore": "Fullerite-C50"
+     }
+    },
+    {
+     "signal": "mining",
+     "groups": {
+      "units": "15"
+     }
+    },
+    {
+     "signal": "hold_full",
+     "groups": {
+      "module": "Gas Cloud Scoop II"
+     }
+    },
+    {
+     "signal": "depleted",
+     "groups": {}
+    },
+    {
+     "signal": "reload",
+     "groups": {
+      "seconds": "10"
+     }
+    },
+    {
+     "signal": "no_ammo",
+     "groups": {}
+    },
+    {
+     "signal": "cap_low",
+     "groups": {
+      "need": "600",
+      "have": "212"
+     }
+    },
+    {
+     "signal": "decloak",
+     "groups": {
+      "object": "Mobile Observatory"
+     }
+    },
+    {
+     "signal": "hole_closed",
+     "groups": {}
+    },
+    {
+     "signal": "dock_denied",
+     "groups": {}
+    },
+    {
+     "signal": "docking",
+     "groups": {}
+    },
+    {
+     "signal": "docking",
+     "groups": {
+      "seconds": "6"
+     }
+    },
+    {
+     "signal": null,
+     "groups": {}
+    },
+    {
+     "signal": "space_info",
+     "groups": {
+      "faction": "Guristas Pirates"
+     }
+    },
+    {
+     "signal": "space_info",
+     "groups": {
+      "security": "-0.4"
+     }
+    },
+    {
+     "signal": "selfd",
+     "groups": {
+      "ship": "Tengu"
+     }
+    },
+    {
+     "signal": "selfd_other",
+     "groups": {
+      "pilot": "Hostile One"
+     }
+    },
+    {
+     "signal": "selfd_done",
+     "groups": {}
+    },
+    {
+     "signal": "clone",
+     "groups": {}
+    },
+    {
+     "signal": "eject",
+     "groups": {}
+    },
+    {
+     "signal": "fleet_boss",
+     "groups": {}
+    },
+    {
+     "signal": "fleet",
+     "groups": {
+      "pilot": "Test Pilot Bravo"
+     }
+    },
+    {
+     "signal": "social",
+     "groups": {
+      "pilot": "Hostile One"
+     }
+    },
+    {
+     "signal": "disconnect",
+     "groups": {}
+    },
+    {
+     "signal": "downtime",
+     "groups": {}
+    },
+    {
+     "signal": "cloak_state",
+     "groups": {}
+    },
+    {
+     "signal": "jumping",
+     "groups": {}
+    },
+    {
+     "signal": "navy",
+     "groups": {
+      "pilot": "Hostile One"
+     }
+    },
+    {
+     "signal": "scan",
+     "groups": {}
+    },
+    {
+     "signal": "scram",
+     "groups": {
+      "attacker": "Hostile One",
+      "corp": "HOSTL",
+      "alliance": "XALLY",
+      "ship": "Loki"
+     }
+    },
+    {
+     "signal": "tackle_out",
+     "groups": {
+      "target": "Hostile Two",
+      "ship": "Sabre"
+     }
+    },
+    {
+     "signal": "scram",
+     "groups": {
+      "attacker": "Hostile Two",
+      "attackerShip": "Sabre"
+     }
+    },
+    {
+     "signal": "tackle_seen",
+     "groups": {
+      "attacker": "Hostile Two",
+      "victim": "Test Pilot Bravo"
+     }
+    }
+   ]
+  },
+  {
+   "file": "Gamelogs/20261201_180001_90000002.txt",
+   "kind": "game",
+   "listener": "Test Pilot Bravo",
+   "characterId": "90000002",
+   "lines": [
+    {
+     "signal": "gate_jump",
+     "groups": {
+      "from": "Perimeter",
+      "to": "Jita"
+     }
+    },
+    {
+     "signal": "reps",
+     "groups": {
+      "dir": "to",
+      "pilot": "Test Pilot Alpha",
+      "corp": "TESTC",
+      "ship": "Tengu"
+     }
+    },
+    {
+     "signal": "in_warp",
+     "groups": {}
+    }
+   ]
+  },
+  {
+   "file": "Chatlogs/Local_20261201_180000_90000001.txt",
+   "kind": "chat",
+   "channel": "Local",
+   "listener": "Test Pilot Alpha",
+   "characterId": "90000001",
+   "lines": [
+    {
+     "signal": "local",
+     "groups": {
+      "system": "Jita"
+     },
+     "sender": "EVE System"
+    },
+    {
+     "signal": null,
+     "groups": {},
+     "sender": "Hostile One"
+    },
+    {
+     "signal": "local",
+     "groups": {
+      "system": "J100001"
+     },
+     "sender": "EVE System"
+    },
+    {
+     "signal": "disconnect",
+     "groups": {},
+     "sender": "EVE System"
+    },
+    {
+     "signal": "reconnect",
+     "groups": {},
+     "sender": "EVE System"
+    }
+   ]
+  },
+  {
+   "file": "Chatlogs/Fleet_20261201_180000_90000001.txt",
+   "kind": "chat",
+   "channel": "Fleet",
+   "listener": "Test Pilot Alpha",
+   "characterId": "90000001",
+   "lines": [
+    {
+     "signal": "motd",
+     "groups": {},
+     "sender": "EVE System"
+    },
+    {
+     "signal": "motd",
+     "groups": {},
+     "sender": "EVE System"
+    }
+   ]
+  }
+ ],
+ "note": "Invented names; real EVE formats. \"signal\": null means the line must match nothing."
+}

@@ -1,0 +1,24 @@
+{
+  "name": "vigil",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "wasm": "python tools/build_wasm.py",
+    "share": "vite preview web --outDir . --port 1430 --strictPort",
+    "test": "npm run wasm && node --test tests/share/viewer.test.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}

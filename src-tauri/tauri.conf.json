@@ -1,0 +1,163 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vigil",
+  "version": "0.1.0",
+  "identifier": "app.vigil.overlay",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "startup",
+        "create": false,
+        "url": "startup.html",
+        "title": "Vigil",
+        "width": 560,
+        "height": 590,
+        "center": true,
+        "resizable": false,
+        "maximizable": false,
+        "decorations": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "overlay",
+        "create": false,
+        "url": "overlay.html",
+        "title": "Vigil overlay",
+        "width": 600,
+        "height": 80,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": false,
+        "focus": false,
+        "focusable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "travel",
+        "create": false,
+        "url": "travel.html",
+        "title": "Vigil travel",
+        "width": 480,
+        "height": 330,
+        "minWidth": 240,
+        "minHeight": 160,
+        "center": true,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": true,
+        "focus": false,
+        "focusable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "context",
+        "create": false,
+        "url": "context.html",
+        "title": "Vigil context",
+        "width": 300,
+        "height": 405,
+        "minWidth": 220,
+        "minHeight": 200,
+        "center": true,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": true,
+        "focus": false,
+        "focusable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "trips",
+        "create": false,
+        "url": "trips.html",
+        "title": "Vigil trips",
+        "width": 620,
+        "height": 440,
+        "minWidth": 360,
+        "minHeight": 220,
+        "center": true,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": true,
+        "focus": false,
+        "focusable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "settings",
+        "create": false,
+        "url": "settings.html",
+        "title": "Vigil settings",
+        "width": 680,
+        "height": 640,
+        "minWidth": 480,
+        "minHeight": 240,
+        "center": true,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": true,
+        "focus": false,
+        "focusable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk5RDI1OERBQTM1RjQzQjUKUldTMVExK2oybGpTbVNDY09qNFcxQnVXOVhuaitkdkkzTFlMSkFYVmFzN1VwaDZyTEpiMDN5L0UK",
+      "endpoints": ["https://github.com/vigil-eve/vigil/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": { "nsis": { "installMode": "currentUser" } },
+    "licenseFile": "installer/privacy-and-licence.txt",
+    "resources": {
+      "../data/esf/sde.dat": "esf/sde.dat",
+      "../data/esf/LICENSE": "esf/LICENSE",
+      "../data/esf/LICENSE.EVE": "esf/LICENSE.EVE",
+      "../data/voice/": "voice/",
+      "../data/wormholes/wh_groups.json": "wormholes/wh_groups.json",
+      "../data/rykki/rykki_sites.json": "rykki/rykki_sites.json",
+      "../data/sites/eveuni_sites.json": "sites/eveuni_sites.json",
+      "../data/sites/LICENSE-DATA": "sites/LICENSE-DATA",
+      "../LICENSE": "LICENSE",
+      "../PRIVACY.md": "PRIVACY.md",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../THIRD_PARTY_LICENSES.html": "THIRD_PARTY_LICENSES.html"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

@@ -1,0 +1,1284 @@
+{
+ "name": "Vigil log patterns",
+ "version": 1,
+ "built": "2026-12-09",
+ "sources": [
+  "overlay_signals.json (owner review 2026-12-08)",
+  "owner decisions 2026-12-09 (damage = under attack, voice once per fight)"
+ ],
+ "regexSyntax": "Python re / Rust regex common subset: named groups (?P<name>...), no look-around, no back-references",
+ "files": {
+  "game": {
+   "folder": "Gamelogs",
+   "name": "^(?P<date>\\d{8})_(?P<time>\\d{6})_(?P<characterId>\\d+)\\.txt$",
+   "encoding": "utf-8",
+   "header": {
+    "listener": "^\\s*Listener:\\s*(?P<character>.+?)\\s*$",
+    "started": "^\\s*Session Started:\\s*(?P<started>.+?)\\s*$"
+   },
+   "line": "^\\[ (?P<y>\\d{4})\\.(?P<mo>\\d\\d)\\.(?P<d>\\d\\d) (?P<h>\\d\\d):(?P<mi>\\d\\d):(?P<s>\\d\\d) \\] \\((?P<tag>[^)]*)\\) (?P<message>.*)$",
+   "note": "Timestamps are EVE time (UTC). Tags seen: combat, notify, mining, hint, info, question, None."
+  },
+  "chat": {
+   "folder": "Chatlogs",
+   "name": "^(?P<channel>.+)_(?P<date>\\d{8})_(?P<time>\\d{6})(?:_(?P<characterId>\\d+))?\\.txt$",
+   "encoding": "utf-16 (read the byte order mark; fall back to utf-8)",
+   "header": {
+    "channelId": "^\\s*Channel ID:\\s*(?P<value>.+?)\\s*$",
+    "channelName": "^\\s*Channel Name:\\s*(?P<value>.+?)\\s*$",
+    "listener": "^\\s*Listener:\\s*(?P<character>.+?)\\s*$",
+    "started": "^\\s*Session started:\\s*(?P<started>.+?)\\s*$"
+   },
+   "line": "^\\[ (?P<y>\\d{4})\\.(?P<mo>\\d\\d)\\.(?P<d>\\d\\d) (?P<h>\\d\\d):(?P<mi>\\d\\d):(?P<s>\\d\\d) \\] (?P<sender>.+?) > (?P<message>.*)$",
+   "systemSender": "EVE System",
+   "note": "Strip a leading U+FEFF from lines. Only \"EVE System\" lines are matched here; other senders are chat (intel reading uses them)."
+  },
+  "reading": {
+   "method": "poll every 250-500 ms, keep a byte offset per file (a file watcher misses lines: Windows does not update the size of files EVE keeps open)",
+   "ignoreOlderThanHours": 26,
+   "character": "from the header Listener line; the character ID is also in the file name"
+  }
+ },
+ "clean": {
+  "steps": [
+   "remember the first <color=0x........> value of the raw message (needed for colour checks)",
+   "remove every markup tag: <[^>]*>",
+   "replace U+00A0 (no-break space) with a space",
+   "collapse runs of whitespace to one space and trim"
+  ],
+  "colourRule": "A pattern with \"colour\" only matches when the remembered colour equals it (case-insensitive). Damage in = 0xffcc0000, damage out = 0xff00ffff, neut on you = 0xffe57f7f, neut by you = 0xff7fffff (checked 2026-12-08)."
+ },
+ "matching": "Try the patterns list in order; first match wins (e.g. tackle_out before scram, dmg_pilot before dmg_npc). \"tag\" null = any tag. Unmatched lines are ignored.",
+ "rules": {
+  "underAttack": {
+   "status": "decided 2026-12-09",
+   "rule": "Any line of dmg_pilot or dmg_npc puts the character under attack: tile RED, voice \"Under attack\" once."
+  },
+  "fightEnd": {
+   "status": "decided 2026-12-09",
+   "seconds": 60,
+   "rule": "The fight ends after 60 s with no incoming damage, scram, point, jam or neut on that character. Then the \"Under attack\" callout re-arms and the combat estimates reset."
+  },
+  "redHold": {
+   "status": "decided 2026-12-09",
+   "seconds": 10,
+   "rule": "The tile stays RED until 10 s pass with no incoming hit, then falls back to ORANGE (if an effect is still active) or its normal colour."
+  },
+  "effectHold": {
+   "status": "decided 2026-12-09",
+   "seconds": 20,
+   "rule": "Scram, point, jam and neut lights stay on for 20 s after their last line (EVE logs each cycle, not the end of the effect)."
+  },
+  "newSystem": {
+   "status": "decided 2026-12-07",
+   "rule": "A Local change with no gate_jump line in the 10 s before it = NEW SYSTEM (wormhole); with one = JUMPED."
+  },
+  "docked": {
+   "status": "open",
+   "rule": "EVE writes no \"docked\" line. The tile dims after a docking line; how to confirm docking completed needs a test capture."
+  },
+  "dedupe": {
+   "status": "decided 2026-11-29",
+   "rule": "Intel lines with the same text from several clients within 5 s count once."
+  }
+ },
+ "signals": [
+  {
+   "id": "dmg_pilot",
+   "name": "Damage from a player",
+   "effects": {
+    "colour": "RED from the first hit of any incoming damage (players, NPCs, structures); stays RED while hits keep landing",
+    "gauge": "drains the layer being hit",
+    "status": "N DPS IN · TANK ~N S",
+    "voice": "\"Under attack\", said once when damage starts; not repeated until the fight has ended"
+   }
+  },
+  {
+   "id": "dmg_npc",
+   "name": "Damage from NPCs or structures",
+   "effects": {
+    "colour": "RED from the first hit of any incoming damage (players, NPCs, structures); stays RED while hits keep landing",
+    "gauge": "drains the layer being hit",
+    "status": "N DPS IN",
+    "voice": "\"Under attack\", said once when damage starts; not repeated until the fight has ended"
+   }
+  },
+  {
+   "id": "miss_in",
+   "name": "Shots missing you",
+   "effects": {}
+  },
+  {
+   "id": "scram",
+   "name": "Warp scramble on you",
+   "effects": {
+    "colour": "ORANGE (RED if also taking damage)",
+    "light": "SCRAM light on",
+    "status": "SCRAMMED",
+    "voice": "\"Scrambled by a <ship>\""
+   }
+  },
+  {
+   "id": "disrupt",
+   "name": "Warp disruption on you",
+   "effects": {
+    "colour": "ORANGE (RED if also taking damage)",
+    "light": "SCRAM light on",
+    "status": "POINTED",
+    "voice": "\"Pointed by a <ship>\""
+   }
+  },
+  {
+   "id": "blocked",
+   "name": "Warp drive blocked (tackled)",
+   "effects": {
+    "colour": "ORANGE (RED if also taking damage)",
+    "light": "SCRAM light on",
+    "voice": "\"You are tackled\""
+   }
+  },
+  {
+   "id": "bubble",
+   "name": "Inside a warp bubble",
+   "effects": {
+    "colour": "ORANGE",
+    "light": "BUBBLE light on",
+    "status": "BUBBLED",
+    "voice": "\"Bubble, burn N metres\""
+   }
+  },
+  {
+   "id": "jam",
+   "name": "ECM jam on you",
+   "effects": {
+    "colour": "ORANGE (RED if also taking damage)",
+    "light": "ECM light on",
+    "status": "JAMMED",
+    "voice": "\"Jammed\""
+   }
+  },
+  {
+   "id": "neut_out",
+   "name": "You neut a target",
+   "effects": {}
+  },
+  {
+   "id": "neut",
+   "name": "Energy neutralized on you",
+   "effects": {
+    "colour": "ORANGE (RED if also taking damage)",
+    "light": "NEUT light on",
+    "status": "NEUTED · CAP ~N S",
+    "voice": "\"Neuted\""
+   }
+  },
+  {
+   "id": "nos",
+   "name": "Energy drained (nosferatu)",
+   "effects": {
+    "status": "counts toward cap pressure"
+   }
+  },
+  {
+   "id": "dmg_out",
+   "name": "Damage you deal",
+   "effects": {
+    "status": "SHOOTING · N DPS OUT"
+   }
+  },
+  {
+   "id": "tackle_out",
+   "name": "You tackle a target",
+   "effects": {}
+  },
+  {
+   "id": "reps",
+   "name": "Remote shield / armor reps",
+   "effects": {
+    "gauge": "reps received refill the layer",
+    "status": "REPPING · N HP/S (given) or REPPED (received)"
+   }
+  },
+  {
+   "id": "cap_chain",
+   "name": "Remote capacitor transfers",
+   "effects": {
+    "status": "CAP CHAIN · N GJ/S"
+   }
+  },
+  {
+   "id": "boosts",
+   "name": "Fleet boosts applied",
+   "effects": {
+    "status": "BOOSTING · N PILOTS"
+   }
+  },
+  {
+   "id": "mining",
+   "name": "Mining / gas yield",
+   "effects": {
+    "status": "MINING / HUFFING · N m³"
+   }
+  },
+  {
+   "id": "hold_full",
+   "name": "Cargo hold full",
+   "effects": {
+    "word": "HOLD FULL (chosen)",
+    "voice": "\"Hold full\""
+   }
+  },
+  {
+   "id": "depleted",
+   "name": "Site or rock depleted",
+   "effects": {
+    "status": "DEPLETED",
+    "context": "site depleted note"
+   }
+  },
+  {
+   "id": "drones",
+   "name": "Drones engaging",
+   "effects": {
+    "status": "DRONES ENGAGED"
+   }
+  },
+  {
+   "id": "reload",
+   "name": "Reloading",
+   "effects": {
+    "status": "RELOADING · N S"
+   }
+  },
+  {
+   "id": "no_ammo",
+   "name": "Out of ammo",
+   "effects": {
+    "colour": "ORANGE",
+    "word": "OUT OF AMMO (chosen)"
+   }
+  },
+  {
+   "id": "cap_low",
+   "name": "Capacitor too low for a module",
+   "effects": {}
+  },
+  {
+   "id": "bounty",
+   "name": "Bounty earned",
+   "effects": {}
+  },
+  {
+   "id": "decloak",
+   "name": "Cloak dropped by an object",
+   "effects": {
+    "colour": "ORANGE",
+    "word": "CLOAK DROPPED (chosen)",
+    "voice": "\"Decloaked near a <object>\""
+   }
+  },
+  {
+   "id": "cloak_state",
+   "name": "Cloak state messages",
+   "effects": {}
+  },
+  {
+   "id": "gate_jump",
+   "name": "Gate jump",
+   "effects": {
+    "word": "JUMPED (chosen)",
+    "travel": "adds a gate hop to the trail"
+   }
+  },
+  {
+   "id": "local",
+   "name": "System change (Local channel)",
+   "effects": {
+    "word": "NEW SYSTEM (chosen, when no gate line)",
+    "travel": "moves the ship on the map",
+    "context": "opens arrival briefing"
+   }
+  },
+  {
+   "id": "undock",
+   "name": "Undock",
+   "effects": {
+    "colour": "leaves DIMMED, back to GREEN",
+    "word": "UNDOCKED (chosen)",
+    "travel": "marks the station"
+   }
+  },
+  {
+   "id": "docking",
+   "name": "Docking",
+   "effects": {
+    "colour": "DIMMED once docking completes (no \"docked\" line exists)",
+    "word": "DOCKING (chosen)",
+    "travel": "marks the station"
+   }
+  },
+  {
+   "id": "undocking_wait",
+   "name": "Undock in progress",
+   "effects": {}
+  },
+  {
+   "id": "dock_denied",
+   "name": "Docking denied",
+   "effects": {
+    "colour": "ORANGE",
+    "word": "DOCK DENIED (chosen)"
+   }
+  },
+  {
+   "id": "fleet_warp",
+   "name": "Fleet warp",
+   "effects": {
+    "word": "IN WARP (chosen)",
+    "status": "IN WARP"
+   }
+  },
+  {
+   "id": "regroup",
+   "name": "Regrouping to fleet member",
+   "effects": {
+    "word": "REGROUPING (chosen)"
+   }
+  },
+  {
+   "id": "in_warp",
+   "name": "In warp (side effects)",
+   "effects": {}
+  },
+  {
+   "id": "stop",
+   "name": "Ship stopping",
+   "effects": {
+    "word": "STOPPED (chosen)"
+   }
+  },
+  {
+   "id": "speed",
+   "name": "Speed set",
+   "effects": {}
+  },
+  {
+   "id": "autopilot",
+   "name": "Autopilot",
+   "effects": {
+    "status": "AUTOPILOT",
+    "travel": "route line"
+   }
+  },
+  {
+   "id": "jumping",
+   "name": "Mid-jump messages",
+   "effects": {}
+  },
+  {
+   "id": "hole_closed",
+   "name": "Wormhole collapsed behind you",
+   "effects": {
+    "travel": "marks the link closed"
+   }
+  },
+  {
+   "id": "hole_info",
+   "name": "Wormhole messages",
+   "effects": {
+    "context": "wormhole status (polarized, too small, collapsed)",
+    "travel": "link status"
+   }
+  },
+  {
+   "id": "phenomena",
+   "name": "Wormhole effect present",
+   "effects": {
+    "context": "arrival briefing: system effect"
+   }
+  },
+  {
+   "id": "space_info",
+   "name": "System warnings (EDENCOM, Trig, insurgency, incursion, low sec, war)",
+   "effects": {
+    "context": "arrival briefing: system notices"
+   }
+  },
+  {
+   "id": "navy",
+   "name": "Faction navy / sentry guns will shoot",
+   "effects": {}
+  },
+  {
+   "id": "selfd",
+   "name": "Your self-destruct countdown",
+   "effects": {}
+  },
+  {
+   "id": "selfd_done",
+   "name": "Ship or capsule self-destructed",
+   "effects": {}
+  },
+  {
+   "id": "selfd_other",
+   "name": "Someone else self-destructing",
+   "effects": {
+    "context": "note"
+   }
+  },
+  {
+   "id": "clone",
+   "name": "Clone jump",
+   "effects": {
+    "travel": "moves pilot to the clone"
+   }
+  },
+  {
+   "id": "eject",
+   "name": "Ejected from ship",
+   "effects": {}
+  },
+  {
+   "id": "fleet_boss",
+   "name": "Made fleet boss",
+   "effects": {
+    "word": "FLEET BOSS (chosen)"
+   }
+  },
+  {
+   "id": "fleet",
+   "name": "Fleet invites and messages",
+   "effects": {
+    "context": "fleet notes"
+   }
+  },
+  {
+   "id": "scan",
+   "name": "Scan results",
+   "effects": {
+    "context": "scan notes"
+   }
+  },
+  {
+   "id": "social",
+   "name": "Conversation invite",
+   "effects": {
+    "context": "note"
+   }
+  },
+  {
+   "id": "disconnect",
+   "name": "Client disconnected",
+   "effects": {}
+  },
+  {
+   "id": "reconnect",
+   "name": "Client reconnected",
+   "effects": {
+    "colour": "back to its state"
+   }
+  },
+  {
+   "id": "downtime",
+   "name": "Downtime warning",
+   "effects": {
+    "context": "note"
+   }
+  },
+  {
+   "id": "motd",
+   "name": "Channel MOTD",
+   "effects": {
+    "context": "corp and fleet notices"
+   }
+  },
+  {
+   "id": "tackle_seen",
+   "name": "Someone else tackled (not you, not by you)",
+   "effects": {},
+   "note": "Found 2026-12-09 in the older wording; was counted as a scram on you in the 2026-12-08 review. Ignored (owner, 2026-12-09)."
+  }
+ ],
+ "patterns": [
+  {
+   "signal": "dmg_pilot",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>\\d+) from (?P<pilot>[^\\[\\]()]+?)\\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?\\((?P<ship>[^)]+)\\) - (?P<weapon>.+) - (?P<quality>Hits|Penetrates|Smashes|Grazes|Glances Off|Wrecks|Barely Scratches)(?: \\((?P<deflected>\\d+) deflected\\))?$",
+   "colour": "0xffcc0000"
+  },
+  {
+   "signal": "dmg_npc",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>\\d+) from (?P<source>.+?) - (?P<quality>Hits|Penetrates|Smashes|Grazes|Glances Off|Wrecks|Barely Scratches)(?: \\((?P<deflected>\\d+) deflected\\))?$",
+   "colour": "0xffcc0000",
+   "note": "Also catches the rare player line without corp/ship; treated as damage either way."
+  },
+  {
+   "signal": "dmg_out",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>\\d+) to (?P<target>.+?) - (?P<weapon>.+) - (?P<quality>Hits|Penetrates|Smashes|Grazes|Glances Off|Wrecks|Barely Scratches)(?: \\((?P<deflected>\\d+) deflected\\))?$"
+  },
+  {
+   "signal": "dmg_out",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Your (?P<weapon>.+?) misses (?P<target>.+?) completely(?: - .+)?$"
+  },
+  {
+   "signal": "miss_in",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<attacker>.+?) misses you completely(?: - (?P<weapon>.+))?$"
+  },
+  {
+   "signal": "tackle_out",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp scramble attempt from you to (?P<target>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)?$",
+   "kind": "scram"
+  },
+  {
+   "signal": "tackle_out",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp disruption attempt from you to (?P<target>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)?$",
+   "kind": "point"
+  },
+  {
+   "signal": "scram",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp scramble attempt from (?P<attackerShip>[^\\[]+?) \\[(?P<attacker>[^\\]]+)\\](?: \\[[^\\]]*\\])* - to you!$",
+   "note": "Older wording (seen Jan-Mar 2026): ship, then [pilot] [corp] [alliance]."
+  },
+  {
+   "signal": "disrupt",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp disruption attempt from (?P<attackerShip>[^\\[]+?) \\[(?P<attacker>[^\\]]+)\\](?: \\[[^\\]]*\\])* - to you!$",
+   "note": "Older wording."
+  },
+  {
+   "signal": "tackle_seen",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp (?P<kind>scramble|disruption) attempt from (?P<attackerShip>[^\\[]+?) \\[(?P<attacker>[^\\]]+)\\](?: \\[[^\\]]*\\])* - to (?P<victimShip>[^\\[]+?) \\[(?P<victim>[^\\]]+)\\](?: \\[[^\\]]*\\])* -$",
+   "note": "Older wording: one pilot tackling another, neither of them you (194 lines, Jan-Mar 2026)."
+  },
+  {
+   "signal": "scram",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp scramble attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to (?P<victim>.+?)!?$"
+  },
+  {
+   "signal": "disrupt",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp disruption attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to (?P<victim>.+?)!?$"
+  },
+  {
+   "signal": "jam",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?:You're |You are )?jammed by (?P<attacker>.+?)(?: -)* - (?P<module>.+)$"
+  },
+  {
+   "signal": "neut",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>[\\d][\\d,.]*) GJ energy neutralized (?P<source>.+?) - (?P<module>.+)$",
+   "colour": "0xffe57f7f"
+  },
+  {
+   "signal": "neut_out",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>[\\d][\\d,.]*) GJ energy neutralized (?P<target>.+?) - (?P<module>.+)$",
+   "colour": "0xff7fffff"
+  },
+  {
+   "signal": "nos",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^[+-]?(?P<amount>[\\d][\\d,.]*) GJ energy drained (?P<dir>from|to) (?P<pilot>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? - (?P<module>.+)$"
+  },
+  {
+   "signal": "reps",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>\\d+) remote (?P<kind>shield boosted|armor repaired|hull repaired) (?P<dir>by|to) (?P<pilot>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? - (?P<module>.+)$"
+  },
+  {
+   "signal": "cap_chain",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^(?P<amount>[\\d][\\d,.]*) remote capacitor transmitted (?P<dir>by|to) (?P<pilot>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? - (?P<module>.+)$"
+  },
+  {
+   "signal": "blocked",
+   "source": "game",
+   "tag": null,
+   "regex": "^External factors are preventing your warp and/or jump drive from responding to this command\\.$"
+  },
+  {
+   "signal": "bubble",
+   "source": "game",
+   "tag": null,
+   "regex": "^You are within a warp disruption zone\\. Get (?P<metres>[\\d][\\d,.]*) meters from (?:(?P<owner>.+)'s )?(?P<source>.+) to warp\\.$"
+  },
+  {
+   "signal": "boosts",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your (?P<module>.+) has applied bonuses to (?P<count>\\d+) fleet members?\\.$"
+  },
+  {
+   "signal": "mining",
+   "source": "game",
+   "tag": null,
+   "regex": "^You mined (?P<units>[\\d][\\d,.]*) units of (?P<ore>.+?)\\.?$"
+  },
+  {
+   "signal": "mining",
+   "source": "game",
+   "tag": null,
+   "regex": "^Additional (?P<units>[\\d][\\d,.]*) units depleted from (?P<cloud>.+) as residue\\.?$",
+   "kind": "residue"
+  },
+  {
+   "signal": "hold_full",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your (?P<module>.+) has completed operations\\. Ship's cargo hold is full\\.$"
+  },
+  {
+   "signal": "depleted",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<module>.+) deactivates as its target has been depleted\\.$"
+  },
+  {
+   "signal": "reload",
+   "source": "game",
+   "tag": null,
+   "regex": "^Loading the (?P<charge>.+) into the (?P<module>.+); this will take approximately (?P<seconds>\\d+) seconds\\.$"
+  },
+  {
+   "signal": "no_ammo",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<module>.+) has run out of charges\\.?$"
+  },
+  {
+   "signal": "cap_low",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<module>.+) requires (?P<need>[\\d][\\d,.]*) units of charge\\. The capacitor has only (?P<have>[\\d][\\d,.]*) units\\.$"
+  },
+  {
+   "signal": "bounty",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<isk>[\\d][\\d,.]*) ISK added to next bounty payout"
+  },
+  {
+   "signal": "decloak",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your cloak deactivates due to proximity to (?:a nearby )?(?P<object>.+?)\\.$"
+  },
+  {
+   "signal": "decloak",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your cloak deactivates due to a pulse from (?:a )?(?P<object>.+?)\\.$",
+   "note": "From SMT; not yet seen in the owner's logs."
+  },
+  {
+   "signal": "gate_jump",
+   "source": "game",
+   "tag": null,
+   "regex": "^Jumping from (?P<from>.+) to (?P<to>.+)$"
+  },
+  {
+   "signal": "undock",
+   "source": "game",
+   "tag": null,
+   "regex": "^Undocking from (?P<station>.+) to (?P<system>.+) solar system\\.$"
+  },
+  {
+   "signal": "docking",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot do that while docking\\.$"
+  },
+  {
+   "signal": "docking",
+   "source": "game",
+   "tag": null,
+   "regex": "^Setting course to docking perimeter$"
+  },
+  {
+   "signal": "docking",
+   "source": "game",
+   "tag": null,
+   "regex": "^Docking operation already in progress\\.\\s*Estimated time left: (?P<seconds>\\d+) seconds\\.$"
+  },
+  {
+   "signal": "undocking_wait",
+   "source": "game",
+   "tag": null,
+   "regex": "^Can't do that while undocking\\.\\s*You should be squeezed out in (?P<seconds>\\d+) seconds\\.$"
+  },
+  {
+   "signal": "dock_denied",
+   "source": "game",
+   "tag": null,
+   "regex": "^The station denies you permission to dock"
+  },
+  {
+   "signal": "fleet_warp",
+   "source": "game",
+   "tag": null,
+   "regex": "^Following (?P<pilot>.+) in warp$"
+  },
+  {
+   "signal": "regroup",
+   "source": "game",
+   "tag": null,
+   "regex": "^Regrouping to (?P<pilot>.+)$"
+  },
+  {
+   "signal": "stop",
+   "source": "game",
+   "tag": null,
+   "regex": "^Ship stopping$"
+  },
+  {
+   "signal": "speed",
+   "source": "game",
+   "tag": null,
+   "regex": "^Speed changed to (?P<speed>[\\d][\\d,.]*) m/s$"
+  },
+  {
+   "signal": "autopilot",
+   "source": "game",
+   "tag": null,
+   "regex": "^Autopilot (?P<action>jumping to|warping to) (?P<system>.+)$"
+  },
+  {
+   "signal": "autopilot",
+   "source": "game",
+   "tag": null,
+   "regex": "^Autopilot (?P<action>approaching target|engaged|disabled)(?: - (?P<reason>.+))?$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^A recent transit through this wormhole has polarized your secondary coils",
+   "kind": "polarized"
+  },
+  {
+   "signal": "hole_closed",
+   "source": "game",
+   "tag": null,
+   "regex": "^As you pass through the wormhole you realize that it collapses behind you\\.$"
+  },
+  {
+   "signal": "phenomena",
+   "source": "game",
+   "tag": null,
+   "regex": "^Local spatial phenomena may cause strange effects on your ship systems\\.$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^The destination system is (?P<security>-?[\\d][\\d,.]*) security status",
+   "kind": "security"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^This system is affected by (?P<faction>.+) Insurgency\\.",
+   "kind": "insurgency"
+  },
+  {
+   "signal": "space_info",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Attention all capsuleers: Sansha's .+ forces have staged an incursion of the (?P<constellation>.+?) constellation\\.",
+   "kind": "incursion"
+  },
+  {
+   "signal": "selfd",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your (?P<ship>.+) will self-destruct in (?P<time>.+)$"
+  },
+  {
+   "signal": "selfd_done",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your (?P<ship>.+) self-destructs\\.$"
+  },
+  {
+   "signal": "selfd_done",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<ship>.+) belonging to (?P<pilot>.+) self-destructs\\.$"
+  },
+  {
+   "signal": "selfd_other",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+) has initiated self-destruct of their (?P<ship>.+), it will explode in (?P<seconds>\\d+) seconds\\.$"
+  },
+  {
+   "signal": "clone",
+   "source": "game",
+   "tag": null,
+   "regex": "^Starting clone jumping$"
+  },
+  {
+   "signal": "eject",
+   "source": "game",
+   "tag": null,
+   "regex": "^Disembarking from ship$"
+  },
+  {
+   "signal": "fleet_boss",
+   "source": "game",
+   "tag": null,
+   "regex": "^You have just been promoted to boss in your fleet"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Are you sure you want to join the fleet commanded by (?P<pilot>.+)\\?$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+) has rejected your invitation to join the fleet\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Are you sure you want to make (?P<pilot>.+) the fleet boss\\?$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+) wants you to join their fleet, do you accept\\?",
+   "kind": "fleet invite"
+  },
+  {
+   "signal": "social",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+) is inviting you to a conversation\\.$"
+  },
+  {
+   "signal": "downtime",
+   "source": "game",
+   "tag": null,
+   "regex": "^Dear players, the servers are down"
+  },
+  {
+   "signal": "motd",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Channel MOTD cleared\\.$"
+  },
+  {
+   "signal": "motd",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Channel MOTD: (?P<text>.*)$"
+  },
+  {
+   "signal": "local",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Channel changed to Local : (?P<system>.+?)\\*?$"
+  },
+  {
+   "signal": "drones",
+   "source": "game",
+   "tag": "notify",
+   "regex": "^(?P<drones>.+?) engaging (?P<target>.+)$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^Interference from the cloaking you are doing is preventing your systems from functioning at this time\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot perform that action at this time as your systems are still recalibrating after the use of a cloaking device\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your targeting attempt fails because your ship is cloaked\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot do that while cloaked\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot warp while you are cloaked\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot cloak your ship as you are being targeted by someone\\.$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^Unable to log off safely for the following reasons:You have active ship modulesYour ship is cloaked$"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot change your ships appearance while cloaked, having a target locked, or under a disabling effect such as cynosural fields or being in ship transforming modes\\.$"
+  },
+  {
+   "signal": "in_warp",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot do that while warping\\.$"
+  },
+  {
+   "signal": "in_warp",
+   "source": "game",
+   "tag": null,
+   "regex": "^Interference from your warp prevents your systems from functioning at this time\\.$"
+  },
+  {
+   "signal": "jumping",
+   "source": "game",
+   "tag": null,
+   "regex": "^Can't navigate while jumping$"
+  },
+  {
+   "signal": "jumping",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your ship is realigning its magnetic field, please wait a moment\\.$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^If you go through this wormhole you may end up in the far reaches of space, where CONCORD will not be able to help you!$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^The wormhole is too small to carry a ship of your size\\.$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^Can't navigate while entering wormhole$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot do that while your ship is entering a wormhole\\.$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your targeting attempt fails because your ship is entering a wormhole\\.$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^The wormhole collapses before your travel completes, spitting you back out\\.$"
+  },
+  {
+   "signal": "hole_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^This wormhole has collapsed$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^Warning! This star system has been secured by EDENCOM forces\\. Pilots with negative EDENCOM standings enter at their own risk!$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^Danger! This star system has been invaded by Triglavian forces\\. Enter at your own risk!$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^An Insurgency has started in this system$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You must be the fleet's leader to perform this operation\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You do not appear to be in a fleet\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^This person is either not a member of your fleet or not present in this solar system\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You are already in a fleet\\. In order to join another fleet you must first leave your current one\\. Do you want to do that\\?$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Unable to log off safely for the following reasons:You are in a fleet$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Are you sure you want to remove your fleet advert from the Fleet Finder\\?$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You do not have an outstanding invitation to this fleet\\. It might have expired in which case you should contact the fleet leader to get a new invitation\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your fleet is disbanding$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^One or more of your fleet members are already being shuffled around\\. Please try again in a few moments\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You are not the fleet boss\\. Only the creator of the fleet or his successor may do that\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot join this fleet\\. Either you are not eligible for it or it is not registered in the Fleet Finder\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You do not have permission to execute this command in your fleet\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You appear to be already in a fleet\\.$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Unable to log off safely for the following reasons:You have recently been involved in aggression towards another capsuleerYou have active ship modulesYou are in a fleet$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Attempting to load fleet setup$"
+  },
+  {
+   "signal": "scan",
+   "source": "game",
+   "tag": null,
+   "regex": "^No scan signatures detected$"
+  },
+  {
+   "signal": "scan",
+   "source": "game",
+   "tag": null,
+   "regex": "^Unable to perform the requested action while a scan is in progress\\.$"
+  },
+  {
+   "signal": "scan",
+   "source": "game",
+   "tag": null,
+   "regex": "^The scanner is recalibrating, please wait a second$"
+  },
+  {
+   "signal": "disconnect",
+   "source": "game",
+   "tag": null,
+   "regex": "^The transport has not yet been connected, or authentication was not successful\\.$"
+  },
+  {
+   "signal": "disconnect",
+   "source": "game",
+   "tag": null,
+   "regex": "^Network communication between your computer and the EVE Online server has been interrupted\\.$"
+  },
+  {
+   "signal": "disconnect",
+   "source": "game",
+   "tag": null,
+   "regex": "^The connection to the server was closed\\.$"
+  },
+  {
+   "signal": "disconnect",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Connection to chat server lost$"
+  },
+  {
+   "signal": "reconnect",
+   "source": "chat",
+   "tag": null,
+   "regex": "^Reconnected to chat server$"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^For initiating combat your security status has been adjusted by",
+   "kind": "security change"
+  },
+  {
+   "signal": "space_info",
+   "source": "chat",
+   "tag": null,
+   "regex": "^You are no longer in an incursion area\\.",
+   "kind": "incursion"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^Hold a sec, haven't finished talking with the fleet yet\\."
+  },
+  {
+   "signal": "scan",
+   "source": "game",
+   "tag": null,
+   "regex": "^Probes are at an unsafe incoming trajectory"
+  },
+  {
+   "signal": "cloak_state",
+   "source": "game",
+   "tag": null,
+   "regex": "^Your cloaking systems are unable to activate due to your ship being within"
+  },
+  {
+   "signal": "jumping",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot activate the (?P<module>.+) while your ship is jumping$"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^You cannot view the contents of the (?P<item>.+) because it does not belong to you"
+  },
+  {
+   "signal": "navy",
+   "source": "game",
+   "tag": null,
+   "regex": "^You have entered (?P<faction>\\w+) space (?P<pilot>.+)\\. Since you have proven to be an enemy"
+  },
+  {
+   "signal": "navy",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+): You have foolishly engaged in criminal activity within sight of sentry guns"
+  },
+  {
+   "signal": "navy",
+   "source": "game",
+   "tag": null,
+   "regex": "^(?P<pilot>.+), criminals are not welcome here\\."
+  },
+  {
+   "signal": "navy",
+   "source": "game",
+   "tag": null,
+   "regex": "^Criminal activity is prohibited by .+'s terms of service, (?P<pilot>.+)\\."
+  },
+  {
+   "signal": "navy",
+   "source": "game",
+   "tag": null,
+   "regex": "^Enemies of the (?P<faction>.+) are not welcome here"
+  },
+  {
+   "signal": "space_info",
+   "source": "game",
+   "tag": null,
+   "regex": "^You corporation or alliance is currently involved in a formal war\\.",
+   "kind": "war"
+  },
+  {
+   "signal": "fleet",
+   "source": "game",
+   "tag": null,
+   "regex": "^The channel (?P<channel>.+) does not exist, do you want to create it\\?$"
+  }
+ ],
+ "notMapped": [
+  "\"<N> target locks broken by <pilot> - <module>\" (ECM burst on you, 5 lines): not in the reviewed list; ignored for now."
+ ],
+ "ignored": "All other game and chat lines (about 500 kinds, e.g. \"Session change already in progress.\") are ignored."
+}

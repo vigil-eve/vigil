@@ -1,0 +1,217 @@
+{
+  "voice": "odette",
+  "name": "Odette",
+  "version": "2026-12-13b",
+  "clips": [
+    {
+      "id": "alt",
+      "file": "alt.mp3",
+      "text": "Alt",
+      "kind": "prefix"
+    },
+    {
+      "id": "under_attack",
+      "file": "under_attack.mp3",
+      "text": "Under attack",
+      "kind": "alert"
+    },
+    {
+      "id": "warp_scramble",
+      "file": "warp_scramble.mp3",
+      "text": "Warp scrambled",
+      "kind": "alert"
+    },
+    {
+      "id": "warp_disruption",
+      "file": "warp_disruption.mp3",
+      "text": "Warp disrupted",
+      "kind": "alert"
+    },
+    {
+      "id": "tackled",
+      "file": "tackled.mp3",
+      "text": "Tackled",
+      "kind": "alert"
+    },
+    {
+      "id": "ecm_jam",
+      "file": "ecm_jam.mp3",
+      "text": "ECM",
+      "kind": "alert"
+    },
+    {
+      "id": "neuted",
+      "file": "neuted.mp3",
+      "text": "Neuted",
+      "kind": "alert"
+    },
+    {
+      "id": "warp_bubble",
+      "file": "warp_bubble.mp3",
+      "text": "Bubbled",
+      "kind": "alert"
+    },
+    {
+      "id": "decloak",
+      "file": "decloak.mp3",
+      "text": "Decloaked",
+      "kind": "alert"
+    },
+    {
+      "id": "hold_full",
+      "file": "hold_full.mp3",
+      "text": "Hold full",
+      "kind": "alert"
+    },
+    {
+      "id": "jumped",
+      "file": "jumped.mp3",
+      "text": "Jumped",
+      "kind": "alert"
+    },
+    {
+      "id": "new_system",
+      "file": "new_system.mp3",
+      "text": "New system",
+      "kind": "alert"
+    },
+    {
+      "id": "undocked",
+      "file": "undocked.mp3",
+      "text": "Undocked",
+      "kind": "alert"
+    },
+    {
+      "id": "docking",
+      "file": "docking.mp3",
+      "text": "Docking",
+      "kind": "alert"
+    },
+    {
+      "id": "dock_denied",
+      "file": "dock_denied.mp3",
+      "text": "Dock denied",
+      "kind": "alert"
+    },
+    {
+      "id": "in_warp",
+      "file": "in_warp.mp3",
+      "text": "In warp",
+      "kind": "alert"
+    },
+    {
+      "id": "regrouping",
+      "file": "regrouping.mp3",
+      "text": "Regrouping",
+      "kind": "alert"
+    },
+    {
+      "id": "stopped",
+      "file": "stopped.mp3",
+      "text": "Stopped",
+      "kind": "alert"
+    },
+    {
+      "id": "out_of_ammo",
+      "file": "out_of_ammo.mp3",
+      "text": "Out of ammo",
+      "kind": "alert"
+    },
+    {
+      "id": "fleet_boss",
+      "file": "fleet_boss.mp3",
+      "text": "You are fleet boss",
+      "kind": "alert"
+    },
+    {
+      "id": "update_fit",
+      "file": "update_fit.mp3",
+      "text": "Update your fit",
+      "kind": "alert"
+    },
+    {
+      "id": "fit_updated",
+      "file": "fit_updated.mp3",
+      "text": "Fit updated",
+      "kind": "alert"
+    },
+    {
+      "id": "intel_hostiles",
+      "file": "intel_hostiles.mp3",
+      "text": "Hostiles",
+      "kind": "alert"
+    },
+    {
+      "id": "intel_clear",
+      "file": "intel_clear.mp3",
+      "text": "Clear",
+      "kind": "alert"
+    },
+    {
+      "id": "here",
+      "file": "here.mp3",
+      "text": "In your system",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_1",
+      "file": "jumps_1.mp3",
+      "text": "One jump",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_2",
+      "file": "jumps_2.mp3",
+      "text": "Two jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_3",
+      "file": "jumps_3.mp3",
+      "text": "Three jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_4",
+      "file": "jumps_4.mp3",
+      "text": "Four jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_5",
+      "file": "jumps_5.mp3",
+      "text": "Five jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_6",
+      "file": "jumps_6.mp3",
+      "text": "Six jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_7",
+      "file": "jumps_7.mp3",
+      "text": "Seven jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_8",
+      "file": "jumps_8.mp3",
+      "text": "Eight jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_9",
+      "file": "jumps_9.mp3",
+      "text": "Nine jumps",
+      "kind": "part"
+    },
+    {
+      "id": "jumps_10",
+      "file": "jumps_10.mp3",
+      "text": "Ten jumps",
+      "kind": "part"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# The owner's local paths, for Claude Code
+CLAUDE.local.md
+
+# Real EVE logs and anything derived from them: never in the repo
+Gamelogs/
+Chatlogs/
+Fleetlogs/
+Marketlogs/
+# ...except the invented sample logs used by the tests
+!data/fixtures/Gamelogs/
+!data/fixtures/Chatlogs/
+**/logs/*.txt
+log_catalogue*
+vigil_names_for_logscan.json
+
+# Known wormhole groups: the full list and its review CSV carry real names (CLAUDE.md rule 5);
+# only the ID-only wh_groups.json (tools/build_wh_groups.py) is committed
+data/wormholes/wh_groups.csv
+data/wormholes/*_full*.json
+
+# Design boards drawn over real EVE screenshots (real names: CLAUDE.md rule 5)
+docs/design/InContext*.jpg
+
+# Rykki's Guide: the raw extraction (only the built data/rykki/rykki_sites.json is committed)
+parts/
+
+# EVEShipFit's data files for the dogma engine: fetched by tools/fetch_esf_data.py
+data/esf/
+
+# Build output
+web/share/vigil.wasm
+target/
+node_modules/
+dist/
+src-tauri/gen/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

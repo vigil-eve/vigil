@@ -1,0 +1,723 @@
+//! Rules tests. Events are built from invented log lines run through the real patterns file,
+//! so the signals and groups are the ones the app will see.
+
+use log_reader::{Kind, Spec, TailEvent, TailOptions, Tailer};
+use rules::{Act, CalloutKind, Colour, Deduper, Output, Rules, RulesOptions, Via, Visit, Word};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime};
+
+const A: &str = "Test Pilot Alpha";
+const B: &str = "Test Pilot Bravo";
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn spec() -> Arc<Spec> {
+    Arc::new(Spec::from_path(repo().join("data/patterns/vigil_log_patterns.json")).unwrap())
+}
+
+/// `hh:mm:ss` on 2026-12-01 (EVE time).
+fn at(hms: &str) -> SystemTime {
+    let p: Vec<u64> = hms.split(':').map(|x| x.parse().unwrap()).collect();
+    SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_083_200 + p[0] * 3600 + p[1] * 60 + p[2])
+}
+
+struct Run {
+    spec: Arc<Spec>,
+    rules: Rules,
+}
+
+impl Run {
+    fn new() -> Self {
+        Run { spec: spec(), rules: Rules::new(RulesOptions::default()) }
+    }
+
+    fn event(&self, kind: Kind, who: &str, file: &str, row: &str, backlog: bool) -> TailEvent {
+        let line = self.spec.format(kind).parse_line(row).unwrap_or_else(|| panic!("not a log line: {row}"));
+        TailEvent {
+            path: Arc::from(Path::new(file)),
+            kind,
+            character: Some(who.to_owned()),
+            character_id: None,
+            channel: (kind == Kind::Chat).then(|| "Local".to_owned()),
+            signal: self.spec.classify_line(kind, &line),
+            line,
+            backlog,
+        }
+    }
+
+    /// A game log line at `hms` with `tag`, fed live.
+    fn game(&mut self, who: &str, hms: &str, tag: &str, msg: &str) -> Vec<Output> {
+        let e = self.event(Kind::Game, who, &format!("Gamelogs/{who}.txt"), &format!("[ 2026.12.01 {hms} ] ({tag}) {msg}"), false);
+        self.rules.feed(&e);
+        self.rules.drain_outputs()
+    }
+
+    fn game_backlog(&mut self, who: &str, hms: &str, tag: &str, msg: &str) {
+        let e = self.event(Kind::Game, who, &format!("Gamelogs/{who}.txt"), &format!("[ 2026.12.01 {hms} ] ({tag}) {msg}"), true);
+        self.rules.feed(&e);
+    }
+
+    /// A Local change line, fed live, from the Local log file `session`.
+    fn local(&mut self, who: &str, session: &str, hms: &str, system: &str) -> Vec<Output> {
+        let row = format!("[ 2026.12.01 {hms} ] EVE System > Channel changed to Local : {system}");
+        let e = self.event(Kind::Chat, who, &format!("Chatlogs/Local_{session}.txt"), &row, false);
+        self.rules.feed(&e);
+        self.rules.drain_outputs()
+    }
+
+    fn tick(&mut self, hms: &str) -> Vec<Output> {
+        self.rules.tick(at(hms));
+        self.rules.drain_outputs()
+    }
+
+    fn colour(&self, who: &str) -> Colour {
+        self.rules.tile(who).unwrap().colour
+    }
+}
+
+fn callouts(out: &[Output]) -> Vec<CalloutKind> {
+    out.iter()
+        .filter_map(|o| match o {
+            Output::Callout { kind, .. } => Some(*kind),
+            _ => None,
+        })
+        .collect()
+}
+
+fn words(out: &[Output]) -> Vec<Word> {
+    out.iter()
+        .filter_map(|o| match o {
+            Output::Word { word, .. } => Some(*word),
+            _ => None,
+        })
+        .collect()
+}
+
+const HIT: &str = "<color=0xffcc0000><b>87</b> from Guristas Annihilator - Smashes";
+const HIT_PILOT: &str = "<color=0xffcc0000><b>250</b> from Hostile One[HOSTL](Loki) - Heavy Missile - Hits";
+const SCRAM: &str = "Warp scramble attempt from Hostile One [HOSTL] Loki to you!";
+const POINT: &str = "Warp disruption attempt from Hostile Two [HOSTL] Sabre to you!";
+const BLOCKED: &str = "External factors are preventing your warp and/or jump drive from responding to this command.";
+const JAM: &str = "You're jammed by Hostile One - Multispectral ECM II";
+const NEUT_IN: &str = "<color=0xffe57f7f>120 GJ energy neutralized Hostile One - Heavy Energy Neutralizer II";
+const NEUT_OUT: &str = "<color=0xff7fffff>45 GJ energy neutralized Hostile One - Medium Energy Neutralizer II";
+const BUBBLE: &str = "You are within a warp disruption zone. Get 20000.0 meters from Warp Disrupt Probe to warp.";
+const HOLD_FULL: &str = "Your Gas Cloud Scoop II has completed operations. Ship's cargo hold is full.";
+const NO_AMMO: &str = "Heavy Missile Launcher II has run out of charges.";
+const DECLOAK: &str = "Your cloak deactivates due to proximity to a nearby Mobile Observatory.";
+
+// ---- under attack, red hold, fight end -------------------------------------------------------
+
+#[test]
+fn under_attack_once_per_fight_and_red_holds_10_s() {
+    let mut r = Run::new();
+    assert_eq!(callouts(&r.game(A, "18:00:00", "combat", HIT)), [CalloutKind::UnderAttack]);
+    assert_eq!(r.colour(A), Colour::Red);
+    assert!(callouts(&r.game(A, "18:00:05", "combat", HIT_PILOT)).is_empty(), "said once per fight");
+
+    r.tick("18:00:14");
+    assert_eq!(r.colour(A), Colour::Red, "9 s after the last hit");
+    r.tick("18:00:15");
+    assert_eq!(r.colour(A), Colour::Green, "10 s after the last hit");
+    assert!(r.rules.tile(A).unwrap().in_fight);
+
+    r.tick("18:01:04");
+    assert!(r.rules.tile(A).unwrap().in_fight, "59 s quiet: fight goes on");
+    assert!(callouts(&r.game(A, "18:01:04", "combat", HIT)).is_empty());
+    r.tick("18:02:04");
+    assert!(!r.rules.tile(A).unwrap().in_fight, "60 s quiet: fight over");
+    assert_eq!(callouts(&r.game(A, "18:02:05", "combat", HIT)), [CalloutKind::UnderAttack], "re-armed");
+}
+
+#[test]
+fn scram_point_jam_neut_keep_a_fight_going_bubble_and_blocked_do_not() {
+    let mut r = Run::new();
+    r.game(A, "18:00:00", "combat", HIT);
+    r.game(A, "18:00:50", "combat", SCRAM);
+    r.game(A, "18:01:40", "combat", POINT);
+    r.game(A, "18:02:30", "combat", JAM);
+    r.game(A, "18:03:20", "combat", NEUT_IN);
+    assert!(callouts(&r.game(A, "18:04:10", "combat", HIT)).is_empty(), "still the same fight");
+
+    r.game(A, "18:05:00", "notify", BUBBLE);
+    r.game(A, "18:05:09", "notify", BLOCKED);
+    assert_eq!(callouts(&r.game(A, "18:05:10", "combat", HIT)), [CalloutKind::UnderAttack], "60 s after the last hit");
+}
+
+#[test]
+fn a_fight_that_starts_with_a_scram_still_says_under_attack_on_the_first_hit() {
+    let mut r = Run::new();
+    r.game(A, "18:00:00", "combat", HIT);
+    r.tick("18:05:00");
+    r.game(A, "18:05:00", "combat", SCRAM);
+    assert_eq!(callouts(&r.game(A, "18:05:03", "combat", HIT)), [CalloutKind::UnderAttack]);
+}
+
+#[test]
+fn neut_by_you_is_not_a_threat() {
+    let mut r = Run::new();
+    assert!(r.game(A, "18:00:00", "combat", NEUT_OUT).is_empty());
+    let tile = r.rules.tile(A).unwrap();
+    assert!(!tile.lights.neut && !tile.in_fight);
+    assert_eq!(tile.colour, Colour::Green);
+}
+
+// ---- effect lights ---------------------------------------------------------------------------
+
+#[test]
+fn effect_lights_hold_20_s_and_speak_only_when_turning_on() {
+    let mut r = Run::new();
+    let out = r.game(A, "18:00:00", "combat", SCRAM);
+    assert_eq!(
+        out,
+        [Output::Callout { character: A.into(), kind: CalloutKind::Scrambled, detail: Some("Loki".into()) }]
+    );
+    assert!(r.game(A, "18:00:05", "combat", SCRAM).is_empty(), "repeat cycle: no callout");
+    assert!(r.game(A, "18:00:06", "notify", BLOCKED).is_empty(), "scram light already on");
+    assert!(r.game(A, "18:00:07", "combat", POINT).is_empty(), "scram light already on");
+
+    r.tick("18:00:26");
+    let tile = r.rules.tile(A).unwrap();
+    assert!(tile.lights.scram);
+    assert_eq!(tile.colour, Colour::Orange);
+    r.tick("18:00:27");
+    let tile = r.rules.tile(A).unwrap();
+    assert!(!tile.lights.scram, "20 s after the last line");
+    assert_eq!(tile.colour, Colour::Green);
+
+    assert_eq!(callouts(&r.game(A, "18:00:30", "combat", POINT)), [CalloutKind::Pointed]);
+}
+
+#[test]
+fn each_light_has_its_own_callout() {
+    let mut r = Run::new();
+    assert_eq!(callouts(&r.game(A, "18:00:00", "notify", BLOCKED)), [CalloutKind::Tackled]);
+    assert_eq!(callouts(&r.game(A, "18:00:01", "combat", JAM)), [CalloutKind::Jammed]);
+    assert_eq!(callouts(&r.game(A, "18:00:02", "combat", NEUT_IN)), [CalloutKind::Neuted]);
+    let out = r.game(A, "18:00:03", "notify", BUBBLE);
+    assert_eq!(
+        out,
+        [Output::Callout { character: A.into(), kind: CalloutKind::Bubble, detail: Some("20000.0".into()) }]
+    );
+    let lights = r.rules.tile(A).unwrap().lights;
+    assert!(lights.scram && lights.ecm && lights.neut && lights.bubble);
+}
+
+#[test]
+fn the_scram_light_names_what_lit_it() {
+    use rules::Tackle;
+    let mut r = Run::new();
+    r.game(A, "18:00:00", "notify", BLOCKED);
+    assert_eq!(r.rules.tile(A).unwrap().tackle, Some(Tackle::Tackled));
+    r.game(A, "18:00:01", "combat", POINT);
+    assert_eq!(r.rules.tile(A).unwrap().tackle, Some(Tackle::Pointed));
+    r.game(A, "18:00:02", "notify", BLOCKED);
+    assert_eq!(r.rules.tile(A).unwrap().tackle, Some(Tackle::Pointed), "blocked keeps the name");
+    r.game(A, "18:00:03", "combat", SCRAM);
+    assert_eq!(r.rules.tile(A).unwrap().tackle, Some(Tackle::Scrammed));
+    r.tick("18:00:23");
+    assert_eq!(r.rules.tile(A).unwrap().tackle, None, "light off");
+}
+
+#[test]
+fn json_for_the_overlay() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    let out = r.game(A, "18:00:00", "combat", SCRAM);
+    assert_eq!(
+        serde_json::to_value(&out).unwrap(),
+        serde_json::json!([{ "type": "callout", "character": A, "kind": "scrambled", "detail": "Loki" }])
+    );
+    let out = r.game(A, "18:00:01", "None", "Jumping from Jita to Perimeter");
+    assert_eq!(
+        serde_json::to_value(&out).unwrap(),
+        serde_json::json!([{ "type": "word", "character": A, "word": "JUMPED", "detail": "Perimeter" }])
+    );
+    assert_eq!(
+        serde_json::to_value(r.rules.tile(A).unwrap()).unwrap(),
+        serde_json::json!({
+            "character": A, "character_id": null, "colour": "orange",
+            "lights": { "scram": true, "ecm": false, "neut": false, "bubble": false },
+            "tackle": "SCRAMMED", "in_fight": true, "system": "Perimeter",
+            "word": ["JUMPED", "Perimeter"],
+            "ship": null,
+            "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null },
+            "activity": []
+        })
+    );
+}
+
+fn hit(n: u32) -> String {
+    format!("<color=0xffcc0000><b>{n}</b> from Guristas Annihilator - Smashes")
+}
+fn rep(n: u32, kind: &str) -> String {
+    format!("<color=0xffccff66><b>{n}</b> remote {kind} by Test Pilot Bravo [TESTC] Scimitar - Large Remote Armor Repairer II")
+}
+const SHOT: &str = "<color=0xff00ffff><b>350</b> to Guristas Annihilator - Hammerhead II - Hits";
+
+#[test]
+fn combat_rates_over_the_last_ten_seconds() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    assert_eq!(r.rules.tile(A).map(|t| t.combat), None, "no fight, no numbers");
+    r.game(A, "18:00:00", "combat", &hit(100));
+    r.game(A, "18:00:01", "combat", &hit(100));
+    r.game(A, "18:00:01", "combat", SHOT);
+    r.game(A, "18:00:01", "combat", "<color=0xffe57f7f>40 GJ energy neutralized Hostile One - Heavy Energy Neutralizer II");
+    r.tick("18:00:01");
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    // Two seconds of fight so far: 200 in, 350 out, 40 GJ.
+    assert_eq!((c.dps_in, c.dps_out, c.neut_in, c.taken), (100.0, 175.0, 20.0, 200.0));
+    assert_eq!((c.hp, c.breaks_in), (None, None), "no fit: no HP estimate");
+    r.tick("18:00:09");
+    assert_eq!(r.rules.tile(A).unwrap().combat.unwrap().dps_in, 20.0, "averaged over 10 s");
+    r.tick("18:00:11");
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    assert_eq!((c.dps_in, c.taken), (0.0, 200.0), "old hits leave the rate, not the total");
+    r.tick("18:01:01");
+    assert_eq!(r.rules.tile(A).unwrap().combat, None, "60 s quiet: the fight ended");
+}
+
+#[test]
+fn damage_drains_shield_then_armor_then_hull_and_reps_refill() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    r.game(A, "17:59:00", "None", "Undocking from Jita IV to Jita solar system.");
+    r.rules.set_hp(A, Some([500.0, 1000.0, 400.0]));
+    r.game(A, "18:00:00", "combat", &hit(700));
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    assert_eq!(c.hp, Some([0.0, 800.0, 400.0]));
+    r.game(A, "18:00:00", "combat", &rep(300, "armor repaired"));
+    r.game(A, "18:00:00", "combat", &rep(900, "shield boosted"));
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    assert_eq!(c.hp, Some([500.0, 1000.0, 400.0]), "reps go on their layer, never above full");
+    // 1 s in: 700 taken, 1200 repaired: not losing, no break time.
+    assert_eq!(c.breaks_in, None);
+    r.game(A, "18:00:01", "combat", &hit(1700));
+    r.tick("18:00:01");
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    assert_eq!(c.hp, Some([0.0, 0.0, 200.0]));
+    // (2400 - 1200) / 2 s = 600 HP/s lost; 200 left.
+    assert!((c.breaks_in.unwrap() - 200.0 / 600.0).abs() < 1e-9);
+    r.game(A, "18:00:02", "combat", &hit(5000));
+    assert_eq!(r.rules.tile(A).unwrap().combat.unwrap().hp, Some([0.0, 0.0, 0.0]), "never below zero");
+    // The fight ends; the next one starts full.
+    r.tick("18:01:10");
+    r.game(A, "18:01:10", "combat", &hit(100));
+    assert_eq!(r.rules.tile(A).unwrap().combat.unwrap().hp, Some([400.0, 1000.0, 400.0]));
+}
+
+#[test]
+fn reps_and_shots_outside_a_fight_are_not_counted() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", SHOT);
+    r.game(A, "18:00:00", "combat", &rep(300, "armor repaired"));
+    r.game(A, "18:00:05", "combat", &hit(100));
+    r.tick("18:00:05");
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    assert_eq!((c.dps_out, c.reps_in, c.taken), (0.0, 0.0, 100.0));
+}
+
+#[test]
+fn own_ship_from_tackle_and_self_destruct_lines() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", SCRAM);
+    assert_eq!(r.rules.tile(A).unwrap().ship, None, "\"to you!\" names no ship");
+    r.game(A, "18:00:01", "combat", "Warp scramble attempt from Hostile One [HOSTL][XALLY] Loki to Test Pilot Alpha [TCORP][TALLY] Rifter");
+    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Rifter"));
+    r.game(A, "18:00:02", "combat", "Warp disruption attempt from Hostile One [HOSTL] Loki to Test Pilot Alpha [TCORP] Tengu!");
+    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Tengu"));
+    r.game(A, "18:00:03", "combat", "Warp scramble attempt from Hostile One [HOSTL] Loki to Test Pilot Bravo [TCORP] Sabre");
+    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Tengu"), "someone else's ship is not ours");
+    r.game(A, "18:00:04", "notify", "Your Heron will self-destruct in 2 minutes");
+    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Heron"));
+}
+
+#[test]
+fn red_beats_orange_then_falls_back_to_orange() {
+    let mut r = Run::new();
+    r.game(A, "18:00:00", "combat", SCRAM);
+    r.game(A, "18:00:01", "combat", HIT);
+    assert_eq!(r.colour(A), Colour::Red);
+    r.tick("18:00:12");
+    assert_eq!(r.colour(A), Colour::Orange, "no hit for 10 s, scram light still on");
+}
+
+// ---- one-off events ---------------------------------------------------------------------------
+
+#[test]
+fn hold_full_and_decloak_speak_at_most_every_20_s() {
+    let mut r = Run::new();
+    let out = r.game(A, "18:00:00", "notify", HOLD_FULL);
+    assert_eq!(words(&out), [Word::HoldFull]);
+    assert_eq!(callouts(&out), [CalloutKind::HoldFull]);
+    assert!(callouts(&r.game(A, "18:00:10", "notify", HOLD_FULL)).is_empty());
+    assert_eq!(callouts(&r.game(A, "18:00:20", "notify", HOLD_FULL)), [CalloutKind::HoldFull]);
+
+    let out = r.game(A, "18:00:30", "notify", DECLOAK);
+    assert_eq!(
+        out,
+        [
+            Output::Word { character: A.into(), word: Word::CloakDropped, detail: Some("Mobile Observatory".into()) },
+            Output::Callout { character: A.into(), kind: CalloutKind::Decloaked, detail: Some("Mobile Observatory".into()) },
+        ]
+    );
+    assert_eq!(r.colour(A), Colour::Orange);
+}
+
+#[test]
+fn out_of_ammo_is_orange_while_its_word_shows() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    assert_eq!(words(&r.game(A, "18:00:00", "notify", NO_AMMO)), [Word::OutOfAmmo]);
+    assert_eq!(r.colour(A), Colour::Orange);
+    assert_eq!(r.rules.tile(A).unwrap().word.map(|w| w.0), Some(Word::OutOfAmmo));
+    r.tick("18:00:03");
+    assert_eq!(r.colour(A), Colour::Orange);
+    r.tick("18:00:04");
+    assert_eq!(r.colour(A), Colour::Green, "4 s later");
+    assert_eq!(r.rules.tile(A).unwrap().word, None);
+}
+
+#[test]
+fn movement_words() {
+    let mut r = Run::new();
+    let cases = [
+        ("None", "Undocking from Jita IV - Moon 4 - Caldari Navy Assembly Plant to Jita solar system.", Word::Undocked),
+        ("notify", "Following Test Pilot Bravo in warp", Word::InWarp),
+        ("notify", "Regrouping to Test Pilot Bravo", Word::Regrouping),
+        ("notify", "Ship stopping", Word::Stopped),
+        ("notify", "Setting course to docking perimeter", Word::Docking),
+        ("notify", "The station denies you permission to dock", Word::DockDenied),
+        ("notify", "You have just been promoted to boss in your fleet", Word::FleetBoss),
+        ("None", "Jumping from Jita to Perimeter", Word::Jumped),
+    ];
+    for (i, (tag, msg, word)) in cases.iter().enumerate() {
+        let out = r.game(A, &format!("18:00:{:02}", i * 5), tag, msg);
+        assert_eq!(words(&out), [*word], "{msg}");
+    }
+    assert_eq!(r.rules.tile(A).unwrap().system.as_deref(), Some("Perimeter"));
+}
+
+// ---- JUMPED / NEW SYSTEM ----------------------------------------------------------------------
+
+#[test]
+fn first_local_line_of_a_session_sets_the_system_quietly() {
+    let mut r = Run::new();
+    assert!(r.local(A, "s1", "18:00:00", "Jita").is_empty());
+    assert!(r.tick("18:00:05").is_empty());
+    assert_eq!(r.rules.tile(A).unwrap().system.as_deref(), Some("Jita"));
+}
+
+#[test]
+fn local_change_without_a_gate_line_is_new_system_after_2_s() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.tick("18:00:30");
+    assert!(r.local(A, "s1", "18:00:30", "J100001").is_empty(), "waits for a late gate line");
+    assert_eq!(r.rules.tile(A).unwrap().system.as_deref(), Some("J100001"));
+    assert!(r.tick("18:00:31").is_empty());
+    let out = r.tick("18:00:32");
+    assert_eq!(out, [Output::Word { character: A.into(), word: Word::NewSystem, detail: Some("J100001".into()) }]);
+}
+
+#[test]
+fn local_change_with_a_gate_line_is_jumped_only() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.tick("18:00:30");
+    // Same poll: the chat log is read before the game log.
+    r.local(A, "s1", "18:00:30", "Perimeter");
+    assert_eq!(words(&r.game(A, "18:00:29", "None", "Jumping from Jita to Perimeter")), [Word::Jumped]);
+    assert!(r.tick("18:00:35").is_empty(), "no NEW SYSTEM");
+
+    // Gate line first, then Local: the system is already right, nothing more.
+    r.game(A, "18:01:00", "None", "Jumping from Perimeter to Urlen");
+    assert!(r.local(A, "s1", "18:01:02", "Urlen").is_empty());
+    assert!(r.tick("18:01:10").is_empty());
+}
+
+#[test]
+fn a_gate_line_older_than_10_s_does_not_count() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.game(A, "18:00:10", "None", "Jumping from Jita to Perimeter");
+    r.tick("18:00:30");
+    r.local(A, "s1", "18:00:30", "J100001");
+    assert_eq!(words(&r.tick("18:00:33")), [Word::NewSystem]);
+}
+
+#[test]
+fn a_new_local_session_does_not_say_new_system() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.tick("19:00:00");
+    assert!(r.local(A, "s2", "19:00:00", "Amarr").is_empty());
+    assert!(r.tick("19:00:05").is_empty(), "first line of a new session (relog)");
+}
+
+// ---- paths (travel window) ------------------------------------------------------------------
+
+/// The path as (system, via) pairs.
+fn path(r: &Run, who: &str) -> Vec<(String, Via)> {
+    r.rules.path(who).into_iter().map(|v: Visit| (v.system, v.via)).collect()
+}
+
+fn p(steps: &[(&str, Via)]) -> Vec<(String, Via)> {
+    steps.iter().map(|(s, v)| (s.to_string(), *v)).collect()
+}
+
+#[test]
+fn before_the_first_move_the_path_is_the_current_system() {
+    let mut r = Run::new();
+    assert!(r.rules.path(A).is_empty(), "unknown character");
+    r.game(A, "18:00:00", "combat", HIT);
+    assert!(r.rules.path(A).is_empty(), "system not known yet");
+    r.local(A, "s1", "18:00:01", "Jita");
+    assert_eq!(path(&r, A), p(&[("Jita", Via::Start)]));
+}
+
+#[test]
+fn gate_jumps_and_other_links_build_the_path() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.tick("18:00:30");
+    // Local first, gate line in the same poll.
+    r.local(A, "s1", "18:00:30", "Perimeter");
+    r.game(A, "18:00:29", "None", "Jumping from Jita to Perimeter");
+    r.tick("18:00:35");
+    // Gate line first, then Local.
+    r.game(A, "18:01:00", "None", "Jumping from Perimeter to Urlen");
+    r.local(A, "s1", "18:01:02", "Urlen");
+    r.tick("18:01:10");
+    // No gate line: a wormhole (or filament) link, decided after 2 s.
+    r.local(A, "s1", "18:02:00", "J100001");
+    assert_eq!(path(&r, A).len(), 3, "not decided yet");
+    r.tick("18:02:03");
+    assert_eq!(
+        path(&r, A),
+        p(&[("Jita", Via::Start), ("Perimeter", Via::Gate), ("Urlen", Via::Gate), ("J100001", Via::Other)])
+    );
+    let visits = r.rules.path(A);
+    assert_eq!(visits[3].at, visits[2].at + 60_000, "times come from the log lines (gate line, then Local)");
+}
+
+#[test]
+fn clone_jumps_and_new_sessions_elsewhere_have_no_link() {
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.game(A, "18:05:00", "notify", "Starting clone jumping");
+    r.local(A, "s1", "18:05:20", "Amarr");
+    r.tick("18:05:25");
+    r.tick("19:00:00");
+    r.local(A, "s2", "19:00:00", "Dodixie");
+    r.local(A, "s3", "19:30:00", "Dodixie");
+    r.tick("19:30:05");
+    assert_eq!(path(&r, A), p(&[("Jita", Via::Start), ("Amarr", Via::Clone), ("Dodixie", Via::Login)]));
+}
+
+#[test]
+fn moves_in_the_backlog_are_not_on_the_path() {
+    let mut r = Run::new();
+    r.game_backlog(A, "18:00:00", "None", "Jumping from Jita to Perimeter");
+    r.game_backlog(A, "18:01:00", "None", "Jumping from Perimeter to Urlen");
+    assert_eq!(path(&r, A), p(&[("Urlen", Via::Start)]), "START is where the character is now");
+    r.game(A, "18:10:00", "None", "Jumping from Urlen to Sirppala");
+    assert_eq!(path(&r, A), p(&[("Urlen", Via::Start), ("Sirppala", Via::Gate)]));
+}
+
+#[test]
+fn paths_keep_the_newest_visits() {
+    let mut r = Run { spec: spec(), rules: Rules::new(RulesOptions { path_limit: 3, ..RulesOptions::default() }) };
+    let systems = ["Jita", "Perimeter", "Urlen", "Sirppala", "Inaro"];
+    for (i, w) in systems.windows(2).enumerate() {
+        r.game(A, &format!("18:0{i}:00"), "None", &format!("Jumping from {} to {}", w[0], w[1]));
+    }
+    let names: Vec<String> = r.rules.path(A).into_iter().map(|v| v.system).collect();
+    assert_eq!(names, ["Urlen", "Sirppala", "Inaro"]);
+}
+
+#[test]
+fn a_path_from_before_a_restart_comes_back() {
+    let v = |system: &str, at: i64, via: Via| Visit { system: system.into(), at, via };
+    let before = [v("Jita", 1, Via::Start), v("Perimeter", 2, Via::Gate)];
+    let mut r = Run::new();
+    assert!(!r.rules.restore_path(A, &before), "character not known yet: ask again");
+    // Still where the path ends: the path as it was.
+    r.game_backlog(A, "18:00:00", "None", "Jumping from Jita to Perimeter");
+    assert!(r.rules.restore_path(A, &before));
+    assert_eq!(path(&r, A), p(&[("Jita", Via::Start), ("Perimeter", Via::Gate)]));
+    r.game(A, "18:10:00", "None", "Jumping from Perimeter to Urlen");
+    assert_eq!(path(&r, A), p(&[("Jita", Via::Start), ("Perimeter", Via::Gate), ("Urlen", Via::Gate)]));
+
+    // Moved while Vigil was closed: where it is now follows, with no link.
+    let mut r = Run::new();
+    r.game_backlog(B, "18:00:00", "None", "Jumping from Ashab to Amarr");
+    assert!(r.rules.restore_path(B, &before));
+    assert_eq!(path(&r, B), p(&[("Jita", Via::Start), ("Perimeter", Via::Gate), ("Amarr", Via::Login)]));
+
+    // A live move came first: the run's own path stays.
+    let mut r = Run::new();
+    r.local(A, "s1", "18:00:00", "Jita");
+    r.game(A, "18:01:00", "None", "Jumping from Jita to Perimeter");
+    assert!(r.rules.restore_path(A, &[v("Amarr", 1, Via::Start)]));
+    assert_eq!(path(&r, A), p(&[("Jita", Via::Start), ("Perimeter", Via::Gate)]));
+}
+
+// ---- backlog ---------------------------------------------------------------------------------
+
+#[test]
+fn backlog_lines_change_state_but_say_nothing() {
+    let mut r = Run::new();
+    r.game_backlog(A, "18:00:00", "combat", HIT);
+    r.game_backlog(A, "18:00:01", "combat", SCRAM);
+    r.game_backlog(A, "18:00:02", "notify", HOLD_FULL);
+    r.game_backlog(A, "18:00:03", "None", "Jumping from Jita to Perimeter");
+    assert!(r.rules.drain_outputs().is_empty());
+    let tile = r.rules.tile(A).unwrap();
+    assert_eq!(tile.colour, Colour::Red);
+    assert!(tile.lights.scram && tile.in_fight);
+    assert_eq!(tile.system.as_deref(), Some("Perimeter"));
+    assert_eq!(tile.word, None);
+
+    // The fight was already announced (before the restart): no new "Under attack" in it.
+    assert!(callouts(&r.game(A, "18:00:10", "combat", HIT)).is_empty());
+}
+
+#[test]
+fn characters_are_kept_apart() {
+    let mut r = Run::new();
+    assert_eq!(callouts(&r.game(A, "18:00:00", "combat", HIT)), [CalloutKind::UnderAttack]);
+    let out = r.game(B, "18:00:01", "combat", HIT);
+    assert_eq!(out, [Output::Callout { character: B.into(), kind: CalloutKind::UnderAttack, detail: None }]);
+    r.tick("18:00:10");
+    assert_eq!(r.colour(A), Colour::Green);
+    assert_eq!(r.colour(B), Colour::Red);
+}
+
+// ---- fixtures end to end ---------------------------------------------------------------------
+
+#[test]
+fn fixture_logs_as_backlog_give_state_and_no_outputs() {
+    let dir = std::env::temp_dir().join(format!("vigil-rules-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for sub in ["Gamelogs", "Chatlogs"] {
+        std::fs::create_dir_all(dir.join(sub)).unwrap();
+        for entry in std::fs::read_dir(repo().join("data/fixtures").join(sub)).unwrap() {
+            let entry = entry.unwrap();
+            std::fs::copy(entry.path(), dir.join(sub).join(entry.file_name())).unwrap();
+        }
+    }
+    let mut tailer = Tailer::new(spec(), &dir, TailOptions::default());
+    let mut rules = Rules::new(RulesOptions::default());
+    let now = at("19:00:00");
+    let events = tailer.poll(now);
+    assert_eq!(events.len(), 82);
+    for e in &events {
+        rules.feed(e);
+    }
+    rules.tick(now);
+    drop(tailer);
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(rules.drain_outputs().is_empty());
+    let tiles = rules.tiles();
+    let names: Vec<&str> = tiles.iter().map(|t| t.character.as_str()).collect();
+    assert_eq!(names, [A, B]);
+    // Newest line by time wins across files: the gate jump (18:00:12) is after the last
+    // Local change (18:00:06), even though the game log is read after the chat log.
+    assert_eq!(tiles[0].system.as_deref(), Some("Perimeter"));
+    assert_eq!(tiles[0].character_id.as_deref(), Some("90000001"));
+    assert_eq!(tiles[1].system.as_deref(), Some("Jita"), "last gate jump");
+    for t in &tiles {
+        assert_eq!(t.colour, Colour::Green, "{}: an hour later everything has expired", t.character);
+        assert!(!t.in_fight && !t.lights.any() && t.word.is_none());
+    }
+}
+
+// ---- activity -------------------------------------------------------------------------------
+
+impl Run {
+    fn acts(&self, who: &str) -> Vec<(Act, Option<f64>)> {
+        self.rules.tile(who).unwrap().activity.iter().map(|a| (a.kind, a.value)).collect()
+    }
+}
+
+#[test]
+fn mining_shows_until_90_s_after_the_last_yield() {
+    let mut r = Run::new();
+    r.game(A, "12:00:00", "mining", "You mined 1,200 units of Veldspar");
+    assert_eq!(r.acts(A), [(Act::Mining, None)]);
+    r.game(A, "12:01:00", "mining", "You mined 1,180 units of Veldspar");
+    r.tick("12:02:29");
+    assert_eq!(r.acts(A), [(Act::Mining, None)]);
+    r.tick("12:02:30");
+    assert!(r.acts(A).is_empty());
+}
+
+#[test]
+fn gas_is_huffing() {
+    let mut r = Run::new();
+    r.game(A, "12:00:00", "mining", "You mined 20 units of Fullerite-C50");
+    assert_eq!(r.acts(A), [(Act::Huffing, None)]);
+    r.game(B, "12:00:00", "mining", "Additional 4 units depleted from Harvestable Cloud as residue");
+    assert_eq!(r.acts(B), [(Act::Huffing, None)]);
+}
+
+#[test]
+fn a_gate_jump_ends_mining_but_not_the_autopilot() {
+    let mut r = Run::new();
+    r.game(A, "12:00:00", "notify", "Autopilot jumping to Perimeter");
+    r.game(A, "12:00:01", "mining", "You mined 1,200 units of Veldspar");
+    r.game(A, "12:00:05", "None", "Jumping from Jita to Perimeter");
+    assert_eq!(r.acts(A), [(Act::Autopilot, None)]);
+    r.game(A, "12:00:30", "notify", "Autopilot disabled");
+    assert!(r.acts(A).is_empty());
+}
+
+#[test]
+fn shooting_gives_dps_out_and_activities_come_in_order() {
+    let mut r = Run::new();
+    r.game(A, "12:00:00", "combat", "300 to Guristas Pithi - Light Missile - Hits");
+    r.game(A, "12:00:01", "combat", "300 to Guristas Pithi - Light Missile - Hits");
+    r.game(A, "12:00:01", "notify", "Loading the Scourge Light Missile into the Light Missile Launcher II; this will take approximately 10 seconds.");
+    // Two seconds of fighting so far: 600 damage over 2 s.
+    assert_eq!(r.acts(A), [(Act::Shooting, Some(300.0)), (Act::Reloading, Some(10.0))]);
+    r.tick("12:00:07");
+    assert_eq!(r.acts(A)[1], (Act::Reloading, Some(4.0)));
+    r.tick("12:00:16");
+    assert!(r.acts(A).is_empty(), "15 s after the last shot, reload done");
+}
+
+#[test]
+fn reps_given_and_received() {
+    let mut r = Run::new();
+    r.game(A, "12:00:00", "combat", "500 remote armor repaired to Test Pilot Bravo [TST] Guardian - Large Remote Armor Repairer II");
+    r.game(B, "12:00:00", "combat", "500 remote armor repaired by Test Pilot Alpha [TST] Guardian - Large Remote Armor Repairer II");
+    assert_eq!(r.acts(A), [(Act::Repping, Some(500.0))]);
+    assert_eq!(r.acts(B), [(Act::Repped, None)]);
+}
+
+// ---- dedupe ----------------------------------------------------------------------------------
+
+#[test]
+fn same_intel_from_two_characters_within_5_s_counts_once() {
+    let r = Run::new();
+    let intel = |who: &str, hms: &str, text: &str| {
+        let row = format!("[ 2026.12.01 {hms} ] Scout Person > {text}");
+        let mut e = r.event(Kind::Chat, who, &format!("Chatlogs/Int_{who}.txt"), &row, false);
+        e.channel = Some("Int".into());
+        e
+    };
+    let mut d = Deduper::default();
+    assert!(d.is_new(&intel(A, "18:00:00", "Hostile One  Jita")));
+    assert!(!d.is_new(&intel(B, "18:00:03", "Hostile One Jita")), "copy through the other client");
+    assert!(d.is_new(&intel(B, "18:00:06", "Hostile One Jita")), "more than 5 s later");
+    assert!(d.is_new(&intel(A, "18:00:06", "something else")));
+    assert!(d.is_new(&intel(A, "18:00:07", "something else")), "the same client repeating is a new report");
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mapper-bar",
+  "description": "The External Mapper window's header (Vigil's own local page, web view mapper-bar): moving, sizing and closing its window. Named by web view label, never by window: a capability by window would reach the remote mapper page in the same window, which must get nothing (EXTERNAL_MAPPER.md).",
+  "webviews": ["mapper-bar"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging"
+  ]
+}

@@ -1,0 +1,3697 @@
+{
+ "meta": {
+  "built": "2026-12-08T09:52:44Z",
+  "sources": {
+   "sde": {
+    "what": "CCP Static Data Export (Tranquility)",
+    "build": 3458726,
+    "released": "2026-08-06T11:07:36Z",
+    "mirror": "github.com/EVE-China/sde (Git LFS)",
+    "official": "https://developers.eveonline.com/static-data"
+   },
+   "anoik": {
+    "what": "anoik.is static.json, data version 11",
+    "via": "github.com/Amryu/eve-spai crates/spai-core/assets/whdata.json.gz (commit 2026-11-24)",
+    "official": "https://anoik.is/static/static.json"
+   },
+   "wanderer": {
+    "what": "Wanderer mapper data",
+    "via": "github.com/wanderer-industries/wanderer priv/repo/data (main, 2026-11-19)"
+   },
+   "zkillboard": {
+    "what": "zKillboard wh_effects.csv",
+    "via": "github.com/zKillboard/zKillboard setup/ (2026-11-10)"
+   }
+  },
+  "credit": "Wormhole statics, effects and modifier tables: anoik.is (Anoikis). EVE data: CCP Games.",
+  "file": "vigil_wormhole_types.json",
+  "format": 1,
+  "count": 100,
+  "fields": {
+   "destination": "class key of the far side (see classes)",
+   "canAppearIn": "classes where this type can spawn (static or wandering). \"c4 shattered\" = shattered C4 systems only; drifter = Drifter systems; jove = Jove Observatory k-space systems",
+   "anoikOriginClasses": "anoik.is's main origin classes (what its /wormholes grid shows)",
+   "staticInClasses": "classes where at least one system has this type as a static (computed from the systems file)",
+   "wandererReverseFlag": "Wanderer's 'reverse' flag for this type (kept as published)",
+   "size": "largest ship class by maxJumpMass: small (frigates/destroyers), medium (to battlecruisers), large (to battleships), very large (freighters, Orca), capital",
+   "masses": "kilograms; lifetimeHours from SDE maxStableTime"
+  },
+  "rules": [
+   "Masses, lifetimes, destinations and type IDs from the SDE.",
+   "Where a type can appear from Wanderer (identical to whtype.info, checked 2026-12-08)."
+  ]
+ },
+ "classes": {
+  "c1": "Class 1",
+  "c2": "Class 2",
+  "c3": "Class 3",
+  "c4": "Class 4",
+  "c5": "Class 5",
+  "c6": "Class 6",
+  "hs": "High-sec",
+  "ls": "Low-sec",
+  "ns": "Null-sec",
+  "thera": "Thera",
+  "c13": "Class 13 (shattered, frigates only)",
+  "sentinel": "Drifter: Sentinel MZ",
+  "barbican": "Drifter: Liberated Barbican",
+  "vidette": "Drifter: Sanctified Vidette",
+  "conflux": "Drifter: Conflux Eyrie",
+  "redoubt": "Drifter: Azdaja Redoubt",
+  "pochven": "Pochven",
+  "ks": "Known space (any security)",
+  "drifter": "Any Drifter system",
+  "jove": "Jove Observatory systems (k-space)",
+  "turnur": "Turnur (low-sec)",
+  "tabbetzur": "Tabbetzur (low-sec)"
+ },
+ "types": {
+  "A009": {
+   "code": "A009",
+   "typeIDs": [
+    34439
+   ],
+   "destination": "c13",
+   "destinationLabel": "Class 13 (shattered, frigates only)",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "ns",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "A239": {
+   "code": "A239",
+   "typeIDs": [
+    30678
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c2"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 149
+  },
+  "A641": {
+   "code": "A641",
+   "typeIDs": [
+    30657
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "A982": {
+   "code": "A982",
+   "typeIDs": [
+    30685
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "B041": {
+   "code": "B041",
+   "typeIDs": [
+    30645
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 48.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "B274": {
+   "code": "B274",
+   "typeIDs": [
+    30677
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c2"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 342
+  },
+  "B449": {
+   "code": "B449",
+   "typeIDs": [
+    30647
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "B520": {
+   "code": "B520",
+   "typeIDs": [
+    30713
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 48.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "B735": {
+   "code": "B735",
+   "typeIDs": [
+    35651
+   ],
+   "destination": "barbican",
+   "destinationLabel": "Drifter: Liberated Barbican",
+   "canAppearIn": [
+    "hs",
+    "jove",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C008": {
+   "code": "C008",
+   "typeIDs": [
+    34138
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 8
+  },
+  "C125": {
+   "code": "C125",
+   "typeIDs": [
+    30661
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C140": {
+   "code": "C140",
+   "typeIDs": [
+    30705
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c5",
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C247": {
+   "code": "C247",
+   "typeIDs": [
+    30691
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 260
+  },
+  "C248": {
+   "code": "C248",
+   "typeIDs": [
+    30715
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C391": {
+   "code": "C391",
+   "typeIDs": [
+    30714
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 48.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C414": {
+   "code": "C414",
+   "typeIDs": [
+    35653
+   ],
+   "destination": "conflux",
+   "destinationLabel": "Drifter: Conflux Eyrie",
+   "canAppearIn": [
+    "hs",
+    "jove",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "C729": {
+   "code": "C729",
+   "typeIDs": [
+    56026,
+    56535,
+    56536,
+    56537,
+    56538,
+    56539,
+    56545,
+    56546,
+    56547,
+    56548,
+    56549,
+    56550,
+    56551,
+    56552,
+    56553,
+    56554,
+    56555,
+    56556,
+    56557,
+    56558,
+    56559,
+    56560,
+    56561,
+    56562,
+    56563,
+    56564,
+    56565
+   ],
+   "destination": "ks",
+   "destinationLabel": "Known space (any security)",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 410000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 12.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "D364": {
+   "code": "D364",
+   "typeIDs": [
+    30699
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c5",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 32
+  },
+  "D382": {
+   "code": "D382",
+   "typeIDs": [
+    30672
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "barbican shattered",
+    "c2",
+    "c2 shattered",
+    "conflux shattered",
+    "redoubt shattered",
+    "sentinel shattered",
+    "vidette shattered"
+   ],
+   "staticSystemCount": 149
+  },
+  "D792": {
+   "code": "D792",
+   "typeIDs": [
+    30704
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c5",
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "D845": {
+   "code": "D845",
+   "typeIDs": [
+    30695
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c3",
+    "c4 shattered"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 5000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c3",
+    "c3 shattered",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 115
+  },
+  "E004": {
+   "code": "E004",
+   "typeIDs": [
+    34134
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 4
+  },
+  "E175": {
+   "code": "E175",
+   "typeIDs": [
+    30701
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c5",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 93
+  },
+  "E545": {
+   "code": "E545",
+   "typeIDs": [
+    30679
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c2"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 57
+  },
+  "E587": {
+   "code": "E587",
+   "typeIDs": [
+    34370
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "thera"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [
+    "thera shattered"
+   ],
+   "staticSystemCount": 1
+  },
+  "F135": {
+   "code": "F135",
+   "typeIDs": [
+    34372
+   ],
+   "destination": "thera",
+   "destinationLabel": "Thera",
+   "canAppearIn": [
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c2",
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "F216": {
+   "code": "F216",
+   "typeIDs": [
+    56542,
+    56543
+   ],
+   "destination": "pochven",
+   "destinationLabel": "Pochven",
+   "canAppearIn": [
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 12.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "F353": {
+   "code": "F353",
+   "typeIDs": [
+    34371
+   ],
+   "destination": "thera",
+   "destinationLabel": "Thera",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 100000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "G008": {
+   "code": "G008",
+   "typeIDs": [
+    34139
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 1
+  },
+  "G024": {
+   "code": "G024",
+   "typeIDs": [
+    30708
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c6"
+   ],
+   "staticSystemCount": 7
+  },
+  "H121": {
+   "code": "H121",
+   "typeIDs": [
+    30660
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "H296": {
+   "code": "H296",
+   "typeIDs": [
+    30702
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [
+    "c5",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 241
+  },
+  "H900": {
+   "code": "H900",
+   "typeIDs": [
+    30693
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 209
+  },
+  "I078": {
+   "code": "I078",
+   "typeIDs": [
+    92287
+   ],
+   "destination": "pochven",
+   "destinationLabel": "Pochven",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 100000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 4.5,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "I182": {
+   "code": "I182",
+   "typeIDs": [
+    30681
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "J244": {
+   "code": "J244",
+   "typeIDs": [
+    30667,
+    73748
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c1",
+    "c1 shattered"
+   ],
+   "staticSystemCount": 111
+  },
+  "J377": {
+   "code": "J377",
+   "typeIDs": [
+    73749
+   ],
+   "destination": "turnur",
+   "destinationLabel": "Turnur (low-sec)",
+   "canAppearIn": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "J492": {
+   "code": "J492",
+   "typeIDs": [
+    87827
+   ],
+   "destination": "tabbetzur",
+   "destinationLabel": "Tabbetzur (low-sec)",
+   "canAppearIn": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "K162": {
+   "code": "K162",
+   "typeIDs": [
+    30831
+   ],
+   "destination": null,
+   "destinationLabel": "Exit of a hole opened from the other side; destination unknown until scanned or jumped",
+   "canAppearIn": [],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": null,
+   "maxJumpMass": null,
+   "massRegeneration": null,
+   "lifetimeHours": null,
+   "size": null,
+   "note": "Appears wherever a hole was opened from the far side. Its mass and lifetime are those of the hole that opened it.",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "K329": {
+   "code": "K329",
+   "typeIDs": [
+    30697
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "K346": {
+   "code": "K346",
+   "typeIDs": [
+    30688
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c3",
+    "c4 shattered",
+    "c5 shattered",
+    "c6 shattered"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c3",
+    "c3 shattered",
+    "c4 shattered",
+    "c5 shattered",
+    "c6 shattered"
+   ],
+   "staticSystemCount": 123
+  },
+  "L005": {
+   "code": "L005",
+   "typeIDs": [
+    34135
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 7
+  },
+  "L031": {
+   "code": "L031",
+   "typeIDs": [
+    34367
+   ],
+   "destination": "thera",
+   "destinationLabel": "Thera",
+   "canAppearIn": [
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "L477": {
+   "code": "L477",
+   "typeIDs": [
+    30709
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c6"
+   ],
+   "staticSystemCount": 17
+  },
+  "L614": {
+   "code": "L614",
+   "typeIDs": [
+    30664
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c1",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "L687": {
+   "code": "L687",
+   "typeIDs": [
+    92288
+   ],
+   "destination": "pochven",
+   "destinationLabel": "Pochven",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 100000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 4.5,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "M001": {
+   "code": "M001",
+   "typeIDs": [
+    34137
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 7
+  },
+  "M164": {
+   "code": "M164",
+   "typeIDs": [
+    34366
+   ],
+   "destination": "thera",
+   "destinationLabel": "Thera",
+   "canAppearIn": [
+    "ls"
+   ],
+   "anoikOriginClasses": [
+    "ls"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "M267": {
+   "code": "M267",
+   "typeIDs": [
+    30700
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c5",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 74
+  },
+  "M555": {
+   "code": "M555",
+   "typeIDs": [
+    30644
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "M609": {
+   "code": "M609",
+   "typeIDs": [
+    30663
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "N062": {
+   "code": "N062",
+   "typeIDs": [
+    30675
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 41
+  },
+  "N110": {
+   "code": "N110",
+   "typeIDs": [
+    30666
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c1",
+    "c1 shattered"
+   ],
+   "staticSystemCount": 223
+  },
+  "N290": {
+   "code": "N290",
+   "typeIDs": [
+    30696
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "N432": {
+   "code": "N432",
+   "typeIDs": [
+    30643
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "N766": {
+   "code": "N766",
+   "typeIDs": [
+    30690
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 160
+  },
+  "N770": {
+   "code": "N770",
+   "typeIDs": [
+    30684
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "N944": {
+   "code": "N944",
+   "typeIDs": [
+    30648
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "N968": {
+   "code": "N968",
+   "typeIDs": [
+    30682
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "O128": {
+   "code": "O128",
+   "typeIDs": [
+    30642
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "O477": {
+   "code": "O477",
+   "typeIDs": [
+    30673
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 106
+  },
+  "O546": {
+   "code": "O546",
+   "typeIDs": [
+    92289
+   ],
+   "destination": "pochven",
+   "destinationLabel": "Pochven",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 100000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 4.5,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "O883": {
+   "code": "O883",
+   "typeIDs": [
+    30662
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c1",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "P060": {
+   "code": "P060",
+   "typeIDs": [
+    30689
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 92
+  },
+  "Q003": {
+   "code": "Q003",
+   "typeIDs": [
+    34140
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 25
+  },
+  "Q063": {
+   "code": "Q063",
+   "typeIDs": [
+    34368
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "thera"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "thera shattered"
+   ],
+   "staticSystemCount": 1
+  },
+  "Q317": {
+   "code": "Q317",
+   "typeIDs": [
+    30707
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c6"
+   ],
+   "staticSystemCount": 6
+  },
+  "R051": {
+   "code": "R051",
+   "typeIDs": [
+    30658
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "R081": {
+   "code": "R081",
+   "typeIDs": [
+    56541
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 12.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "R259": {
+   "code": "R259",
+   "typeIDs": [
+    35654
+   ],
+   "destination": "redoubt",
+   "destinationLabel": "Drifter: Azdaja Redoubt",
+   "canAppearIn": [
+    "hs",
+    "jove",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "R474": {
+   "code": "R474",
+   "typeIDs": [
+    30676
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 11
+  },
+  "R943": {
+   "code": "R943",
+   "typeIDs": [
+    30583
+   ],
+   "destination": "c2",
+   "destinationLabel": "Class 2",
+   "canAppearIn": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "S047": {
+   "code": "S047",
+   "typeIDs": [
+    30686
+   ],
+   "destination": "hs",
+   "destinationLabel": "High-sec",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "S199": {
+   "code": "S199",
+   "typeIDs": [
+    30649
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "S804": {
+   "code": "S804",
+   "typeIDs": [
+    30665
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c1",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "S877": {
+   "code": "S877",
+   "typeIDs": [
+    35650
+   ],
+   "destination": "sentinel",
+   "destinationLabel": "Drifter: Sentinel MZ",
+   "canAppearIn": [
+    "hs",
+    "jove",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "T405": {
+   "code": "T405",
+   "typeIDs": [
+    30683
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "T458": {
+   "code": "T458",
+   "typeIDs": [
+    34338
+   ],
+   "destination": "thera",
+   "destinationLabel": "Thera",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "U210": {
+   "code": "U210",
+   "typeIDs": [
+    30687
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "c3",
+    "c4 shattered",
+    "c5 shattered"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c3",
+    "c3 shattered",
+    "c4 shattered",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 321
+  },
+  "U319": {
+   "code": "U319",
+   "typeIDs": [
+    30646
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 48.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "U372": {
+   "code": "U372",
+   "typeIDs": [
+    56544
+   ],
+   "destination": "pochven",
+   "destinationLabel": "Pochven",
+   "canAppearIn": [
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": true,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 12.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "U574": {
+   "code": "U574",
+   "typeIDs": [
+    30694
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 53
+  },
+  "V283": {
+   "code": "V283",
+   "typeIDs": [
+    30659
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "hs"
+   ],
+   "anoikOriginClasses": [
+    "hs"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "V301": {
+   "code": "V301",
+   "typeIDs": [
+    30680
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c3",
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "c3"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "V753": {
+   "code": "V753",
+   "typeIDs": [
+    30703
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [
+    "c5",
+    "c5 shattered"
+   ],
+   "staticSystemCount": 70
+  },
+  "V898": {
+   "code": "V898",
+   "typeIDs": [
+    34369
+   ],
+   "destination": "ls",
+   "destinationLabel": "Low-sec",
+   "canAppearIn": [
+    "thera"
+   ],
+   "anoikOriginClasses": [
+    "thera"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 1000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "very large",
+   "staticInClasses": [
+    "thera shattered"
+   ],
+   "staticSystemCount": 1
+  },
+  "V911": {
+   "code": "V911",
+   "typeIDs": [
+    30711
+   ],
+   "destination": "c5",
+   "destinationLabel": "Class 5",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [
+    "c6",
+    "c6 shattered"
+   ],
+   "staticSystemCount": 55
+  },
+  "V928": {
+   "code": "V928",
+   "typeIDs": [
+    35652
+   ],
+   "destination": "vidette",
+   "destinationLabel": "Drifter: Sanctified Vidette",
+   "canAppearIn": [
+    "hs",
+    "jove",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 750000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "W237": {
+   "code": "W237",
+   "typeIDs": [
+    30712
+   ],
+   "destination": "c6",
+   "destinationLabel": "Class 6",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "capital",
+   "staticInClasses": [
+    "c6",
+    "c6 shattered"
+   ],
+   "staticSystemCount": 16
+  },
+  "X450": {
+   "code": "X450",
+   "typeIDs": [
+    56540
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "pochven"
+   ],
+   "anoikOriginClasses": [
+    "pochven"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 12.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "X702": {
+   "code": "X702",
+   "typeIDs": [
+    30584
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 24.0,
+   "size": "large",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "X877": {
+   "code": "X877",
+   "typeIDs": [
+    30692
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c4"
+   ],
+   "anoikOriginClasses": [
+    "c4"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c4",
+    "c4 shattered"
+   ],
+   "staticSystemCount": 272
+  },
+  "Y683": {
+   "code": "Y683",
+   "typeIDs": [
+    30674
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 104
+  },
+  "Y790": {
+   "code": "Y790",
+   "typeIDs": [
+    30698
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c5"
+   ],
+   "anoikOriginClasses": [
+    "c5"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c5"
+   ],
+   "staticSystemCount": 20
+  },
+  "Z006": {
+   "code": "Z006",
+   "typeIDs": [
+    34136
+   ],
+   "destination": "c3",
+   "destinationLabel": "Class 3",
+   "canAppearIn": [
+    "c1",
+    "c13",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "thera"
+   ],
+   "anoikOriginClasses": [],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3000000000.0,
+   "maxJumpMass": 5000000.0,
+   "massRegeneration": 3000000000.0,
+   "lifetimeHours": 4.5,
+   "size": "small",
+   "staticInClasses": [
+    "c13 shattered"
+   ],
+   "staticSystemCount": 8
+  },
+  "Z060": {
+   "code": "Z060",
+   "typeIDs": [
+    30668
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c1"
+   ],
+   "anoikOriginClasses": [
+    "c1"
+   ],
+   "static": true,
+   "wandering": false,
+   "wandererReverseFlag": false,
+   "totalMass": 1000000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c1",
+    "c1 shattered"
+   ],
+   "staticSystemCount": 34
+  },
+  "Z142": {
+   "code": "Z142",
+   "typeIDs": [
+    30706
+   ],
+   "destination": "ns",
+   "destinationLabel": "Null-sec",
+   "canAppearIn": [
+    "c5",
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c5",
+    "c6"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 3300000000.0,
+   "maxJumpMass": 2000000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "capital",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  },
+  "Z457": {
+   "code": "Z457",
+   "typeIDs": [
+    30710
+   ],
+   "destination": "c4",
+   "destinationLabel": "Class 4",
+   "canAppearIn": [
+    "c6"
+   ],
+   "anoikOriginClasses": [
+    "c6"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 2000000000.0,
+   "maxJumpMass": 375000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "large",
+   "staticInClasses": [
+    "c6"
+   ],
+   "staticSystemCount": 17
+  },
+  "Z647": {
+   "code": "Z647",
+   "typeIDs": [
+    30671
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "c2",
+    "drifter"
+   ],
+   "anoikOriginClasses": [
+    "c2"
+   ],
+   "static": true,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 500000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [
+    "c2",
+    "c2 shattered"
+   ],
+   "staticSystemCount": 131
+  },
+  "Z971": {
+   "code": "Z971",
+   "typeIDs": [
+    30579
+   ],
+   "destination": "c1",
+   "destinationLabel": "Class 1",
+   "canAppearIn": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "anoikOriginClasses": [
+    "hs",
+    "ls",
+    "ns"
+   ],
+   "static": false,
+   "wandering": true,
+   "wandererReverseFlag": false,
+   "totalMass": 100000000.0,
+   "maxJumpMass": 62000000.0,
+   "massRegeneration": 0.0,
+   "lifetimeHours": 16.0,
+   "size": "medium",
+   "staticInClasses": [],
+   "staticSystemCount": 0
+  }
+ },
+ "gridAnoik": {
+  "c1": {
+   "c1": [
+    "H121"
+   ],
+   "c2": [
+    "C125"
+   ],
+   "c3": [
+    "O883"
+   ],
+   "c4": [
+    "M609"
+   ],
+   "c5": [
+    "L614"
+   ],
+   "c6": [
+    "S804"
+   ],
+   "hs": [
+    "N110"
+   ],
+   "ls": [
+    "J244"
+   ],
+   "ns": [
+    "Z060"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F353"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c2": {
+   "c1": [
+    "Z647"
+   ],
+   "c2": [
+    "D382"
+   ],
+   "c3": [
+    "O477"
+   ],
+   "c4": [
+    "Y683"
+   ],
+   "c5": [
+    "N062"
+   ],
+   "c6": [
+    "R474"
+   ],
+   "hs": [
+    "B274"
+   ],
+   "ls": [
+    "A239"
+   ],
+   "ns": [
+    "E545"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c3": {
+   "c1": [
+    "V301"
+   ],
+   "c2": [
+    "I182"
+   ],
+   "c3": [
+    "N968"
+   ],
+   "c4": [
+    "T405"
+   ],
+   "c5": [
+    "N770"
+   ],
+   "c6": [
+    "A982"
+   ],
+   "hs": [
+    "D845"
+   ],
+   "ls": [
+    "U210"
+   ],
+   "ns": [
+    "K346"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c4": {
+   "c1": [
+    "P060"
+   ],
+   "c2": [
+    "N766"
+   ],
+   "c3": [
+    "C247"
+   ],
+   "c4": [
+    "X877"
+   ],
+   "c5": [
+    "H900"
+   ],
+   "c6": [
+    "U574"
+   ],
+   "hs": [
+    "S047"
+   ],
+   "ls": [
+    "N290"
+   ],
+   "ns": [
+    "K329"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c5": {
+   "c1": [
+    "Y790"
+   ],
+   "c2": [
+    "D364"
+   ],
+   "c3": [
+    "M267"
+   ],
+   "c4": [
+    "E175"
+   ],
+   "c5": [
+    "H296"
+   ],
+   "c6": [
+    "V753"
+   ],
+   "hs": [
+    "D792"
+   ],
+   "ls": [
+    "C140"
+   ],
+   "ns": [
+    "Z142"
+   ],
+   "pochven": [
+    "F216"
+   ]
+  },
+  "c6": {
+   "c1": [
+    "Q317"
+   ],
+   "c2": [
+    "G024"
+   ],
+   "c3": [
+    "L477"
+   ],
+   "c4": [
+    "Z457"
+   ],
+   "c5": [
+    "V911"
+   ],
+   "c6": [
+    "W237"
+   ],
+   "hs": [
+    "B520",
+    "D792"
+   ],
+   "ls": [
+    "C140",
+    "C391"
+   ],
+   "ns": [
+    "C248",
+    "Z142"
+   ],
+   "pochven": [
+    "F216"
+   ]
+  },
+  "hs": {
+   "c1": [
+    "Z971"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "M555"
+   ],
+   "c6": [
+    "B041"
+   ],
+   "hs": [
+    "A641"
+   ],
+   "ls": [
+    "R051"
+   ],
+   "ns": [
+    "V283"
+   ],
+   "thera": [
+    "T458"
+   ]
+  },
+  "ls": {
+   "c1": [
+    "Z971"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "N432"
+   ],
+   "c6": [
+    "U319"
+   ],
+   "hs": [
+    "B449"
+   ],
+   "ls": [
+    "N944"
+   ],
+   "ns": [
+    "S199"
+   ],
+   "thera": [
+    "M164"
+   ]
+  },
+  "ns": {
+   "c1": [
+    "Z971"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "N432"
+   ],
+   "c6": [
+    "U319"
+   ],
+   "hs": [
+    "B449"
+   ],
+   "ls": [
+    "N944"
+   ],
+   "ns": [
+    "S199"
+   ],
+   "pochven": [
+    "U372"
+   ],
+   "thera": [
+    "L031"
+   ]
+  },
+  "pochven": {
+   "c4": [
+    "R081"
+   ],
+   "ks": [
+    "C729"
+   ],
+   "ns": [
+    "X450"
+   ],
+   "pochven": [
+    "I078",
+    "L687",
+    "O546"
+   ]
+  },
+  "thera": {
+   "hs": [
+    "Q063"
+   ],
+   "ls": [
+    "V898"
+   ],
+   "ns": [
+    "E587"
+   ]
+  }
+ },
+ "gridAllOrigins": {
+  "c1": {
+   "c1": [
+    "E004",
+    "H121"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "C125",
+    "L005"
+   ],
+   "c3": [
+    "O883",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "M609"
+   ],
+   "c5": [
+    "C008",
+    "L614"
+   ],
+   "c6": [
+    "G008",
+    "S804"
+   ],
+   "hs": [
+    "N110"
+   ],
+   "ls": [
+    "J244"
+   ],
+   "ns": [
+    "Q003",
+    "Z060"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F353"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c13": {
+   "c1": [
+    "E004"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "L005"
+   ],
+   "c3": [
+    "Z006"
+   ],
+   "c4": [
+    "M001"
+   ],
+   "c5": [
+    "C008"
+   ],
+   "c6": [
+    "G008"
+   ],
+   "ns": [
+    "Q003"
+   ]
+  },
+  "c2": {
+   "c1": [
+    "E004",
+    "Z647"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "D382",
+    "L005"
+   ],
+   "c3": [
+    "O477",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "Y683"
+   ],
+   "c5": [
+    "C008",
+    "N062"
+   ],
+   "c6": [
+    "G008",
+    "R474"
+   ],
+   "hs": [
+    "B274"
+   ],
+   "ls": [
+    "A239"
+   ],
+   "ns": [
+    "E545",
+    "Q003"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c3": {
+   "c1": [
+    "E004",
+    "V301"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "I182",
+    "L005"
+   ],
+   "c3": [
+    "N968",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "T405"
+   ],
+   "c5": [
+    "C008",
+    "N770"
+   ],
+   "c6": [
+    "A982",
+    "G008"
+   ],
+   "hs": [
+    "D845"
+   ],
+   "ls": [
+    "U210"
+   ],
+   "ns": [
+    "K346",
+    "Q003"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c4": {
+   "c1": [
+    "E004",
+    "P060"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "L005",
+    "N766"
+   ],
+   "c3": [
+    "C247",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "X877"
+   ],
+   "c5": [
+    "C008",
+    "H900"
+   ],
+   "c6": [
+    "G008",
+    "U574"
+   ],
+   "hs": [
+    "S047"
+   ],
+   "ls": [
+    "N290"
+   ],
+   "ns": [
+    "K329",
+    "Q003"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  },
+  "c4 shattered": {
+   "hs": [
+    "D845"
+   ],
+   "ls": [
+    "U210"
+   ],
+   "ns": [
+    "K346"
+   ]
+  },
+  "c5": {
+   "c1": [
+    "E004",
+    "Y790"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "D364",
+    "L005"
+   ],
+   "c3": [
+    "M267",
+    "Z006"
+   ],
+   "c4": [
+    "E175",
+    "M001"
+   ],
+   "c5": [
+    "C008",
+    "H296"
+   ],
+   "c6": [
+    "G008",
+    "V753"
+   ],
+   "hs": [
+    "D792"
+   ],
+   "ls": [
+    "C140"
+   ],
+   "ns": [
+    "Q003",
+    "Z142"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ]
+  },
+  "c5 shattered": {
+   "ls": [
+    "U210"
+   ],
+   "ns": [
+    "K346"
+   ]
+  },
+  "c6": {
+   "c1": [
+    "E004",
+    "Q317"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "G024",
+    "L005"
+   ],
+   "c3": [
+    "L477",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "Z457"
+   ],
+   "c5": [
+    "C008",
+    "V911"
+   ],
+   "c6": [
+    "G008",
+    "W237"
+   ],
+   "hs": [
+    "B520",
+    "D792"
+   ],
+   "ls": [
+    "C140",
+    "C391"
+   ],
+   "ns": [
+    "C248",
+    "Q003",
+    "Z142"
+   ],
+   "pochven": [
+    "F216"
+   ],
+   "tabbetzur": [
+    "J492"
+   ],
+   "thera": [
+    "F135"
+   ]
+  },
+  "c6 shattered": {
+   "ns": [
+    "K346"
+   ]
+  },
+  "drifter": {
+   "c1": [
+    "Z647"
+   ],
+   "c2": [
+    "D382"
+   ],
+   "c3": [
+    "O477"
+   ],
+   "c4": [
+    "Y683"
+   ],
+   "c5": [
+    "N062"
+   ],
+   "c6": [
+    "R474"
+   ]
+  },
+  "hs": {
+   "barbican": [
+    "B735"
+   ],
+   "c1": [
+    "Z971"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "M555"
+   ],
+   "c6": [
+    "B041"
+   ],
+   "conflux": [
+    "C414"
+   ],
+   "hs": [
+    "A641"
+   ],
+   "ls": [
+    "R051"
+   ],
+   "ns": [
+    "V283"
+   ],
+   "redoubt": [
+    "R259"
+   ],
+   "sentinel": [
+    "S877"
+   ],
+   "thera": [
+    "T458"
+   ],
+   "vidette": [
+    "V928"
+   ]
+  },
+  "jove": {
+   "barbican": [
+    "B735"
+   ],
+   "conflux": [
+    "C414"
+   ],
+   "redoubt": [
+    "R259"
+   ],
+   "sentinel": [
+    "S877"
+   ],
+   "vidette": [
+    "V928"
+   ]
+  },
+  "ls": {
+   "barbican": [
+    "B735"
+   ],
+   "c1": [
+    "Z971"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "N432"
+   ],
+   "c6": [
+    "U319"
+   ],
+   "conflux": [
+    "C414"
+   ],
+   "hs": [
+    "B449"
+   ],
+   "ls": [
+    "N944"
+   ],
+   "ns": [
+    "S199"
+   ],
+   "redoubt": [
+    "R259"
+   ],
+   "sentinel": [
+    "S877"
+   ],
+   "thera": [
+    "M164"
+   ],
+   "vidette": [
+    "V928"
+   ]
+  },
+  "ns": {
+   "barbican": [
+    "B735"
+   ],
+   "c1": [
+    "Z971"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "R943"
+   ],
+   "c3": [
+    "O883",
+    "X702"
+   ],
+   "c4": [
+    "O128"
+   ],
+   "c5": [
+    "L614",
+    "N432"
+   ],
+   "c6": [
+    "S804",
+    "U319"
+   ],
+   "conflux": [
+    "C414"
+   ],
+   "hs": [
+    "B449"
+   ],
+   "ls": [
+    "N944"
+   ],
+   "ns": [
+    "S199"
+   ],
+   "pochven": [
+    "U372"
+   ],
+   "redoubt": [
+    "R259"
+   ],
+   "sentinel": [
+    "S877"
+   ],
+   "thera": [
+    "L031"
+   ],
+   "vidette": [
+    "V928"
+   ]
+  },
+  "pochven": {
+   "c4": [
+    "R081"
+   ],
+   "ks": [
+    "C729"
+   ],
+   "ns": [
+    "X450"
+   ],
+   "pochven": [
+    "I078",
+    "L687",
+    "O546"
+   ]
+  },
+  "thera": {
+   "c1": [
+    "E004",
+    "V301"
+   ],
+   "c13": [
+    "A009"
+   ],
+   "c2": [
+    "I182",
+    "L005"
+   ],
+   "c3": [
+    "N968",
+    "Z006"
+   ],
+   "c4": [
+    "M001",
+    "T405"
+   ],
+   "c5": [
+    "C008",
+    "N770"
+   ],
+   "c6": [
+    "A982",
+    "G008"
+   ],
+   "hs": [
+    "Q063"
+   ],
+   "ls": [
+    "V898"
+   ],
+   "ns": [
+    "E587",
+    "Q003"
+   ],
+   "turnur": [
+    "J377"
+   ]
+  }
+ }
+}

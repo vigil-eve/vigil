@@ -1,0 +1,7 @@
+# Normal text files: git manages line endings
+* text=auto
+
+# Sample logs must stay byte-exact (CRLF, UTF-16 chat logs): never convert
+data/fixtures/Gamelogs/** -text
+data/fixtures/Chatlogs/** -text
+data/fixtures/expected.json -text

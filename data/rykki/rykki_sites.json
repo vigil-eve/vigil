@@ -1,0 +1,7248 @@
+{
+ "meta": {
+  "file": "rykki_sites.json",
+  "format": 1,
+  "source": "Grobu's Maintained Nolak's Updated Karr's Modified Rykki's Guide 1.5 (published Google Sheet)",
+  "sourceUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml",
+  "sourceUpdatedAt": "2026-12-08T14:38:00Z (sheet's own \"Updated at\"; prices and loot values move with the market)",
+  "extracted": "2026-12-08",
+  "credits": "Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains). Sleeper and site data from the guide.",
+  "licence": "Used under the guide's terms, with attribution. Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains).",
+  "fields": {
+   "sleeperClass": "F frigate, C cruiser, B battleship, T sentry tower (as in the guide)",
+   "effects": "scram/web: number of points or webs; neut: energy neutralised as shown in the guide (negative); rrep: remote repair as shown in the guide. Wave effects are the wave totals.",
+   "flag": "Trigger = killing it spawns the next wave; 1st Death Trigger = the first one destroyed triggers; Opt / Opt? = optional spawn; DTA = ship that triggers the Decloaked Transmission Array (C5/C6, starts the Drifter escalation); Trigger on Attack = triggers when attacked",
+   "note": "Wave-level notes from the guide, e.g. \"Trigger on Hack\" (wave spawns when the can is hacked), \"Random Trigger\"",
+   "blueLoot": "ISK value of Sleeper loot for the whole site, from the guide",
+   "iskPerEhp": "ISK of blue loot per point of EHP",
+   "ehp": "effective HP; wave totals are the guide's own (rounded per-sleeper values may differ by a few points)",
+   "estimatedValue": "gas or ore value of the whole site at the sheet's market prices"
+  },
+  "notes": [
+   "Waves are kept in the guide's order (The Ruins of Enclave Cohort 27 lists Wave 1, Wave 3, Wave 2).",
+   "Wave totals sometimes leave out optional spawns (e.g. C5 Forgotten Core Information Pen wave 1 excludes the Opt Sleepless Sentinel) and sometimes include them (C2 Unsecured Perimeter Comms Relay wave 1). Kept as the guide shows.",
+   "Ore sites list only ores with units > 0. Shattered Debris Field and Shattered Ice Field have no ore value in the guide.",
+   "The guide does not say which wormhole classes each gas or ore site appears in."
+  ]
+ },
+ "sleepers": {
+  "Emergent Escort": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 1,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 2100,
+   "orbitDistance": 5000,
+   "orbitVelocity": 300,
+   "dps": 23,
+   "alpha": 163,
+   "ehp": 1300
+  },
+  "Emergent Patroller": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 1750,
+   "orbitDistance": 8000,
+   "orbitVelocity": 250,
+   "dps": 16,
+   "alpha": 115,
+   "ehp": 3000
+  },
+  "Awakened Patroller": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 1190,
+   "orbitDistance": 15000,
+   "orbitVelocity": 170,
+   "dps": 42,
+   "alpha": 432,
+   "ehp": 19167
+  },
+  "Awakened Watchman": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": -6,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 1400,
+   "orbitDistance": 30000,
+   "orbitVelocity": 200,
+   "dps": 31,
+   "alpha": 266,
+   "ehp": 8750
+  },
+  "Emergent Watchman": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 0,
+   "neut": -3,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 1925,
+   "orbitDistance": 5000,
+   "orbitVelocity": 275,
+   "dps": 12,
+   "alpha": 95,
+   "ehp": 2000
+  },
+  "Awakened Escort": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 980,
+   "orbitDistance": 45000,
+   "orbitVelocity": 140,
+   "dps": 55,
+   "alpha": 386,
+   "ehp": 12000
+  },
+  "Vigilant Sentry Tower": {
+   "sleeperClass": "T",
+   "sleeperClassLabel": "sentry tower",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 50,
+   "speed": 0,
+   "orbitDistance": 0,
+   "orbitVelocity": 0,
+   "dps": 52,
+   "alpha": 780,
+   "ehp": 10833
+  },
+  "Sleepless Patroller": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 735,
+   "orbitDistance": 19000,
+   "orbitVelocity": 105,
+   "dps": 258,
+   "alpha": 3192,
+   "ehp": 90000
+  },
+  "Sleepless Escort": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 875,
+   "orbitDistance": 55000,
+   "orbitVelocity": 125,
+   "dps": 220,
+   "alpha": 3544,
+   "ehp": 61333
+  },
+  "Sleepless Watchman": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 630,
+   "orbitDistance": 65000,
+   "orbitVelocity": 90,
+   "dps": 314,
+   "alpha": 2112,
+   "ehp": 40286
+  },
+  "Sleepless Outguard": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": -10,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 1050,
+   "orbitDistance": 15000,
+   "orbitVelocity": 150,
+   "dps": 385,
+   "alpha": 4640,
+   "ehp": 117763
+  },
+  "Emergent Defender": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 1,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 2160,
+   "orbitDistance": 6500,
+   "orbitVelocity": 270,
+   "dps": 23,
+   "alpha": 161,
+   "ehp": 4200
+  },
+  "Awakened Preserver": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 52,
+   "signatureRadius": 150,
+   "speed": 1240,
+   "orbitDistance": 45000,
+   "orbitVelocity": 155,
+   "dps": 77,
+   "alpha": 540,
+   "ehp": 16800
+  },
+  "Awakened Defender": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 1480,
+   "orbitDistance": 15000,
+   "orbitVelocity": 185,
+   "dps": 59,
+   "alpha": 605,
+   "ehp": 26833
+  },
+  "Awakened Upholder": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 1,
+   "neut": -6,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 1728,
+   "orbitDistance": 30000,
+   "orbitVelocity": 216,
+   "dps": 43,
+   "alpha": 372,
+   "ehp": 12250
+  },
+  "Emergent Upholder": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 0,
+   "neut": -3,
+   "rrep": 19,
+   "signatureRadius": 35,
+   "speed": 2400,
+   "orbitDistance": 5000,
+   "orbitVelocity": 300,
+   "dps": 17,
+   "alpha": 133,
+   "ehp": 2800
+  },
+  "Sleepless Defender": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 1,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 920,
+   "orbitDistance": 19000,
+   "orbitVelocity": 115,
+   "dps": 362,
+   "alpha": 4469,
+   "ehp": 94000
+  },
+  "Sleepless Preserver": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 65,
+   "signatureRadius": 400,
+   "speed": 1080,
+   "orbitDistance": 55000,
+   "orbitVelocity": 135,
+   "dps": 308,
+   "alpha": 4962,
+   "ehp": 85867
+  },
+  "Emergent Preserver": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 1,
+   "web": 1,
+   "neut": -3,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 2600,
+   "orbitDistance": 5000,
+   "orbitVelocity": 325,
+   "dps": 32,
+   "alpha": 228,
+   "ehp": 1820
+  },
+  "Sleepless Upholder": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": -10,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 800,
+   "orbitDistance": 65000,
+   "orbitVelocity": 100,
+   "dps": 439,
+   "alpha": 2957,
+   "ehp": 56400
+  },
+  "Wakeful Sentry Tower": {
+   "sleeperClass": "T",
+   "sleeperClassLabel": "sentry tower",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 50,
+   "speed": 0,
+   "orbitDistance": 0,
+   "orbitVelocity": 0,
+   "dps": 73,
+   "alpha": 1092,
+   "ehp": 15167
+  },
+  "Sleepless Safeguard": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 1,
+   "web": 1,
+   "neut": -20,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 1320,
+   "orbitDistance": 15000,
+   "orbitVelocity": 165,
+   "dps": 539,
+   "alpha": 6496,
+   "ehp": 164868
+  },
+  "Restless Sentry Tower": {
+   "sleeperClass": "T",
+   "sleeperClassLabel": "sentry tower",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 50,
+   "speed": 0,
+   "orbitDistance": 0,
+   "orbitVelocity": 0,
+   "dps": 94,
+   "alpha": 1404,
+   "ehp": 23833
+  },
+  "Emergent Sentinel": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 1,
+   "web": 1,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 2610,
+   "orbitDistance": 6500,
+   "orbitVelocity": 290,
+   "dps": 29,
+   "alpha": 207,
+   "ehp": 6600
+  },
+  "Awakened Sentinel": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 1,
+   "neut": 0,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 1800,
+   "orbitDistance": 15000,
+   "orbitVelocity": 200,
+   "dps": 76,
+   "alpha": 778,
+   "ehp": 42167
+  },
+  "Emergent Keeper": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 0,
+   "web": 0,
+   "neut": -3,
+   "rrep": 26,
+   "signatureRadius": 35,
+   "speed": 2880,
+   "orbitDistance": 5000,
+   "orbitVelocity": 320,
+   "dps": 22,
+   "alpha": 171,
+   "ehp": 4400
+  },
+  "Sleepless Sentinel": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 1,
+   "web": 1,
+   "neut": -18,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 1125,
+   "orbitDistance": 19000,
+   "orbitVelocity": 125,
+   "dps": 465,
+   "alpha": 5746,
+   "ehp": 147714
+  },
+  "Awakened Keeper": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 1,
+   "web": 1,
+   "neut": -6,
+   "rrep": 0,
+   "signatureRadius": 150,
+   "speed": 2115,
+   "orbitDistance": 30000,
+   "orbitVelocity": 235,
+   "dps": 56,
+   "alpha": 479,
+   "ehp": 19250
+  },
+  "Emergent Warden": {
+   "sleeperClass": "F",
+   "sleeperClassLabel": "frigate",
+   "scram": 1,
+   "web": 1,
+   "neut": -3,
+   "rrep": 0,
+   "signatureRadius": 35,
+   "speed": 3150,
+   "orbitDistance": 5000,
+   "orbitVelocity": 350,
+   "dps": 41,
+   "alpha": 293,
+   "ehp": 2860
+  },
+  "Sleepless Keeper": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": -12,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 945,
+   "orbitDistance": 65000,
+   "orbitVelocity": 105,
+   "dps": 565,
+   "alpha": 3802,
+   "ehp": 88629
+  },
+  "Sleepless Warden": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 73,
+   "signatureRadius": 400,
+   "speed": 1305,
+   "orbitDistance": 55000,
+   "orbitVelocity": 145,
+   "dps": 396,
+   "alpha": 6379,
+   "ehp": 134933
+  },
+  "Awakened Warden": {
+   "sleeperClass": "C",
+   "sleeperClassLabel": "cruiser",
+   "scram": 0,
+   "web": 0,
+   "neut": 0,
+   "rrep": 58,
+   "signatureRadius": 150,
+   "speed": 1485,
+   "orbitDistance": 45000,
+   "orbitVelocity": 165,
+   "dps": 99,
+   "alpha": 695,
+   "ehp": 26400
+  },
+  "Sleepless Guardian": {
+   "sleeperClass": "B",
+   "sleeperClassLabel": "battleship",
+   "scram": 2,
+   "web": 1,
+   "neut": -36,
+   "rrep": 0,
+   "signatureRadius": 400,
+   "speed": 1575,
+   "orbitDistance": 35000,
+   "orbitVelocity": 175,
+   "dps": 693,
+   "alpha": 8352,
+   "ehp": 259079
+  }
+ },
+ "combatSites": {
+  "c1": [
+   {
+    "name": "Forgotten Perimeter Coronation Platform",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 1,
+    "blueLoot": 12800000,
+    "iskPerEhp": 72,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 139,
+      "alpha": 1257,
+      "ehp": 45633,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 149,
+      "alpha": 1459,
+      "ehp": 58800,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -18,
+       "rrep": 0
+      },
+      "dps": 226,
+      "alpha": 2007,
+      "ehp": 73583,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 178016,
+    "peakDps": 226
+   },
+   {
+    "name": "Forgotten Perimeter Power Array",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 1,
+    "blueLoot": 9200000,
+    "iskPerEhp": 84,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 84,
+      "alpha": 864,
+      "ehp": 38333,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 147,
+      "alpha": 1057,
+      "ehp": 30000,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 172,
+      "alpha": 1304,
+      "ehp": 41500,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 109833,
+    "peakDps": 172
+   },
+   {
+    "name": "Perimeter Ambush Point",
+    "signatureType": "Anomaly",
+    "wormholeClass": 1,
+    "blueLoot": 8600000,
+    "iskPerEhp": 66,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 182,
+      "alpha": 2109,
+      "ehp": 34967,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Vigilant Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 159,
+      "alpha": 1117,
+      "ehp": 33000,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 194,
+      "alpha": 1636,
+      "ehp": 62333,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 130300,
+    "peakDps": 194
+   },
+   {
+    "name": "Perimeter Camp",
+    "signatureType": "Anomaly",
+    "wormholeClass": 1,
+    "blueLoot": 9600000,
+    "iskPerEhp": 77,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 194,
+      "alpha": 2210,
+      "ehp": 37667,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Vigilant Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Watchman",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 128,
+      "alpha": 1062,
+      "ehp": 34167,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 148,
+      "alpha": 1360,
+      "ehp": 53083,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 124917,
+    "peakDps": 194
+   },
+   {
+    "name": "Phase Catalyst Node",
+    "signatureType": "Anomaly",
+    "wormholeClass": 1,
+    "blueLoot": 9000000,
+    "iskPerEhp": 70,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 302,
+      "alpha": 3825,
+      "ehp": 53933,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Vigilant Sentry Tower",
+        "flag": "1st Death Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 139,
+      "alpha": 1250,
+      "ehp": 50333,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 135,
+      "alpha": 975,
+      "ehp": 24000,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 128266,
+    "peakDps": 302
+   },
+   {
+    "name": "The Line",
+    "signatureType": "Anomaly",
+    "wormholeClass": 1,
+    "blueLoot": 12000000,
+    "iskPerEhp": 106,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -15,
+       "rrep": 0
+      },
+      "dps": 133,
+      "alpha": 1011,
+      "ehp": 26750,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Watchman",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 3,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 152,
+      "alpha": 1352,
+      "ehp": 42233,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -30,
+       "rrep": 0
+      },
+      "dps": 155,
+      "alpha": 1330,
+      "ehp": 43750,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 112733,
+    "peakDps": 155
+   },
+   {
+    "name": "Unsecured Perimeter Amplifier",
+    "signatureType": "Data Signature",
+    "wormholeClass": 1,
+    "blueLoot": 10200000,
+    "iskPerEhp": 84,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 84,
+      "alpha": 864,
+      "ehp": 38333,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 202,
+      "alpha": 1443,
+      "ehp": 42000,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 172,
+      "alpha": 1304,
+      "ehp": 41500,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 121833,
+    "peakDps": 202
+   },
+   {
+    "name": "Unsecured Perimeter Information Center",
+    "signatureType": "Data Signature",
+    "wormholeClass": 1,
+    "blueLoot": 11800000,
+    "iskPerEhp": 74,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -3,
+       "rrep": 0
+      },
+      "dps": 103,
+      "alpha": 872,
+      "ehp": 30167,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -3,
+       "rrep": 0
+      },
+      "dps": 139,
+      "alpha": 1391,
+      "ehp": 59500,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -18,
+       "rrep": 0
+      },
+      "dps": 210,
+      "alpha": 1892,
+      "ehp": 70583,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 160250,
+    "peakDps": 210
+   }
+  ],
+  "c2": [
+   {
+    "name": "Forgotten Perimeter Gateway",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 2,
+    "blueLoot": 19100000,
+    "iskPerEhp": 65,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 200,
+      "alpha": 1994,
+      "ehp": 85417,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Watchman",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 283,
+      "alpha": 3382,
+      "ehp": 94000,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 599,
+      "alpha": 6116,
+      "ehp": 113619,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 293036,
+    "peakDps": 599
+   },
+   {
+    "name": "Forgotten Perimeter Habitation Coils",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 2,
+    "blueLoot": 25400000,
+    "iskPerEhp": 65,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 204,
+      "alpha": 1851,
+      "ehp": 66100,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 259,
+      "alpha": 2378,
+      "ehp": 81867,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 414,
+      "alpha": 4302,
+      "ehp": 107200,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 3,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 478,
+      "alpha": 4884,
+      "ehp": 137067,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 392234,
+    "peakDps": 478
+   },
+   {
+    "name": "Perimeter Checkpoint",
+    "signatureType": "Anomaly",
+    "wormholeClass": 2,
+    "blueLoot": 12900000,
+    "iskPerEhp": 52,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 263,
+      "alpha": 3086,
+      "ehp": 85167,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Vigilant Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 194,
+      "alpha": 1636,
+      "ehp": 62333,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 307,
+      "alpha": 3537,
+      "ehp": 99000,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 246500,
+    "peakDps": 307
+   },
+   {
+    "name": "Perimeter Hangar",
+    "signatureType": "Anomaly",
+    "wormholeClass": 2,
+    "blueLoot": 15600000,
+    "iskPerEhp": 74,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 151,
+      "alpha": 1486,
+      "ehp": 61500,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 424,
+      "alpha": 2884,
+      "ehp": 64286,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Watchman",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 330,
+      "alpha": 4316,
+      "ehp": 85333,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Escort",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 211119,
+    "peakDps": 424
+   },
+   {
+    "name": "Sleeper Data Sanctuary",
+    "signatureType": "Anomaly",
+    "wormholeClass": 2,
+    "blueLoot": 11600000,
+    "iskPerEhp": 46,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 315,
+      "alpha": 3457,
+      "ehp": 65500,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Vigilant Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 310,
+      "alpha": 4194,
+      "ehp": 66533,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Escort",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -10,
+       "rrep": 0
+      },
+      "dps": 385,
+      "alpha": 4640,
+      "ehp": 117763,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Outguard",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 249796,
+    "peakDps": 385
+   },
+   {
+    "name": "The Ruins of Enclave Cohort 27",
+    "signatureType": "Anomaly",
+    "wormholeClass": 2,
+    "blueLoot": 15600000,
+    "iskPerEhp": 58,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 356,
+      "alpha": 3882,
+      "ehp": 108000,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Patroller",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -3,
+       "rrep": 0
+      },
+      "dps": 223,
+      "alpha": 2255,
+      "ehp": 97833,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 220,
+      "alpha": 3544,
+      "ehp": 61333,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Escort",
+        "flag": "Opt?"
+       }
+      ]
+     }
+    ],
+    "totalEhp": 267166,
+    "peakDps": 356
+   },
+   {
+    "name": "Unsecured Perimeter Comms Relay",
+    "signatureType": "Data Signature",
+    "wormholeClass": 2,
+    "blueLoot": 20200000,
+    "iskPerEhp": 54,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -22,
+       "rrep": 0
+      },
+      "dps": 531,
+      "alpha": 6036,
+      "ehp": 173596,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Watchman",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Outguard",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 283,
+      "alpha": 3382,
+      "ehp": 94000,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 566,
+      "alpha": 5886,
+      "ehp": 107619,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Escort",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Watchman",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 375215,
+    "peakDps": 566
+   },
+   {
+    "name": "Unsecured Perimeter Transponder Farm",
+    "signatureType": "Data Signature",
+    "wormholeClass": 2,
+    "blueLoot": 26700000,
+    "iskPerEhp": 68,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 188,
+      "alpha": 1736,
+      "ehp": 63100,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": -6,
+       "rrep": 0
+      },
+      "dps": 245,
+      "alpha": 2319,
+      "ehp": 88017,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Patroller",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Watchman",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 414,
+      "alpha": 4302,
+      "ehp": 107200,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Escort",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Patroller",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Patroller",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 466,
+      "alpha": 3968,
+      "ehp": 137033,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Escort",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Patroller",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 395350,
+    "peakDps": 466
+   }
+  ],
+  "c3": [
+   {
+    "name": "Forgotten Frontier Quarantine Outpost",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 3,
+    "blueLoot": 79400000,
+    "iskPerEhp": 153,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 6,
+       "neut": 0,
+       "rrep": 156
+      },
+      "dps": 368,
+      "alpha": 2587,
+      "ehp": 75600,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Preserver",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 3,
+       "neut": -18,
+       "rrep": 104
+      },
+      "dps": 462,
+      "alpha": 4012,
+      "ehp": 150850,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": -12,
+       "rrep": 76
+      },
+      "dps": 431,
+      "alpha": 5001,
+      "ehp": 105200,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Upholder",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 707,
+      "alpha": 10567,
+      "ehp": 188533,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 520183,
+    "peakDps": 707
+   },
+   {
+    "name": "Forgotten Frontier Recursive Depot",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 3,
+    "blueLoot": 92500000,
+    "iskPerEhp": 177,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 4,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 244,
+      "alpha": 2120,
+      "ehp": 60947,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": -24,
+       "rrep": 0
+      },
+      "dps": 351,
+      "alpha": 3304,
+      "ehp": 129500,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": -32,
+       "rrep": 0
+      },
+      "dps": 1011,
+      "alpha": 6980,
+      "ehp": 145700,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Upholder",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 3,
+       "neut": -42,
+       "rrep": 0
+      },
+      "dps": 1424,
+      "alpha": 9698,
+      "ehp": 185090,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 521237,
+    "peakDps": 1424
+   },
+   {
+    "name": "Fortification Frontier Stronghold",
+    "signatureType": "Anomaly",
+    "wormholeClass": 3,
+    "blueLoot": 41100000,
+    "iskPerEhp": 147,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 164,
+      "alpha": 1532,
+      "ehp": 62067,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 205,
+      "alpha": 1954,
+      "ehp": 78167,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Upholder",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": -16,
+       "rrep": 52
+      },
+      "dps": 678,
+      "alpha": 5079,
+      "ehp": 139117,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 279351,
+    "peakDps": 678
+   },
+   {
+    "name": "Outpost Frontier Stronghold",
+    "signatureType": "Anomaly",
+    "wormholeClass": 3,
+    "blueLoot": 45100000,
+    "iskPerEhp": 100,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 580,
+      "alpha": 7745,
+      "ehp": 139500,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 236,
+      "alpha": 2419,
+      "ehp": 107333,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 6,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 814,
+      "alpha": 9582,
+      "ehp": 204800,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 451633,
+    "peakDps": 814
+   },
+   {
+    "name": "Solar Cell",
+    "signatureType": "Anomaly",
+    "wormholeClass": 3,
+    "blueLoot": 43000000,
+    "iskPerEhp": 96,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 1,
+       "web": 3,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 437,
+      "alpha": 5069,
+      "ehp": 108070,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Emergent Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 3,
+       "neut": -12,
+       "rrep": 38
+      },
+      "dps": 301,
+      "alpha": 2775,
+      "ehp": 106750,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Upholder",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": 0,
+       "rrep": 65
+      },
+      "dps": 787,
+      "alpha": 10640,
+      "ehp": 233533,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 448353,
+    "peakDps": 787
+   },
+   {
+    "name": "The Oruze Construct",
+    "signatureType": "Anomaly",
+    "wormholeClass": 3,
+    "blueLoot": 44500000,
+    "iskPerEhp": 150,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": -24,
+       "rrep": 52
+      },
+      "dps": 397,
+      "alpha": 4214,
+      "ehp": 96133,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Upholder",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Preserver",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 5,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 453,
+      "alpha": 5113,
+      "ehp": 110800,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -10,
+       "rrep": 104
+      },
+      "dps": 593,
+      "alpha": 4038,
+      "ehp": 90000,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 296933,
+    "peakDps": 593
+   },
+   {
+    "name": "Unsecured Frontier Database",
+    "signatureType": "Data Signature",
+    "wormholeClass": 3,
+    "blueLoot": 88400000,
+    "iskPerEhp": 176,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -9,
+       "rrep": 0
+      },
+      "dps": 271,
+      "alpha": 2497,
+      "ehp": 85960,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": -24,
+       "rrep": 0
+      },
+      "dps": 410,
+      "alpha": 3909,
+      "ehp": 156333,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 6,
+       "neut": -28,
+       "rrep": 0
+      },
+      "dps": 638,
+      "alpha": 4557,
+      "ehp": 105750,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Upholder",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 5,
+       "neut": -44,
+       "rrep": 0
+      },
+      "dps": 1072,
+      "alpha": 7486,
+      "ehp": 153190,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 501233,
+    "peakDps": 1072
+   },
+   {
+    "name": "Unsecured Frontier Receiver",
+    "signatureType": "Data Signature",
+    "wormholeClass": 3,
+    "blueLoot": 75100000,
+    "iskPerEhp": 150,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 5,
+       "neut": 0,
+       "rrep": 156
+      },
+      "dps": 346,
+      "alpha": 2426,
+      "ehp": 71400,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Preserver",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 3,
+       "neut": -18,
+       "rrep": 52
+      },
+      "dps": 385,
+      "alpha": 3472,
+      "ehp": 134050,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Awakened Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 1,
+       "neut": -12,
+       "rrep": 76
+      },
+      "dps": 431,
+      "alpha": 5001,
+      "ehp": 105200,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Trigger on Attack"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 707,
+      "alpha": 10567,
+      "ehp": 188533,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 499183,
+    "peakDps": 707
+   }
+  ],
+  "c4": [
+   {
+    "name": "Forgotten Frontier Conversion Module",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 4,
+    "blueLoot": 146500000,
+    "iskPerEhp": 96,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": "Trigger on Hack",
+      "effects": {
+       "scram": 1,
+       "web": 7,
+       "neut": -30,
+       "rrep": 0
+      },
+      "dps": 1542,
+      "alpha": 15140,
+      "ehp": 422635,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Safeguard",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 8,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 1494,
+      "alpha": 17235,
+      "ehp": 437167,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 4,
+       "neut": -80,
+       "rrep": 0
+      },
+      "dps": 2155,
+      "alpha": 25984,
+      "ehp": 659474,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Safeguard",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1519276,
+    "peakDps": 2155
+   },
+   {
+    "name": "Forgotten Frontier Evacuation Center",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 4,
+    "blueLoot": 91600000,
+    "iskPerEhp": 110,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": "Trigger on Hack",
+      "effects": {
+       "scram": 0,
+       "web": 5,
+       "neut": 0,
+       "rrep": 65
+      },
+      "dps": 761,
+      "alpha": 10074,
+      "ehp": 196667,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 852,
+      "alpha": 12342,
+      "ehp": 279067,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 1339,
+      "alpha": 18861,
+      "ehp": 359733,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 835467,
+    "peakDps": 1339
+   },
+   {
+    "name": "Frontier Barracks",
+    "signatureType": "Anomaly",
+    "wormholeClass": 4,
+    "blueLoot": 86700000,
+    "iskPerEhp": 147,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -10,
+       "rrep": 65
+      },
+      "dps": 747,
+      "alpha": 7918,
+      "ehp": 142267,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Upholder",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -30,
+       "rrep": 104
+      },
+      "dps": 1472,
+      "alpha": 9951,
+      "ehp": 202800,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Upholder",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -9,
+       "rrep": 338
+      },
+      "dps": 1019,
+      "alpha": 12767,
+      "ehp": 244393,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 589460,
+    "peakDps": 1472
+   },
+   {
+    "name": "Frontier Command Post",
+    "signatureType": "Anomaly",
+    "wormholeClass": 4,
+    "blueLoot": 92300000,
+    "iskPerEhp": 115,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 8,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 581,
+      "alpha": 7014,
+      "ehp": 99913,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Preserver",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": -12,
+       "rrep": 76
+      },
+      "dps": 1146,
+      "alpha": 13098,
+      "ehp": 360200,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Upholder",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 299
+      },
+      "dps": 1196,
+      "alpha": 17175,
+      "ehp": 344867,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 804980,
+    "peakDps": 1196
+   },
+   {
+    "name": "Integrated Terminus",
+    "signatureType": "Anomaly",
+    "wormholeClass": 4,
+    "blueLoot": 56800000,
+    "iskPerEhp": 126,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -9,
+       "rrep": 57
+      },
+      "dps": 579,
+      "alpha": 7186,
+      "ehp": 176400,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Upholder",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 6,
+       "neut": -30,
+       "rrep": 104
+      },
+      "dps": 391,
+      "alpha": 3025,
+      "ehp": 86240,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Upholder",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 1,
+       "web": 5,
+       "neut": -26,
+       "rrep": 38
+      },
+      "dps": 665,
+      "alpha": 7406,
+      "ehp": 187268,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Upholder",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Safeguard",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 449908,
+    "peakDps": 665
+   },
+   {
+    "name": "Sleeper Information Sanctum",
+    "signatureType": "Anomaly",
+    "wormholeClass": 4,
+    "blueLoot": 86100000,
+    "iskPerEhp": 120,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": -18,
+       "rrep": 168
+      },
+      "dps": 738,
+      "alpha": 10934,
+      "ehp": 201833,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Upholder",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 1,
+       "web": 4,
+       "neut": -20,
+       "rrep": 0
+      },
+      "dps": 1623,
+      "alpha": 19902,
+      "ehp": 446868,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Safeguard",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 4,
+       "neut": -27,
+       "rrep": 161
+      },
+      "dps": 356,
+      "alpha": 2680,
+      "ehp": 70140,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Upholder",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Preserver",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Upholder",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 718841,
+    "peakDps": 1623
+   },
+   {
+    "name": "Unsecured Frontier Digital Nexus",
+    "signatureType": "Data Signature",
+    "wormholeClass": 4,
+    "blueLoot": 130100000,
+    "iskPerEhp": 93,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": "Trigger on Hack",
+      "effects": {
+       "scram": 1,
+       "web": 5,
+       "neut": -20,
+       "rrep": 0
+      },
+      "dps": 984,
+      "alpha": 10769,
+      "ehp": 342668,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Safeguard",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 7,
+       "neut": -12,
+       "rrep": 0
+      },
+      "dps": 1446,
+      "alpha": 16736,
+      "ehp": 396613,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Preserver",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Defender",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 4,
+       "neut": -80,
+       "rrep": 0
+      },
+      "dps": 2155,
+      "alpha": 25984,
+      "ehp": 659474,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Safeguard",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1398755,
+    "peakDps": 2155
+   },
+   {
+    "name": "Unsecured Frontier Trinary Hub",
+    "signatureType": "Data Signature",
+    "wormholeClass": 4,
+    "blueLoot": 91600000,
+    "iskPerEhp": 110,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 5,
+       "neut": 0,
+       "rrep": 65
+      },
+      "dps": 761,
+      "alpha": 10074,
+      "ehp": 196667,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Defender",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Preserver",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Defender",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 852,
+      "alpha": 12342,
+      "ehp": 279067,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 2,
+       "neut": 0,
+       "rrep": 130
+      },
+      "dps": 1339,
+      "alpha": 18861,
+      "ehp": 359733,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Defender",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Preserver",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 835467,
+    "peakDps": 1339
+   }
+  ],
+  "c5": [
+   {
+    "name": "Core Garrison",
+    "signatureType": "Anomaly",
+    "wormholeClass": 5,
+    "blueLoot": 253400000,
+    "iskPerEhp": 143,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 5,
+       "web": 10,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 807,
+      "alpha": 9135,
+      "ehp": 315333,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -72,
+       "rrep": 156
+      },
+      "dps": 1528,
+      "alpha": 18263,
+      "ehp": 469543,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 6,
+       "web": 11,
+       "neut": -72,
+       "rrep": 0
+      },
+      "dps": 1941,
+      "alpha": 22561,
+      "ehp": 711726,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Awakened Sentinel",
+        "flag": "DTA"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 5,
+       "neut": -33,
+       "rrep": 0
+      },
+      "dps": 1403,
+      "alpha": 10036,
+      "ehp": 270170,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1766772,
+    "peakDps": 1941
+   },
+   {
+    "name": "Core Stronghold",
+    "signatureType": "Anomaly",
+    "wormholeClass": 5,
+    "blueLoot": 234900000,
+    "iskPerEhp": 145,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 4,
+       "neut": 0,
+       "rrep": 0
+      },
+      "dps": 679,
+      "alpha": 9252,
+      "ehp": 169400,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -24,
+       "rrep": 146
+      },
+      "dps": 1922,
+      "alpha": 20362,
+      "ehp": 447124,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 6,
+       "web": 13,
+       "neut": -18,
+       "rrep": 0
+      },
+      "dps": 774,
+      "alpha": 7198,
+      "ehp": 312327,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -24,
+       "rrep": 451
+      },
+      "dps": 2714,
+      "alpha": 29520,
+      "ehp": 687657,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "DTA"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1616508,
+    "peakDps": 2714
+   },
+   {
+    "name": "Forgotten Core Data Field",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 5,
+    "blueLoot": 279000000,
+    "iskPerEhp": 197,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 11,
+       "web": 11,
+       "neut": -30,
+       "rrep": 0
+      },
+      "dps": 456,
+      "alpha": 3636,
+      "ehp": 135850,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Keeper",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 7,
+       "web": 9,
+       "neut": -42,
+       "rrep": 278
+      },
+      "dps": 868,
+      "alpha": 6930,
+      "ehp": 250323,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 8,
+       "neut": -78,
+       "rrep": 0
+      },
+      "dps": 2302,
+      "alpha": 20849,
+      "ehp": 489846,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 2,
+       "neut": -36,
+       "rrep": 262
+      },
+      "dps": 2232,
+      "alpha": 22709,
+      "ehp": 538424,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1414443,
+    "peakDps": 2302
+   },
+   {
+    "name": "Forgotten Core Information Pen",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 5,
+    "blueLoot": 332900000,
+    "iskPerEhp": 206,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -36,
+       "rrep": 0
+      },
+      "dps": 1694,
+      "alpha": 11405,
+      "ehp": 265886,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Sentinel",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": "Trigger on Hack",
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -36,
+       "rrep": 336
+      },
+      "dps": 1615,
+      "alpha": 11066,
+      "ehp": 300457,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 6,
+       "neut": -54,
+       "rrep": 310
+      },
+      "dps": 2507,
+      "alpha": 17907,
+      "ehp": 519766,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 8,
+       "neut": -96,
+       "rrep": 0
+      },
+      "dps": 3210,
+      "alpha": 22093,
+      "ehp": 531583,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1617692,
+    "peakDps": 3210
+   },
+   {
+    "name": "Oruze Osobnyk",
+    "signatureType": "Anomaly",
+    "wormholeClass": 5,
+    "blueLoot": 164700000,
+    "iskPerEhp": 140,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 7,
+       "web": 7,
+       "neut": -66,
+       "rrep": 0
+      },
+      "dps": 2077,
+      "alpha": 21866,
+      "ehp": 558171,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Opt"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 7,
+       "neut": -36,
+       "rrep": 0
+      },
+      "dps": 1148,
+      "alpha": 13018,
+      "ehp": 512079,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 2,
+       "neut": -18,
+       "rrep": 278
+      },
+      "dps": 467,
+      "alpha": 3353,
+      "ehp": 102520,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": "DTA"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1172770,
+    "peakDps": 2077
+   },
+   {
+    "name": "Quarantine Area",
+    "signatureType": "Anomaly",
+    "wormholeClass": 5,
+    "blueLoot": 146900000,
+    "iskPerEhp": 141,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": "Random Trigger",
+      "effects": {
+       "scram": 3,
+       "web": 6,
+       "neut": -30,
+       "rrep": 0
+      },
+      "dps": 1019,
+      "alpha": 12807,
+      "ehp": 285448,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Escort",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 6,
+       "neut": -36,
+       "rrep": 0
+      },
+      "dps": 1233,
+      "alpha": 14602,
+      "ehp": 464095,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 5,
+       "web": 5,
+       "neut": -24,
+       "rrep": 174
+      },
+      "dps": 1574,
+      "alpha": 10723,
+      "ehp": 289457,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "DTA"
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1039000,
+    "peakDps": 1574
+   },
+   {
+    "name": "Unsecured Frontier Enclave Relay",
+    "signatureType": "Data Signature",
+    "wormholeClass": 5,
+    "blueLoot": 329900000,
+    "iskPerEhp": 172,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -36,
+       "rrep": 0
+      },
+      "dps": 2159,
+      "alpha": 17150,
+      "ehp": 413600,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Sentinel",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -39,
+       "rrep": 362
+      },
+      "dps": 1637,
+      "alpha": 11237,
+      "ehp": 304857,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 7,
+       "neut": -45,
+       "rrep": 310
+      },
+      "dps": 1982,
+      "alpha": 14398,
+      "ehp": 433997,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -9,
+       "rrep": 539
+      },
+      "dps": 2399,
+      "alpha": 34858,
+      "ehp": 762447,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1914901,
+    "peakDps": 2399
+   },
+   {
+    "name": "Unsecured Frontier Server Bank",
+    "signatureType": "Data Signature",
+    "wormholeClass": 5,
+    "blueLoot": 272100000,
+    "iskPerEhp": 206,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 10,
+       "web": 10,
+       "neut": -30,
+       "rrep": 0
+      },
+      "dps": 427,
+      "alpha": 3429,
+      "ehp": 129250,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Keeper",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 7,
+       "web": 9,
+       "neut": -42,
+       "rrep": 310
+      },
+      "dps": 960,
+      "alpha": 7640,
+      "ehp": 288713,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 6,
+       "web": 6,
+       "neut": -57,
+       "rrep": 0
+      },
+      "dps": 1797,
+      "alpha": 14811,
+      "ehp": 339271,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 2,
+       "neut": -36,
+       "rrep": 320
+      },
+      "dps": 2331,
+      "alpha": 23404,
+      "ehp": 564824,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1322058,
+    "peakDps": 2331
+   }
+  ],
+  "c6": [
+   {
+    "name": "Core Bastion",
+    "signatureType": "Anomaly",
+    "wormholeClass": 6,
+    "blueLoot": 445600000,
+    "iskPerEhp": 124,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 11,
+       "neut": -63,
+       "rrep": 252
+      },
+      "dps": 2058,
+      "alpha": 22691,
+      "ehp": 663379,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 4,
+       "neut": -48,
+       "rrep": 232
+      },
+      "dps": 2959,
+      "alpha": 21096,
+      "ehp": 628781,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 14,
+       "web": 10,
+       "neut": -162,
+       "rrep": 290
+      },
+      "dps": 3510,
+      "alpha": 38637,
+      "ehp": 1185476,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 6,
+       "neut": -144,
+       "rrep": 0
+      },
+      "dps": 3245,
+      "alpha": 39686,
+      "ehp": 1109015,
+      "sleepers": [
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Guardian",
+        "flag": "DTA"
+       },
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 3586651,
+    "peakDps": 3510
+   },
+   {
+    "name": "Core Citadel",
+    "signatureType": "Anomaly",
+    "wormholeClass": 6,
+    "blueLoot": 310100000,
+    "iskPerEhp": 139,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 1,
+       "web": 1,
+       "neut": -30,
+       "rrep": 73
+      },
+      "dps": 1426,
+      "alpha": 15926,
+      "ehp": 371276,
+      "sleepers": [
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -78,
+       "rrep": 281
+      },
+      "dps": 1968,
+      "alpha": 24984,
+      "ehp": 613276,
+      "sleepers": [
+       {
+        "qty": 8,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -60,
+       "rrep": 427
+      },
+      "dps": 3060,
+      "alpha": 31910,
+      "ehp": 705886,
+      "sleepers": [
+       {
+        "qty": 8,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 4,
+       "web": 2,
+       "neut": -90,
+       "rrep": 156
+      },
+      "dps": 1519,
+      "alpha": 17730,
+      "ehp": 544558,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Keeper",
+        "flag": "DTA"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Guardian",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 2234996,
+    "peakDps": 3060
+   },
+   {
+    "name": "Forgotten Core Assembly Hall",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 6,
+    "blueLoot": 642500000,
+    "iskPerEhp": 123,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 10,
+       "web": 9,
+       "neut": -126,
+       "rrep": 219
+      },
+      "dps": 5678,
+      "alpha": 65590,
+      "ehp": 1548908,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 8,
+       "neut": -108,
+       "rrep": 73
+      },
+      "dps": 3356,
+      "alpha": 32148,
+      "ehp": 811748,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 2,
+       "web": 2,
+       "neut": -72,
+       "rrep": 494
+      },
+      "dps": 4011,
+      "alpha": 39823,
+      "ehp": 989581,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 22,
+       "web": 22,
+       "neut": -216,
+       "rrep": 0
+      },
+      "dps": 4906,
+      "alpha": 56848,
+      "ehp": 1873474,
+      "sleepers": [
+       {
+        "qty": 10,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Sleepless Guardian",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 5223711,
+    "peakDps": 5678
+   },
+   {
+    "name": "Forgotten Core Circuitry Disassembler",
+    "signatureType": "Relic Signature",
+    "wormholeClass": 6,
+    "blueLoot": 657600000,
+    "iskPerEhp": 147,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 20,
+       "web": 19,
+       "neut": -90,
+       "rrep": 234
+      },
+      "dps": 2115,
+      "alpha": 23279,
+      "ehp": 524652,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 11,
+       "web": 18,
+       "neut": -54,
+       "rrep": 406
+      },
+      "dps": 1778,
+      "alpha": 14828,
+      "ehp": 626157,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 10,
+       "web": 9,
+       "neut": -126,
+       "rrep": 219
+      },
+      "dps": 5117,
+      "alpha": 57166,
+      "ehp": 1405908,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 16,
+       "web": 17,
+       "neut": -204,
+       "rrep": 482
+      },
+      "dps": 6060,
+      "alpha": 66226,
+      "ehp": 1915056,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Guardian",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 4471773,
+    "peakDps": 6060
+   },
+   {
+    "name": "Strange Energy Readings",
+    "signatureType": "Anomaly",
+    "wormholeClass": 6,
+    "blueLoot": 291800000,
+    "iskPerEhp": 162,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -39,
+       "rrep": 420
+      },
+      "dps": 1736,
+      "alpha": 11932,
+      "ehp": 331257,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Awakened Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 12,
+       "web": 9,
+       "neut": -144,
+       "rrep": 0
+      },
+      "dps": 2414,
+      "alpha": 27929,
+      "ehp": 892737,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 0,
+       "web": 0,
+       "neut": -78,
+       "rrep": 388
+      },
+      "dps": 3354,
+      "alpha": 22813,
+      "ehp": 575143,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 5,
+        "sleeper": "Sleepless Keeper",
+        "flag": "DTA"
+       }
+      ]
+     }
+    ],
+    "totalEhp": 1799137,
+    "peakDps": 3354
+   },
+   {
+    "name": "The Mirror",
+    "signatureType": "Anomaly",
+    "wormholeClass": 6,
+    "blueLoot": 363200000,
+    "iskPerEhp": 144,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 8,
+       "neut": -54,
+       "rrep": 451
+      },
+      "dps": 3319,
+      "alpha": 43587,
+      "ehp": 965989,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 12,
+       "web": 9,
+       "neut": -132,
+       "rrep": 0
+      },
+      "dps": 3384,
+      "alpha": 33901,
+      "ehp": 994094,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 8,
+       "web": 8,
+       "neut": -96,
+       "rrep": 336
+      },
+      "dps": 3130,
+      "alpha": 21755,
+      "ehp": 566154,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Sleepless Keeper",
+        "flag": "DTA"
+       }
+      ]
+     }
+    ],
+    "totalEhp": 2526237,
+    "peakDps": 3384
+   },
+   {
+    "name": "Unsecured Core Backup Array",
+    "signatureType": "Data Signature",
+    "wormholeClass": 6,
+    "blueLoot": 688300000,
+    "iskPerEhp": 123,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 14,
+       "web": 13,
+       "neut": -108,
+       "rrep": 146
+      },
+      "dps": 4902,
+      "alpha": 53564,
+      "ehp": 1273260,
+      "sleepers": [
+       {
+        "qty": 3,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 10,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Opt"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -90,
+       "rrep": 494
+      },
+      "dps": 4476,
+      "alpha": 45569,
+      "ehp": 1137295,
+      "sleepers": [
+       {
+        "qty": 6,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 3,
+       "web": 3,
+       "neut": -90,
+       "rrep": 451
+      },
+      "dps": 4673,
+      "alpha": 50558,
+      "ehp": 1219429,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 22,
+       "web": 24,
+       "neut": -216,
+       "rrep": 0
+      },
+      "dps": 5058,
+      "alpha": 58403,
+      "ehp": 1957807,
+      "sleepers": [
+       {
+        "qty": 10,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 8,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 6,
+        "sleeper": "Sleepless Guardian",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 5587791,
+    "peakDps": 5058
+   },
+   {
+    "name": "Unsecured Core Emergence",
+    "signatureType": "Data Signature",
+    "wormholeClass": 6,
+    "blueLoot": 627100000,
+    "iskPerEhp": 140,
+    "waves": [
+     {
+      "wave": "Wave 1",
+      "note": null,
+      "effects": {
+       "scram": 20,
+       "web": 19,
+       "neut": -90,
+       "rrep": 234
+      },
+      "dps": 2187,
+      "alpha": 24371,
+      "ehp": 539819,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Wakeful Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Restless Sentry Tower",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 9,
+        "sleeper": "Emergent Warden",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Opt"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 2",
+      "note": null,
+      "effects": {
+       "scram": 7,
+       "web": 14,
+       "neut": -54,
+       "rrep": 406
+      },
+      "dps": 1665,
+      "alpha": 14038,
+      "ehp": 622717,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Watchman",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 7,
+        "sleeper": "Awakened Warden",
+        "flag": "Trigger"
+       }
+      ]
+     },
+     {
+      "wave": "Wave 3",
+      "note": null,
+      "effects": {
+       "scram": 10,
+       "web": 9,
+       "neut": -126,
+       "rrep": 219
+      },
+      "dps": 5117,
+      "alpha": 57166,
+      "ehp": 1405908,
+      "sleepers": [
+       {
+        "qty": 5,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 1,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Trigger"
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     },
+     {
+      "wave": "Wave 4",
+      "note": null,
+      "effects": {
+       "scram": 16,
+       "web": 17,
+       "neut": -204,
+       "rrep": 482
+      },
+      "dps": 6060,
+      "alpha": 66226,
+      "ehp": 1915056,
+      "sleepers": [
+       {
+        "qty": 4,
+        "sleeper": "Emergent Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Emergent Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Keeper",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 4,
+        "sleeper": "Awakened Warden",
+        "flag": null
+       },
+       {
+        "qty": 3,
+        "sleeper": "Sleepless Guardian",
+        "flag": "Opt"
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Keeper",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Sentinel",
+        "flag": null
+       },
+       {
+        "qty": 2,
+        "sleeper": "Sleepless Warden",
+        "flag": null
+       }
+      ]
+     }
+    ],
+    "totalEhp": 4483500,
+    "peakDps": 6060
+   }
+  ]
+ },
+ "gasSites": [
+  {
+   "name": "Barren Perimeter Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 2000000,
+   "iskPerEhp": 154,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 74,
+    "alpha": 535,
+    "ehp": 13000,
+    "sleepers": [
+     {
+      "qty": 3,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 2,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C50",
+     "units": 12000,
+     "m3": 12000,
+     "iskPerM3": 6556,
+     "isk": 78668760
+    },
+    {
+     "name": "Fullerite-C60",
+     "units": 6000,
+     "m3": 6000,
+     "iskPerM3": 5435,
+     "isk": 32608620
+    }
+   ],
+   "estimatedValue": 111277380
+  },
+  {
+   "name": "Bountiful Frontier Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 20000000,
+   "iskPerEhp": 151,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 6,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 373,
+    "alpha": 3385,
+    "ehp": 132533,
+    "sleepers": [
+     {
+      "qty": 6,
+      "sleeper": "Emergent Defender",
+      "flag": null
+     },
+     {
+      "qty": 4,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C28",
+     "units": 20000,
+     "m3": 40000,
+     "iskPerM3": 6235,
+     "isk": 249389800
+    },
+    {
+     "name": "Fullerite-C32",
+     "units": 4000,
+     "m3": 20000,
+     "iskPerM3": 4055,
+     "isk": 81098520
+    }
+   ],
+   "estimatedValue": 330488320
+  },
+  {
+   "name": "Instrumental Core Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 63600000,
+   "iskPerEhp": 108,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 4,
+     "web": 4,
+     "neut": -72,
+     "rrep": 0
+    },
+    "dps": 1859,
+    "alpha": 22982,
+    "ehp": 590857,
+    "sleepers": [
+     {
+      "qty": 4,
+      "sleeper": "Sleepless Sentinel",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C320",
+     "units": 24000,
+     "m3": 120000,
+     "iskPerM3": 7059,
+     "isk": 847037040
+    },
+    {
+     "name": "Fullerite-C540",
+     "units": 2000,
+     "m3": 20000,
+     "iskPerM3": 5200,
+     "isk": 103990960
+    }
+   ],
+   "estimatedValue": 951028000
+  },
+  {
+   "name": "Minor Perimeter Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 2000000,
+   "iskPerEhp": 52,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 84,
+    "alpha": 864,
+    "ehp": 38333,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Awakened Patroller",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C70",
+     "units": 12000,
+     "m3": 12000,
+     "iskPerM3": 9133,
+     "isk": 109596240
+    },
+    {
+     "name": "Fullerite-C72",
+     "units": 6000,
+     "m3": 12000,
+     "iskPerM3": 3127,
+     "isk": 37518360
+    }
+   ],
+   "estimatedValue": 147114600
+  },
+  {
+   "name": "Ordinary Perimeter Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 2400000,
+   "iskPerEhp": 160,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -9,
+     "rrep": 0
+    },
+    "dps": 86,
+    "alpha": 630,
+    "ehp": 15000,
+    "sleepers": [
+     {
+      "qty": 3,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 3,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C72",
+     "units": 12000,
+     "m3": 24000,
+     "iskPerM3": 3127,
+     "isk": 75036720
+    },
+    {
+     "name": "Fullerite-C84",
+     "units": 6000,
+     "m3": 12000,
+     "iskPerM3": 4371,
+     "isk": 52457100
+    }
+   ],
+   "estimatedValue": 127493820
+  },
+  {
+   "name": "Sizeable Perimeter Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 2400000,
+   "iskPerEhp": 160,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -9,
+     "rrep": 0
+    },
+    "dps": 86,
+    "alpha": 630,
+    "ehp": 15000,
+    "sleepers": [
+     {
+      "qty": 3,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 3,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C50",
+     "units": 6000,
+     "m3": 6000,
+     "iskPerM3": 6556,
+     "isk": 39334380
+    },
+    {
+     "name": "Fullerite-C84",
+     "units": 12000,
+     "m3": 24000,
+     "iskPerM3": 4371,
+     "isk": 104914200
+    }
+   ],
+   "estimatedValue": 144248580
+  },
+  {
+   "name": "Token Perimeter Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 1800000,
+   "iskPerEhp": 159,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 2,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 76,
+    "alpha": 591,
+    "ehp": 11350,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Emergent Escort",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C60",
+     "units": 12000,
+     "m3": 12000,
+     "iskPerM3": 5435,
+     "isk": 65217240
+    },
+    {
+     "name": "Fullerite-C70",
+     "units": 6000,
+     "m3": 6000,
+     "iskPerM3": 9133,
+     "isk": 54798120
+    }
+   ],
+   "estimatedValue": 120015360
+  },
+  {
+   "name": "Vast Frontier Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 23200000,
+   "iskPerEhp": 148,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 4,
+     "neut": -24,
+     "rrep": 0
+    },
+    "dps": 410,
+    "alpha": 3909,
+    "ehp": 156333,
+    "sleepers": [
+     {
+      "qty": 4,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     },
+     {
+      "qty": 4,
+      "sleeper": "Awakened Upholder",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C28",
+     "units": 4000,
+     "m3": 8000,
+     "iskPerM3": 6235,
+     "isk": 49877960
+    },
+    {
+     "name": "Fullerite-C32",
+     "units": 20000,
+     "m3": 100000,
+     "iskPerM3": 4055,
+     "isk": 405492600
+    }
+   ],
+   "estimatedValue": 455370560
+  },
+  {
+   "name": "Vital Core Reservoir",
+   "signatureType": "Gas Signature",
+   "blueLoot": 74800000,
+   "iskPerEhp": 201,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -60,
+     "rrep": 104
+    },
+    "dps": 2348,
+    "alpha": 15890,
+    "ehp": 372114,
+    "sleepers": [
+     {
+      "qty": 4,
+      "sleeper": "Emergent Keeper",
+      "flag": null
+     },
+     {
+      "qty": 4,
+      "sleeper": "Sleepless Keeper",
+      "flag": null
+     }
+    ]
+   },
+   "gas": [
+    {
+     "name": "Fullerite-C320",
+     "units": 2000,
+     "m3": 10000,
+     "iskPerM3": 7059,
+     "isk": 70586420
+    },
+    {
+     "name": "Fullerite-C540",
+     "units": 24000,
+     "m3": 240000,
+     "iskPerM3": 5200,
+     "isk": 1247891520
+    }
+   ],
+   "estimatedValue": 1318477940
+  }
+ ],
+ "oreSites": [
+  {
+   "name": "Average Frontier Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 4200000,
+   "iskPerEhp": 149,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 91,
+    "alpha": 777,
+    "ehp": 28167,
+    "sleepers": [
+     {
+      "qty": 3,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Patroller",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 30000,
+     "m3": 480000,
+     "iskPerM3": 161,
+     "isk": 77080800
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 40000,
+     "m3": 640000,
+     "iskPerM3": 123,
+     "isk": 78614400
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 450000,
+     "m3": 2250000,
+     "iskPerM3": 320,
+     "isk": 720868500
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 300000,
+     "m3": 360000,
+     "iskPerM3": 236,
+     "isk": 85017000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 300000,
+     "m3": 180000,
+     "iskPerM3": 148,
+     "isk": 26577000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 700000,
+     "m3": 210000,
+     "iskPerM3": 79,
+     "isk": 16618000
+    }
+   ],
+   "estimatedValue": 1004775700
+  },
+  {
+   "name": "Common Perimeter Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 2000000,
+   "iskPerEhp": 133,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 82,
+    "alpha": 575,
+    "ehp": 15000,
+    "sleepers": [
+     {
+      "qty": 5,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 20000,
+     "m3": 320000,
+     "iskPerM3": 161,
+     "isk": 51387200
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 30000,
+     "m3": 480000,
+     "iskPerM3": 123,
+     "isk": 58960800
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 40000,
+     "m3": 200000,
+     "iskPerM3": 320,
+     "isk": 64077200
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 300000,
+     "m3": 360000,
+     "iskPerM3": 236,
+     "isk": 85017000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 300000,
+     "m3": 180000,
+     "iskPerM3": 148,
+     "isk": 26577000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 520000,
+     "m3": 156000,
+     "iskPerM3": 79,
+     "isk": 12344800
+    }
+   ],
+   "estimatedValue": 298364000
+  },
+  {
+   "name": "Exceptional Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 15900000,
+   "iskPerEhp": 108,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 1,
+     "web": 1,
+     "neut": -18,
+     "rrep": 0
+    },
+    "dps": 465,
+    "alpha": 5746,
+    "ehp": 147714,
+    "sleepers": [
+     {
+      "qty": 1,
+      "sleeper": "Sleepless Sentinel",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 80000,
+     "m3": 1280000,
+     "iskPerM3": 161,
+     "isk": 205548800
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 120000,
+     "m3": 1920000,
+     "iskPerM3": 123,
+     "isk": 235843200
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 160000,
+     "m3": 800000,
+     "iskPerM3": 320,
+     "isk": 256308800
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 1000000,
+     "m3": 1200000,
+     "iskPerM3": 236,
+     "isk": 283390000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 1000000,
+     "m3": 600000,
+     "iskPerM3": 148,
+     "isk": 88590000
+    },
+    {
+     "name": "Plagioclase IV-Grade",
+     "units": 1530000,
+     "m3": 535500,
+     "iskPerM3": 39,
+     "isk": 20991600
+    }
+   ],
+   "estimatedValue": 1090672400
+  },
+  {
+   "name": "Infrequent Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 5800000,
+   "iskPerEhp": 108,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 118,
+    "alpha": 1210,
+    "ehp": 53667,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 50000,
+     "m3": 800000,
+     "iskPerM3": 161,
+     "isk": 128468000
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 70000,
+     "m3": 1120000,
+     "iskPerM3": 123,
+     "isk": 137575200
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 90000,
+     "m3": 450000,
+     "iskPerM3": 320,
+     "isk": 144173700
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 800000,
+     "m3": 960000,
+     "iskPerM3": 236,
+     "isk": 226712000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 800000,
+     "m3": 480000,
+     "iskPerM3": 148,
+     "isk": 70872000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 1930000,
+     "m3": 579000,
+     "iskPerM3": 79,
+     "isk": 45818200
+    }
+   ],
+   "estimatedValue": 753619100
+  },
+  {
+   "name": "Isolated Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 1800000,
+   "iskPerEhp": 122,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 64,
+    "alpha": 496,
+    "ehp": 14750,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 36000,
+     "m3": 576000,
+     "iskPerM3": 161,
+     "isk": 92496960
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 48000,
+     "m3": 768000,
+     "iskPerM3": 123,
+     "isk": 94337280
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 72000,
+     "m3": 360000,
+     "iskPerM3": 320,
+     "isk": 115338960
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 720000,
+     "m3": 864000,
+     "iskPerM3": 236,
+     "isk": 204040800
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 720000,
+     "m3": 432000,
+     "iskPerM3": 148,
+     "isk": 63784800
+    }
+   ],
+   "estimatedValue": 569998800
+  },
+  {
+   "name": "Ordinary Perimeter Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 2000000,
+   "iskPerEhp": 154,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 74,
+    "alpha": 535,
+    "ehp": 13000,
+    "sleepers": [
+     {
+      "qty": 3,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 2,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 10000,
+     "m3": 160000,
+     "iskPerM3": 161,
+     "isk": 25693600
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 20000,
+     "m3": 320000,
+     "iskPerM3": 123,
+     "isk": 39307200
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 20000,
+     "m3": 100000,
+     "iskPerM3": 320,
+     "isk": 32038600
+    },
+    {
+     "name": "Hedbergite IV-Grade",
+     "units": 200000,
+     "m3": 600000,
+     "iskPerM3": 219,
+     "isk": 131580000
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 200000,
+     "m3": 240000,
+     "iskPerM3": 236,
+     "isk": 56678000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 1620000,
+     "m3": 486000,
+     "iskPerM3": 79,
+     "isk": 38458800
+    }
+   ],
+   "estimatedValue": 323756200
+  },
+  {
+   "name": "Rarified Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 37600000,
+   "iskPerEhp": 162,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 1,
+     "web": 3,
+     "neut": -18,
+     "rrep": 0
+    },
+    "dps": 616,
+    "alpha": 7301,
+    "ehp": 232048,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Awakened Sentinel",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Sleepless Sentinel",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 100000,
+     "m3": 1600000,
+     "iskPerM3": 161,
+     "isk": 256936000
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 160000,
+     "m3": 2560000,
+     "iskPerM3": 123,
+     "isk": 314457600
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 200000,
+     "m3": 1000000,
+     "iskPerM3": 320,
+     "isk": 320386000
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 1200000,
+     "m3": 1440000,
+     "iskPerM3": 236,
+     "isk": 340068000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 1000000,
+     "m3": 600000,
+     "iskPerM3": 148,
+     "isk": 88590000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 960000,
+     "m3": 288000,
+     "iskPerM3": 79,
+     "isk": 22790400
+    }
+   ],
+   "estimatedValue": 1343228000
+  },
+  {
+   "name": "Uncommon Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 1800000,
+   "iskPerEhp": 113,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 0,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 80,
+    "alpha": 576,
+    "ehp": 16000,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Escort",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 40000,
+     "m3": 640000,
+     "iskPerM3": 161,
+     "isk": 102774400
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 60000,
+     "m3": 960000,
+     "iskPerM3": 123,
+     "isk": 117921600
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 70000,
+     "m3": 350000,
+     "iskPerM3": 320,
+     "isk": 112135100
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 590000,
+     "m3": 708000,
+     "iskPerM3": 236,
+     "isk": 167200100
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 600000,
+     "m3": 360000,
+     "iskPerM3": 148,
+     "isk": 53154000
+    },
+    {
+     "name": "Pyroxeres IV-Grade",
+     "units": 500000,
+     "m3": 150000,
+     "iskPerM3": 79,
+     "isk": 11870000
+    }
+   ],
+   "estimatedValue": 565055200
+  },
+  {
+   "name": "Unexceptional Frontier Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 2000000,
+   "iskPerEhp": 177,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 1,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 80,
+    "alpha": 583,
+    "ehp": 11300,
+    "sleepers": [
+     {
+      "qty": 1,
+      "sleeper": "Emergent Escort",
+      "flag": null
+     },
+     {
+      "qty": 2,
+      "sleeper": "Emergent Patroller",
+      "flag": null
+     },
+     {
+      "qty": 2,
+      "sleeper": "Emergent Watchman",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 30000,
+     "m3": 480000,
+     "iskPerM3": 161,
+     "isk": 77080800
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 50000,
+     "m3": 800000,
+     "iskPerM3": 123,
+     "isk": 98268000
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 60000,
+     "m3": 300000,
+     "iskPerM3": 320,
+     "isk": 96115800
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 400000,
+     "m3": 480000,
+     "iskPerM3": 236,
+     "isk": 113356000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 400000,
+     "m3": 240000,
+     "iskPerM3": 148,
+     "isk": 35436000
+    }
+   ],
+   "estimatedValue": 420256600
+  },
+  {
+   "name": "Unusual Core Deposit",
+   "signatureType": "Ore Signature",
+   "blueLoot": 5800000,
+   "iskPerEhp": 148,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 1,
+     "neut": -6,
+     "rrep": 0
+    },
+    "dps": 102,
+    "alpha": 977,
+    "ehp": 39083,
+    "sleepers": [
+     {
+      "qty": 1,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Upholder",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [
+    {
+     "name": "Arkonor IV-Grade",
+     "units": 70000,
+     "m3": 1120000,
+     "iskPerM3": 161,
+     "isk": 179855200
+    },
+    {
+     "name": "Bistot IV-Grade",
+     "units": 100000,
+     "m3": 1600000,
+     "iskPerM3": 123,
+     "isk": 196536000
+    },
+    {
+     "name": "Gneiss IV-Grade",
+     "units": 120000,
+     "m3": 600000,
+     "iskPerM3": 320,
+     "isk": 192231600
+    },
+    {
+     "name": "Kernite IV-Grade",
+     "units": 800000,
+     "m3": 960000,
+     "iskPerM3": 236,
+     "isk": 226712000
+    },
+    {
+     "name": "Omber IV-Grade",
+     "units": 800000,
+     "m3": 480000,
+     "iskPerM3": 148,
+     "isk": 70872000
+    }
+   ],
+   "estimatedValue": 866206800
+  },
+  {
+   "name": "Shattered Debris Field",
+   "signatureType": "Ore Signature",
+   "blueLoot": 5200000,
+   "iskPerEhp": 148,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 2,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 105,
+    "alpha": 927,
+    "ehp": 35233,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Emergent Defender",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [],
+   "estimatedValue": 0
+  },
+  {
+   "name": "Shattered Ice Field",
+   "signatureType": "Ore Signature",
+   "blueLoot": 5200000,
+   "iskPerEhp": 148,
+   "defenders": {
+    "wave": "Defenders",
+    "note": null,
+    "effects": {
+     "scram": 0,
+     "web": 2,
+     "neut": 0,
+     "rrep": 0
+    },
+    "dps": 105,
+    "alpha": 927,
+    "ehp": 35233,
+    "sleepers": [
+     {
+      "qty": 2,
+      "sleeper": "Emergent Defender",
+      "flag": null
+     },
+     {
+      "qty": 1,
+      "sleeper": "Awakened Defender",
+      "flag": null
+     }
+    ]
+   },
+   "ore": [],
+   "estimatedValue": 0
+  }
+ ],
+ "drifter": {
+  "notes": [
+   "One Drifter Battleship will spawn if you damage the Decloaked Transmission Relay that appears at the end of a combat sites in C5/C6 Wormholes",
+   "A capital ship must be present in sites prior to the second wave spawning AND remain in site until the drifter has been spawned.",
+   "Note: The Drifter does not actually orbit at 40k. The orbit is about 10km - 12km. The drifters have 3 warp stability and at 20% armor will make a single attempt to warp off if not tackled."
+  ],
+  "ships": [
+   {
+    "name": "Drifter Response Battleship",
+    "qty": 1,
+    "cls": "B",
+    "scram": 20,
+    "web": 1,
+    "neut": -200,
+    "rrep": null,
+    "sig": 25000,
+    "speed": 3500,
+    "orbitDistance": 40000,
+    "orbitVelocity": 400,
+    "dps": 1600,
+    "blueLoot": 300000000,
+    "iskPerEhpMin": 128,
+    "iskPerEhpMax": 73,
+    "layers": {
+     "Shield": {
+      "hp": 800000,
+      "resist": {
+       "em": 49,
+       "exp": 49,
+       "kin": 49,
+       "therm": 20
+      },
+      "ehpMin": 1000000,
+      "ehpMax": 1568627
+     },
+     "Armor": {
+      "hp": 1200000,
+      "resist": {
+       "em": 0,
+       "exp": 50,
+       "kin": 50,
+       "therm": 50
+      },
+      "ehpMin": 1200000,
+      "ehpMax": 2400000
+     },
+     "Structure": {
+      "hp": 150000,
+      "resist": {
+       "em": 0,
+       "exp": 0,
+       "kin": 0,
+       "therm": 0
+      },
+      "ehpMin": 150000,
+      "ehpMax": 150000
+     }
+    },
+    "notes": [
+     "Capital Escalation"
+    ],
+    "ehpMin": 2350000,
+    "ehpMax": 4118627
+   },
+   {
+    "name": "Drifter Recon Battleship",
+    "qty": 1,
+    "cls": "B",
+    "scram": 20,
+    "web": 1,
+    "neut": -100,
+    "rrep": null,
+    "sig": 25000,
+    "speed": 3500,
+    "orbitDistance": 40000,
+    "orbitVelocity": 400,
+    "dps": 1067,
+    "blueLoot": 100000000,
+    "iskPerEhpMin": 127,
+    "iskPerEhpMax": 72,
+    "layers": {
+     "Shield": {
+      "hp": 270000,
+      "resist": {
+       "em": 49,
+       "exp": 49,
+       "kin": 49,
+       "therm": 20
+      },
+      "ehpMin": 337500,
+      "ehpMax": 529412
+     },
+     "Armor": {
+      "hp": 400000,
+      "resist": {
+       "em": 0,
+       "exp": 50,
+       "kin": 50,
+       "therm": 50
+      },
+      "ehpMin": 400000,
+      "ehpMax": 800000
+     },
+     "Structure": {
+      "hp": 50000,
+      "resist": {
+       "em": 0,
+       "exp": 0,
+       "kin": 0,
+       "therm": 0
+      },
+      "ehpMin": 50000,
+      "ehpMax": 50000
+     }
+    },
+    "notes": [
+     "Sub-Capital Escalation"
+    ],
+    "ehpMin": 787500,
+    "ehpMax": 1379412
+   }
+  ]
+ },
+ "avenger": {
+  "notes": [
+   "Upgraded Avengers will spawn for the first capital ship (Dreadnoughts, Carriers,  Force Auxiliaries, & Lancers) that warp to combat/data or relic sites in C5/C6 Wormholes",
+   "Any escalation waves will despawn if capital ships leave the site, or strays further than 100KM of a site’s warp-in point."
+  ],
+  "ships": [
+   {
+    "name": "Upgraded Avenger",
+    "qty": 1,
+    "cls": "B",
+    "scram": 15,
+    "web": 1,
+    "neut": -75,
+    "rrep": null,
+    "sig": 30000,
+    "speed": 3000,
+    "orbitDistance": 20000,
+    "orbitVelocity": 300,
+    "dps": 1210,
+    "blueLoot": 50000000,
+    "iskPerEhpMin": 43,
+    "iskPerEhpMax": 36,
+    "layers": {
+     "Armor": {
+      "hp": 250000,
+      "resist": {
+       "em": 75,
+       "exp": 75,
+       "kin": 75,
+       "therm": 80
+      },
+      "ehpMin": 1000000,
+      "ehpMax": 1250000
+     },
+     "Structure": {
+      "hp": 150000,
+      "resist": {
+       "em": 0,
+       "exp": 0,
+       "kin": 0,
+       "therm": 0
+      },
+      "ehpMin": 150000,
+      "ehpMax": 150000
+     }
+    },
+    "notes": [],
+    "ehpMin": 1150000,
+    "ehpMax": 1400000
+   }
+  ]
+ }
+}

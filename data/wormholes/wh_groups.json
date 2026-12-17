@@ -1,0 +1,2121 @@
+{
+ "meta": {
+  "source": "EVE Apex wormhole leaderboards (eveapex.com/wormholes), built from zKillboard data",
+  "snapshot": "2026-12-13 (boards computed 10:46–10:50 UTC)",
+  "boards": "top 50 corps and alliances by kills, ISK and Apex Index, 30 days and 7 days, all wormhole classes",
+  "rule": "kept if >=50 WH kills in 30 days, or >=20 in 7 days, or on an Apex Index board with >=15 kills in 30d / >=8 in 7d; NPC corps removed",
+  "kspace_based": "well-known k-space groups that hunt in wormholes are listed but use_in_vigil=false (owner to review)",
+  "note": "A corp is matched if its own id or its alliance id is in the list. Rebuild regularly: groups change.",
+  "schema_version": 1,
+  "file": "data/wormholes/wh_groups.json",
+  "how_vigil_uses_it": "Loaded at start-up. A pilot counts as a known wormhole group if their alliance_id is in 'alliances' or their corporation_id is in 'corporations', and that entry has use_in_vigil=true. Every corporation inside a listed alliance therefore matches through the alliance_id, even if the corporation itself is not listed. The user's Friendly tags always win over this list.",
+  "alliances_added_from_corps": "Alliances of listed corporations were added even when the alliance itself was not on a leaderboard (marked added_from_corp).",
+  "names": "left out (CLAUDE.md rule 5): the full list with names stays outside the repository"
+ },
+ "alliances": [
+  {
+   "alliance_id": 99013766,
+   "wh_kills_30d": 887,
+   "wh_kills_7d": 152,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011426,
+   "wh_kills_30d": 878,
+   "wh_kills_7d": 127,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99003581,
+   "wh_kills_30d": 810,
+   "wh_kills_7d": 85,
+   "top_wh_class": "C4",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99012751,
+   "wh_kills_30d": 774,
+   "wh_kills_7d": 283,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010265,
+   "wh_kills_30d": 704,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013330,
+   "wh_kills_30d": 687,
+   "wh_kills_7d": 48,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013516,
+   "wh_kills_30d": 656,
+   "wh_kills_7d": 29,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99006319,
+   "wh_kills_30d": 616,
+   "wh_kills_7d": 98,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005065,
+   "wh_kills_30d": 585,
+   "wh_kills_7d": 169,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010980,
+   "wh_kills_30d": 567,
+   "wh_kills_7d": 135,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014617,
+   "wh_kills_30d": 558,
+   "wh_kills_7d": 25,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99007237,
+   "wh_kills_30d": 538,
+   "wh_kills_7d": 135,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012067,
+   "wh_kills_30d": 457,
+   "wh_kills_7d": 120,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99009013,
+   "wh_kills_30d": 435,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014377,
+   "wh_kills_30d": 419,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 396211967,
+   "wh_kills_30d": 398,
+   "wh_kills_7d": 52,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015161,
+   "wh_kills_30d": 393,
+   "wh_kills_7d": 77,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014445,
+   "wh_kills_30d": 338,
+   "wh_kills_7d": 48,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013327,
+   "wh_kills_30d": 331,
+   "wh_kills_7d": 31,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013296,
+   "wh_kills_30d": 328,
+   "wh_kills_7d": 59,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 1900696668,
+   "wh_kills_30d": 320,
+   "wh_kills_7d": 128,
+   "top_wh_class": "C2",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99006113,
+   "wh_kills_30d": 300,
+   "wh_kills_7d": 125,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015299,
+   "wh_kills_30d": 300,
+   "wh_kills_7d": 73,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015347,
+   "wh_kills_30d": 296,
+   "wh_kills_7d": 66,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013683,
+   "wh_kills_30d": 289,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014106,
+   "wh_kills_30d": 280,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014851,
+   "wh_kills_30d": 275,
+   "wh_kills_7d": 52,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014738,
+   "wh_kills_30d": 270,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012664,
+   "wh_kills_30d": 266,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012428,
+   "wh_kills_30d": 263,
+   "wh_kills_7d": 53,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011699,
+   "wh_kills_30d": 244,
+   "wh_kills_7d": 47,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99009843,
+   "wh_kills_30d": 234,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011262,
+   "wh_kills_30d": 225,
+   "wh_kills_7d": 21,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013747,
+   "wh_kills_30d": 223,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010102,
+   "wh_kills_30d": 221,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013357,
+   "wh_kills_30d": 219,
+   "wh_kills_7d": 58,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011372,
+   "wh_kills_30d": 210,
+   "wh_kills_7d": 33,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011387,
+   "wh_kills_30d": 207,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013589,
+   "wh_kills_30d": 206,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 1354830081,
+   "wh_kills_30d": 204,
+   "wh_kills_7d": 39,
+   "top_wh_class": "C2",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99013690,
+   "wh_kills_30d": 199,
+   "wh_kills_7d": 72,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010452,
+   "wh_kills_30d": 199,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013580,
+   "wh_kills_30d": 189,
+   "wh_kills_7d": 21,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012604,
+   "wh_kills_30d": 187,
+   "wh_kills_7d": 46,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 431502563,
+   "wh_kills_30d": 177,
+   "wh_kills_7d": 37,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014977,
+   "wh_kills_30d": 176,
+   "wh_kills_7d": 49,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014933,
+   "wh_kills_30d": 176,
+   "wh_kills_7d": 34,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013723,
+   "wh_kills_30d": 175,
+   "wh_kills_7d": 79,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005839,
+   "wh_kills_30d": 171,
+   "wh_kills_7d": 12,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012941,
+   "wh_kills_30d": 170,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99006447,
+   "wh_kills_30d": 166,
+   "wh_kills_7d": 50,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012592,
+   "wh_kills_30d": 166,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014735,
+   "wh_kills_30d": 162,
+   "wh_kills_7d": 30,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 927292903,
+   "wh_kills_30d": 152,
+   "wh_kills_7d": null,
+   "top_wh_class": "Thera",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99012896,
+   "wh_kills_30d": 147,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005724,
+   "wh_kills_30d": 141,
+   "wh_kills_7d": 16,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005731,
+   "wh_kills_30d": 130,
+   "wh_kills_7d": 51,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005601,
+   "wh_kills_30d": 130,
+   "wh_kills_7d": 36,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011271,
+   "wh_kills_30d": 127,
+   "wh_kills_7d": 31,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014936,
+   "wh_kills_30d": 127,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99004901,
+   "wh_kills_30d": 122,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99015283,
+   "wh_kills_30d": 115,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 1727758877,
+   "wh_kills_30d": 111,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "alliance_id": 99015199,
+   "wh_kills_30d": 95,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010889,
+   "wh_kills_30d": 94,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015107,
+   "wh_kills_30d": 84,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99005178,
+   "wh_kills_30d": 83,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010320,
+   "wh_kills_30d": 82,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014050,
+   "wh_kills_30d": 70,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012403,
+   "wh_kills_30d": 65,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011776,
+   "wh_kills_30d": 64,
+   "wh_kills_7d": 6,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012697,
+   "wh_kills_30d": 46,
+   "wh_kills_7d": 15,
+   "top_wh_class": "C1",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011614,
+   "wh_kills_30d": 46,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014425,
+   "wh_kills_30d": 39,
+   "wh_kills_7d": 22,
+   "top_wh_class": "C1",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015331,
+   "wh_kills_30d": 35,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013719,
+   "wh_kills_30d": 23,
+   "wh_kills_7d": 10,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99007629,
+   "wh_kills_30d": 23,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010022,
+   "wh_kills_30d": 16,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015054,
+   "wh_kills_30d": 16,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 99,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99004804,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 72,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011095,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 51,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011120,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013251,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 43,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013576,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 41,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99006249,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014912,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99008958,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 39,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014835,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99010921,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 36,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99006805,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99012530,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 32,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011973,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 29,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014289,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 26,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99009927,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 22,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99013513,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 22,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015000,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 21,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015316,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 17,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011684,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 17,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014676,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 14,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99009287,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 13,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99014311,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 12,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99015416,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 12,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "alliance_id": 99011119,
+   "wh_kills_30d": null,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true,
+   "added_from_corp": true
+  },
+  {
+   "alliance_id": 99015382,
+   "wh_kills_30d": null,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true,
+   "added_from_corp": true
+  },
+  {
+   "alliance_id": 99015437,
+   "wh_kills_30d": null,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true,
+   "added_from_corp": true
+  }
+ ],
+ "corporations": [
+  {
+   "corporation_id": 937664582,
+   "alliance_id": 99011426,
+   "wh_kills_30d": 878,
+   "wh_kills_7d": 127,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98340844,
+   "alliance_id": 99012751,
+   "wh_kills_30d": 774,
+   "wh_kills_7d": 283,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98316453,
+   "alliance_id": 99010265,
+   "wh_kills_30d": 698,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98744491,
+   "alliance_id": 99013330,
+   "wh_kills_30d": 687,
+   "wh_kills_7d": 48,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98782897,
+   "alliance_id": 99013516,
+   "wh_kills_30d": 647,
+   "wh_kills_7d": 24,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98330748,
+   "alliance_id": 99006319,
+   "wh_kills_30d": 616,
+   "wh_kills_7d": 98,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98575203,
+   "alliance_id": 99010980,
+   "wh_kills_30d": 567,
+   "wh_kills_7d": 135,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98040755,
+   "alliance_id": 99005065,
+   "wh_kills_30d": 563,
+   "wh_kills_7d": 162,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98473459,
+   "alliance_id": 99014617,
+   "wh_kills_30d": 558,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98290394,
+   "alliance_id": 99007237,
+   "wh_kills_30d": 538,
+   "wh_kills_7d": 135,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98641311,
+   "alliance_id": 99012067,
+   "wh_kills_30d": 442,
+   "wh_kills_7d": 118,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98512711,
+   "alliance_id": 99009013,
+   "wh_kills_30d": 435,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98810872,
+   "alliance_id": null,
+   "wh_kills_30d": 425,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98600992,
+   "alliance_id": 396211967,
+   "wh_kills_30d": 398,
+   "wh_kills_7d": 52,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98504902,
+   "alliance_id": null,
+   "wh_kills_30d": 324,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98787030,
+   "alliance_id": 99003581,
+   "wh_kills_30d": 320,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "corporation_id": 98323701,
+   "alliance_id": 99006113,
+   "wh_kills_30d": 300,
+   "wh_kills_7d": 125,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98532165,
+   "alliance_id": 99015299,
+   "wh_kills_30d": 300,
+   "wh_kills_7d": 73,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98828090,
+   "alliance_id": 99014851,
+   "wh_kills_30d": 275,
+   "wh_kills_7d": 52,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98839301,
+   "alliance_id": 99015161,
+   "wh_kills_30d": 267,
+   "wh_kills_7d": 48,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98798125,
+   "alliance_id": 99014106,
+   "wh_kills_30d": 266,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98740395,
+   "alliance_id": 99012664,
+   "wh_kills_30d": 255,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 840323545,
+   "alliance_id": 99011699,
+   "wh_kills_30d": 244,
+   "wh_kills_7d": 47,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98747372,
+   "alliance_id": 99013766,
+   "wh_kills_30d": 234,
+   "wh_kills_7d": 46,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98681463,
+   "alliance_id": 99009843,
+   "wh_kills_30d": 234,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98778050,
+   "alliance_id": 99014445,
+   "wh_kills_30d": 233,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98787023,
+   "alliance_id": 99013747,
+   "wh_kills_30d": 223,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98056695,
+   "alliance_id": 99013357,
+   "wh_kills_30d": 219,
+   "wh_kills_7d": 58,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98712041,
+   "alliance_id": 99015437,
+   "wh_kills_30d": 219,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98633005,
+   "alliance_id": 99011372,
+   "wh_kills_30d": 208,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98479991,
+   "alliance_id": 99011262,
+   "wh_kills_30d": 207,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98715924,
+   "alliance_id": null,
+   "wh_kills_30d": 206,
+   "wh_kills_7d": 110,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98648442,
+   "alliance_id": 99010452,
+   "wh_kills_30d": 199,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98439820,
+   "alliance_id": 99013683,
+   "wh_kills_30d": 197,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98781943,
+   "alliance_id": 99013766,
+   "wh_kills_30d": 179,
+   "wh_kills_7d": 66,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98820623,
+   "alliance_id": null,
+   "wh_kills_30d": 178,
+   "wh_kills_7d": 61,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98797544,
+   "alliance_id": 99014977,
+   "wh_kills_30d": 176,
+   "wh_kills_7d": 49,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98839494,
+   "alliance_id": null,
+   "wh_kills_30d": 172,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98444728,
+   "alliance_id": null,
+   "wh_kills_30d": 172,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98789418,
+   "alliance_id": null,
+   "wh_kills_30d": 171,
+   "wh_kills_7d": 49,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98737423,
+   "alliance_id": 99012941,
+   "wh_kills_30d": 170,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98824256,
+   "alliance_id": 99014377,
+   "wh_kills_30d": 169,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98676901,
+   "alliance_id": 99012592,
+   "wh_kills_30d": 166,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98775495,
+   "alliance_id": 99011387,
+   "wh_kills_30d": 164,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98653604,
+   "alliance_id": 99010102,
+   "wh_kills_30d": 162,
+   "wh_kills_7d": 28,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 1831131676,
+   "alliance_id": 99005839,
+   "wh_kills_30d": 160,
+   "wh_kills_7d": 12,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98253255,
+   "alliance_id": 431502563,
+   "wh_kills_30d": 160,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98466542,
+   "alliance_id": 99015347,
+   "wh_kills_30d": 157,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98751148,
+   "alliance_id": 99015347,
+   "wh_kills_30d": 155,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98451505,
+   "alliance_id": null,
+   "wh_kills_30d": 154,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98549274,
+   "alliance_id": 99012896,
+   "wh_kills_30d": 147,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98713346,
+   "alliance_id": 99015161,
+   "wh_kills_30d": 145,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 849473841,
+   "alliance_id": 99005724,
+   "wh_kills_30d": 141,
+   "wh_kills_7d": 16,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98678807,
+   "alliance_id": 99013766,
+   "wh_kills_30d": 128,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98145686,
+   "alliance_id": null,
+   "wh_kills_30d": 118,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98749476,
+   "alliance_id": 99015161,
+   "wh_kills_30d": 111,
+   "wh_kills_7d": 33,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98315934,
+   "alliance_id": 99014936,
+   "wh_kills_30d": 111,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 605796230,
+   "alliance_id": null,
+   "wh_kills_30d": 108,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 903623845,
+   "alliance_id": 99010265,
+   "wh_kills_30d": 104,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98607722,
+   "alliance_id": 99005065,
+   "wh_kills_30d": 102,
+   "wh_kills_7d": 28,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98840665,
+   "alliance_id": 99015283,
+   "wh_kills_30d": 95,
+   "wh_kills_7d": 33,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98030681,
+   "alliance_id": 1900696668,
+   "wh_kills_30d": 94,
+   "wh_kills_7d": 81,
+   "top_wh_class": "C4",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "corporation_id": 98658535,
+   "alliance_id": 99010889,
+   "wh_kills_30d": 94,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98628734,
+   "alliance_id": 99011271,
+   "wh_kills_30d": 92,
+   "wh_kills_7d": 23,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98490492,
+   "alliance_id": null,
+   "wh_kills_30d": 89,
+   "wh_kills_7d": null,
+   "top_wh_class": "C1",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98739705,
+   "alliance_id": 99013296,
+   "wh_kills_30d": 87,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98818355,
+   "alliance_id": 99013766,
+   "wh_kills_30d": 80,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98432283,
+   "alliance_id": null,
+   "wh_kills_30d": 80,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98814441,
+   "alliance_id": 1727758877,
+   "wh_kills_30d": 78,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": true,
+   "use_in_vigil": false
+  },
+  {
+   "corporation_id": 98842984,
+   "alliance_id": 99015382,
+   "wh_kills_30d": 77,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98808346,
+   "alliance_id": null,
+   "wh_kills_30d": 76,
+   "wh_kills_7d": 17,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98438347,
+   "alliance_id": null,
+   "wh_kills_30d": 70,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98836815,
+   "alliance_id": 99015107,
+   "wh_kills_30d": 68,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98766893,
+   "alliance_id": 99013296,
+   "wh_kills_30d": 54,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98701346,
+   "alliance_id": 99015161,
+   "wh_kills_30d": 52,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98790367,
+   "alliance_id": 99013327,
+   "wh_kills_30d": 52,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98808057,
+   "alliance_id": 99015161,
+   "wh_kills_30d": 50,
+   "wh_kills_7d": 15,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98543731,
+   "alliance_id": null,
+   "wh_kills_30d": 50,
+   "wh_kills_7d": 8,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98790508,
+   "alliance_id": 99014050,
+   "wh_kills_30d": 47,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98487359,
+   "alliance_id": 99011614,
+   "wh_kills_30d": 46,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98813111,
+   "alliance_id": null,
+   "wh_kills_30d": 39,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98190867,
+   "alliance_id": null,
+   "wh_kills_30d": 37,
+   "wh_kills_7d": null,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98497823,
+   "alliance_id": null,
+   "wh_kills_30d": 35,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98693263,
+   "alliance_id": null,
+   "wh_kills_30d": 34,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98777436,
+   "alliance_id": 99013327,
+   "wh_kills_30d": 33,
+   "wh_kills_7d": null,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98759906,
+   "alliance_id": null,
+   "wh_kills_30d": 33,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98277602,
+   "alliance_id": null,
+   "wh_kills_30d": 25,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98838474,
+   "alliance_id": null,
+   "wh_kills_30d": 24,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98827893,
+   "alliance_id": 99013719,
+   "wh_kills_30d": 23,
+   "wh_kills_7d": 10,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98833695,
+   "alliance_id": null,
+   "wh_kills_30d": 20,
+   "wh_kills_7d": null,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98819208,
+   "alliance_id": null,
+   "wh_kills_30d": 20,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98808722,
+   "alliance_id": 99011119,
+   "wh_kills_30d": 19,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98816743,
+   "alliance_id": null,
+   "wh_kills_30d": 16,
+   "wh_kills_7d": null,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98610290,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 80,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98829436,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 79,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98823137,
+   "alliance_id": 99013723,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 77,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98803802,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 73,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 793963901,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 72,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98448738,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 71,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98629465,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 70,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 967501471,
+   "alliance_id": 99004804,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 68,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 215297637,
+   "alliance_id": 99004804,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 64,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98742693,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 52,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98482430,
+   "alliance_id": 99011120,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98484236,
+   "alliance_id": 99005731,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 45,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98779487,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 44,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98816795,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 43,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98521367,
+   "alliance_id": 99011095,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 42,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98798166,
+   "alliance_id": 99012019,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 42,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 369264884,
+   "alliance_id": 99011095,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 41,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98734001,
+   "alliance_id": 99013690,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 41,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 772638496,
+   "alliance_id": 99006249,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98798671,
+   "alliance_id": 99014912,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98828811,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98832017,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 982947821,
+   "alliance_id": 99004804,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 40,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98603079,
+   "alliance_id": 99013576,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 39,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98521807,
+   "alliance_id": 99008958,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 39,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98796779,
+   "alliance_id": 99015347,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98537722,
+   "alliance_id": 99014835,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 38,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 866918391,
+   "alliance_id": 99012604,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 36,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98575483,
+   "alliance_id": 99010921,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 36,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98513961,
+   "alliance_id": 99006805,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98806620,
+   "alliance_id": 99005731,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 35,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98570535,
+   "alliance_id": 99004804,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 32,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98370339,
+   "alliance_id": 99012428,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 28,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98770593,
+   "alliance_id": 99011973,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 28,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98424110,
+   "alliance_id": 99005731,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 28,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98730980,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 23,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98730557,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 23,
+   "top_wh_class": "C4",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98786824,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 23,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98161636,
+   "alliance_id": 99014735,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 22,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98678248,
+   "alliance_id": 99011271,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 20,
+   "top_wh_class": "C3",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98748873,
+   "alliance_id": 99014289,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 20,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98713511,
+   "alliance_id": 99012697,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 15,
+   "top_wh_class": "C1",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98766866,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 15,
+   "top_wh_class": "C1",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98832344,
+   "alliance_id": null,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 11,
+   "top_wh_class": "C2",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98551468,
+   "alliance_id": 99012428,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 9,
+   "top_wh_class": "Thera",
+   "kspace_based": false,
+   "use_in_vigil": true
+  },
+  {
+   "corporation_id": 98843697,
+   "alliance_id": 99013766,
+   "wh_kills_30d": null,
+   "wh_kills_7d": 8,
+   "top_wh_class": "C5",
+   "kspace_based": false,
+   "use_in_vigil": true
+  }
+ ]
+}

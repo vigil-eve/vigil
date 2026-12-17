@@ -1,0 +1,280 @@
+/* Character tiles, from the design canvas (Tile.dc.html, revision 2). */
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+body.aside #tiles { visibility: hidden; }
+#tiles {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px; /* room for the glow */
+  /* The main tile's corner power button sticks out 10 px (scaled) above it. */
+  padding-top: max(10px, calc(1px + 10px * var(--main-zoom, 1)));
+}
+#tiles.column { flex-direction: column; align-items: flex-end; } /* alts line up with the main's right edge */
+/* Room right of the main tile (scaled with it): 10 px for the corner power button, 20 px when the
+   mapper tab is there (17 px widened). Beside the main in "horizontal" (so nothing touches the
+   next tile), at the window's edge in "vertical". */
+#tiles:not(.free):not(.column) .tile.main { margin-right: 10px; }
+#tiles:not(.free):not(.column) .tile.main.has-mapper { margin-right: 20px; }
+#tiles.column { padding-right: max(10px, calc(1px + 10px * var(--main-zoom, 1))); }
+#tiles.column.has-mapper { padding-right: calc(10px + 20px * var(--main-zoom, 1)); }
+/* "Anywhere": the window covers the screen's work area; each tile has its own place. */
+#tiles.free {
+  display: block;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+}
+#tiles.free .tile { position: absolute; }
+
+.tile {
+  --border: #2f7a52;
+  --accent: #4fd08a;
+  --glow: none;
+  --status: #8fe0b4;
+  position: relative;
+  box-sizing: border-box;
+  width: 260px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(10, 16, 20, var(--bg-alpha, 0.12));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--glow);
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  color: #d9e4e7;
+  user-select: none;
+  cursor: default;
+}
+.tile.main { width: 320px; }
+.tile.client { cursor: pointer; }
+.tile.unlocked { cursor: move; }
+.tile.orange { --border: #f39a2b; --accent: #f39a2b; --glow: 0 0 10px rgba(243,154,43,0.35); --status: #f6b766; }
+.tile.red { --border: #ff5d50; --accent: #ff5d50; --glow: 0 0 14px rgba(255,93,80,0.45); --status: #ff8a80; }
+
+/* The client in front: white outline that blinks to the state colour (slow green when quiet). */
+@keyframes vgGrn { 0%, 100% { border-color: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,.35); } 50% { border-color: #4fd08a; box-shadow: 0 0 14px rgba(79,208,138,.5); } }
+@keyframes vgOrg { 0%, 100% { border-color: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,.35); } 50% { border-color: #f39a2b; box-shadow: 0 0 16px rgba(243,154,43,.55); } }
+@keyframes vgRed { 0%, 100% { border-color: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,.35); } 50% { border-color: #ff5d50; box-shadow: 0 0 16px rgba(255,93,80,.6); } }
+@keyframes vgBarGrn { 0%, 100% { background: #ffffff; } 50% { background: #4fd08a; } }
+@keyframes vgBarOrg { 0%, 100% { background: #ffffff; } 50% { background: #f39a2b; } }
+@keyframes vgBarRed { 0%, 100% { background: #ffffff; } 50% { background: #ff5d50; } }
+.tile.front { border-color: #ffffff; animation: vgGrn 1.6s ease-in-out infinite; }
+.tile.front .accent { animation: vgBarGrn 1.6s ease-in-out infinite; }
+.tile.front.orange { animation: vgOrg 1s ease-in-out infinite; }
+.tile.front.orange .accent { animation: vgBarOrg 1s ease-in-out infinite; }
+.tile.front.red { animation: vgRed 1s ease-in-out infinite; }
+.tile.front.red .accent { animation: vgBarRed 1s ease-in-out infinite; }
+
+.accent {
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 0 0 2px 2px;
+}
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.who { display: flex; align-items: center; gap: 6px; }
+.role {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: #b9c7cb;
+  color: #071013;
+  text-shadow: none;
+}
+.tile:not(.main) .role { cursor: pointer; }
+.tile:not(.main) .role:hover { background: #e6eef0; }
+.threat { display: none; margin-left: auto; padding: 0 4px; border: 1px solid; border-radius: 2px; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; line-height: 10px; flex: none; }
+.threat[data-level="quiet"] { display: inline-block; color: #4fd08a; border-color: #4fd08a; }
+/* Two short lines, SYSTEM over QUIET, without making the first line taller. */
+.threat[data-level="quiet"] { margin-top: -5px; margin-bottom: -5px; padding: 1px 3px; font-size: 7px; line-height: 7px; text-align: center; }
+/* QUIET is set larger so it is as wide as SYSTEM (measured in the tile font: 1.345 times). */
+.threat .q { display: inline-block; font-size: 1.345em; line-height: 9px; }
+.threat[data-level="active"] { display: inline-block; color: #f39a2b; border-color: #f39a2b; }
+.threat[data-level="danger"] { display: inline-block; color: #ff5d50; border-color: #ff5d50; }
+/* Intel near this character (milestone 6): amber, red at 0-1 jump. Before the threat tag. */
+.intel-tag { margin-left: auto; padding: 0 4px; border: 1px solid #f39a2b; border-radius: 2px; color: #f39a2b; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; line-height: 10px; flex: none; }
+.intel-tag[hidden] { display: none; }
+.intel-tag.near { color: #ff5d50; border-color: #ff5d50; }
+.intel-tag:not([hidden]) + .threat { margin-left: 4px; }
+/* Docked (signed-in characters): dimmed, back to full when undocked. */
+.tile.docked:not(.red):not(.orange) { opacity: 0.55; }
+.name { font-size: 12px; font-weight: 500; color: #a9b8bc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line2 { font-size: 15px; font-weight: 600; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.fitword .move-word { color: #f39a2b; }
+.status, .move-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status { color: var(--status); }
+.move { flex: 1; min-width: 0; display: none; flex-direction: column; justify-content: center; gap: 1px; }
+.move-word {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 27px;
+  color: var(--status);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.move-word.long { font-size: 18px; }
+.move-sub { color: #a9b8bc; }
+.tile.moving .text { display: none; }
+.tile.moving .move { display: flex; }
+
+.lights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.lights svg { color: #33424a; }
+.lights svg.on { color: #ff5d50; }
+
+.controls {
+  display: grid;
+  grid-template-columns: 14px 14px;
+  column-gap: 6px;
+  row-gap: 2px;
+  padding-left: 8px;
+  border-left: 1px solid #2a383d;
+}
+.controls button {
+  all: unset;
+  width: 14px;
+  height: 14px;
+  color: #d9e4e7;
+  cursor: pointer;
+}
+.controls button:hover { color: #ffffff; }
+.controls button.later { color: #5d6f75; cursor: default; }
+.controls button.amber { color: #f6b766; }
+.controls button.lit { color: #8fe0b4; }
+
+.grip { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; cursor: nwse-resize; display: none; }
+.tile.unlocked .grip { display: block; }
+.grip svg { display: block; }
+
+/* The External Mapper edge tab: outside the main tile's right edge, beside the icon column.
+   A thin cyan strip at rest; widens a little on hover; lit while the mapper window is open.
+   Main tile only, and only with a Mapper URL set. */
+.mapper-tab {
+  all: unset;
+  position: absolute;
+  left: calc(100% + 1px); /* just outside the tile's border: square on that side */
+  top: 11px; /* starts below the corner power button */
+  bottom: 11px;
+  width: 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #3fc6d8;
+  border-radius: 0 4px 4px 0;
+  background: #0e3b44;
+  cursor: pointer;
+  transition: width 0.15s ease, background-color 0.15s ease;
+}
+.tile:not(.main) .mapper-tab,
+.tile:not(.has-mapper) .mapper-tab { display: none; }
+.mapper-tab:hover { width: 17px; background: #17606d; }
+/* M, A, P one above the other, shown when the tab slides out (owner, 2026-12-14). */
+.mapper-tab .letters {
+  flex: none;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 10px;
+  text-align: center;
+  color: #d9f7fb;
+  text-shadow: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.mapper-tab:hover .letters { opacity: 1; }
+.mapper-tab.lit .letters { color: #071013; }
+.mapper-tab.lit { border-color: #9cf2ff; background: #2fa9bb; box-shadow: 0 0 6px rgba(63, 198, 216, 0.55); }
+.mapper-tab.lit:hover { background: #3fc6d8; }
+
+/* Quit: a small round power button centred on the main tile's top-right corner (half outside),
+   and its question "Quit Vigil? YES NO" just left of it. Main tile only. */
+.quit {
+  all: unset;
+  position: absolute;
+  top: -10px; /* the border is 1 px: the centre sits on the outer corner */
+  right: -10px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #5d6f75;
+  border-radius: 50%;
+  background: rgba(10, 16, 20, 0.92);
+  color: #8a979b;
+  cursor: pointer;
+}
+.quit svg { display: block; }
+.quit:hover { border-color: #e06a5a; color: #e06a5a; }
+.quit-ask {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  z-index: 3;
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  border: 1px solid #2a383d;
+  border-radius: 9px;
+  background: rgba(10, 16, 20, 0.95);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #d9e4e7;
+  white-space: nowrap;
+  text-shadow: none;
+  cursor: default;
+}
+.quit-ask[hidden] { display: none; }
+.quit-ask button {
+  all: unset;
+  padding: 0 6px;
+  border: 1px solid #8a979b;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 12px;
+  cursor: pointer;
+}
+.quit-ask button:hover { border-color: #d9e4e7; color: #ffffff; }
+.quit-ask .yes:hover { border-color: #e06a5a; color: #e06a5a; }
+.tile:not(.main) .quit,
+.tile:not(.main) .quit-ask { display: none; }
+
+/* Settings: no flashing (the front tile keeps a steady white outline); placement mode. */
+body.no-flash *, body.no-flash *::before, body.no-flash *::after { animation: none !important; transition: none !important; }
+/* The mapper tab's widening is a steady slide, not a flash: it stays with "No flashing". */
+body.no-flash .mapper-tab { transition: width 0.15s ease, background-color 0.15s ease !important; }
+body.no-flash .mapper-tab .letters { transition: opacity 0.15s ease !important; }
+body.placing .tile { outline: 2px solid #f5d76e; outline-offset: 2px; }

@@ -1,0 +1,26 @@
+/* External Mapper window (docs/design/EXTERNAL_MAPPER.md): Vigil's header and a thin frame; the
+   remote mapper page is a separate web view laid over the inside (30 px down, 4 px in). */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1014; }
+#frame {
+  position: absolute; inset: 0; box-sizing: border-box; border: 1px solid #3a4a50;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif; color: #d9e4e7; user-select: none;
+}
+body.placing #frame { border-color: #f5d76e; box-shadow: inset 0 0 0 1px #f5d76e; }
+#head { display: flex; align-items: center; gap: 6px; height: 29px; padding: 0 6px 0 10px; border-bottom: 1px solid #22303a; cursor: move; white-space: nowrap; }
+body.locked #head { cursor: default; }
+#title { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #e6eef0; }
+#host { font-size: 10px; color: #6f8085; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; }
+#host:not(:empty)::before { content: "· "; }
+#head .spacer { flex: 1; }
+#head button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 18px; padding: 0 3px; line-height: 20px; font-size: 13px; color: #a9b8bc; }
+#head button:hover { color: #ffffff; }
+.edge { position: absolute; z-index: 2; }
+body.locked .edge { display: none; }
+.edge[data-dir="North"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+.edge[data-dir="South"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+.edge[data-dir="West"] { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }
+.edge[data-dir="East"] { right: 0; top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }
+.edge[data-dir="NorthWest"] { left: 0; top: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.edge[data-dir="SouthEast"] { right: 0; bottom: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.edge[data-dir="NorthEast"] { right: 0; top: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.edge[data-dir="SouthWest"] { left: 0; bottom: 0; width: 8px; height: 8px; cursor: nesw-resize; }

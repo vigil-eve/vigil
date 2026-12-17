@@ -1,0 +1,31 @@
+VIGIL: PRIVACY AND LICENCE
+
+PRIVACY
+
+Vigil works on your PC. It collects nothing for its author: no analytics, no telemetry, no crash reports, no account.
+
+Your EVE logs, your settings and your trip logs stay on your PC. The raw text you copy is never stored or sent.
+
+Some features ask online services for information:
+
+- ESI, EVE's public data service: the pilot names in a Local list you copy, and public data about systems, corporations and alliances.
+- zKillboard: the IDs of pilots, corporations and systems, for kills and danger ratings.
+- EVE-Scout: the list of Thera and Turnur connections. Nothing about you is sent.
+- GitHub: the check for new versions of Vigil, and their download. Nothing about you is sent.
+- If you sign a character in (optional): EVE's login, and ESI for where it is, its ship, contacts and routes.
+
+To turn all of this off: Settings, About, Online features. Vigil then works only from your logs and copies.
+
+These happen only when you start them: signing in with EVE, the External Mapper window, and links that open in your browser.
+
+If your PC does not have Microsoft WebView2, this installer downloads it from Microsoft.
+
+The full privacy policy comes with Vigil (Settings, About, Privacy) and is at:
+https://github.com/vigil-eve/vigil/blob/main/PRIVACY.md
+
+Questions: FlailleEVE@gmail.com
+
+LICENCE
+
+Vigil is free and open source, under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). It comes with no warranty. The full licence and the notices for other projects' work come with Vigil. Source code:
+https://github.com/vigil-eve/vigil

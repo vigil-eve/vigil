@@ -1,0 +1,21 @@
+/* Barlow Semi Condensed, bundled (SIL Open Font License 1.1, see fonts/OFL.txt). No web fonts. */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 400;
+  src: url("./fonts/BarlowSemiCondensed-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 500;
+  src: url("./fonts/BarlowSemiCondensed-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 600;
+  src: url("./fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-weight: 700;
+  src: url("./fonts/BarlowSemiCondensed-Bold.ttf") format("truetype");
+}
