@@ -87,7 +87,8 @@ data/wormholes/                         wormhole systems and types (classes, sta
 data/rykki/                             wormhole site details from Rykki's Guide
 data/voice/                             the voice clips, Artaius and Odette (AGPL-3.0)
 data/sites/                             site guide for PROBES (EVE University wiki, CC BY-SA 4.0)
-web/                                    static pages for GitHub Pages: web/share/ shows share links
+web/                                    static pages for GitHub Pages: web/share/ shows share links;
+                                        web/assets/vigil-tiles.gif is rebuilt by npm run demo:tiles (docs/TILES_GIF.md)
 tests/share/                            viewer tests (npm test) and the sample links Rust writes
 PRIVACY.md                              what is sent where (also in Settings and the installer)
 CODE_SIGNING.md                         code signing policy (SignPath Foundation)
