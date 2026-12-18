@@ -34,58 +34,69 @@ Security** (in the sidebar's "Security and quality" section). Names checked agai
 
 ## BEFORE PUBLIC: as soon as the repo is public
 
-- [ ] **Private vulnerability reporting**: Enable. `SECURITY.md` sends people to its button.
-- [ ] **CodeQL analysis**: Set up, then Default. Check that the languages are Rust,
-      JavaScript/TypeScript and GitHub Actions, then Enable CodeQL.
-- [ ] **Secret Protection** (secret scanning): Enable, if it isn't on already.
-- [ ] **Push protection**, under Secret Protection: Enable.
-- [ ] Signed out or from another account, check that the "Security and quality" tab shows **Report a
-      vulnerability**.
+- [x] **Private vulnerability reporting**: Enable. `SECURITY.md` sends people to its button. Done
+      (owner, 2026-12-18).
+- [x] **CodeQL analysis**: Set up, then Default. Check that the languages are Rust,
+      JavaScript/TypeScript and GitHub Actions, then Enable CodeQL. Done (owner, 2026-12-18).
+- [x] **Secret Protection** (secret scanning): Enable, if it isn't on already. Done (owner, 2026-12-18).
+- [x] **Push protection**, under Secret Protection: Enable. Done (owner, 2026-12-18).
+- [x] Signed out or from another account, check that the "Security and quality" tab shows **Report a
+      vulnerability**. Done (owner, 2026-12-18).
 
 ## The owner's steps, in order
 
-Everything done by hand, from now to the first signed release. Part 1 (the clean history) is the
-force-push in step 2.
+Everything done by hand, from now to the first signed release. Steps 1 to 5 are done (2026-12-18).
+
+**What happened instead of a purge (2026-12-18):** the force-push of the clean commit was done on
+2026-12-17. Rather than wait for GitHub Support to purge the old commits, the owner deleted the old
+repo and recreated `vigil-eve/vigil` as public, then `main` (4 commits, starting with the clean one)
+was pushed to it. The old commits are not on GitHub any more (checked: they return Not Found). The
+Support ticket is closed.
+
+**Backups, outside the repo and never pushed:** the full old history is in
+`C:\dev\vigil-history-backup.bundle`, and the clean repo as pushed to the new repo is in
+`C:\dev\vigil-clean-backup.bundle`.
 
 ### 1. Before the force-push
 
 - [x] The updater key made, kept offline, and the two secrets created (`TAURI_SIGNING_PRIVATE_KEY`,
-      `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
-- [ ] The Part 0 scan of the files is clean (done 2026-12-16), and the history scan of Part 1 is
-      reviewed. If it finds anything sensitive in the old history, ask GitHub Support to purge the old
-      commits (a force-push leaves them reachable by their hash for a while).
+      `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Both re-added to the new repo (owner, 2026-12-18).
+- [x] The Part 0 scan of the files is clean (done 2026-12-16), and the history scan of Part 1 is
+      reviewed (2026-12-18). The old history is gone with the old repo, so no purge is needed.
 
 ### 2. The force-push
 
-- [ ] Claude Code replaces `main` with the one clean commit, after the owner's yes. The full old history
-      stays in a bundle file outside the repo, never pushed.
+- [x] Claude Code replaced `main` with the one clean commit, after the owner's yes (2026-12-17). The
+      repo was then recreated and `main` pushed to it (2026-12-18).
 
 ### 3. Right after it, still private
 
-- [ ] Delete any other branches and tags on GitHub.
-- [ ] Delete old workflow runs and their artifacts from the private period (Actions tab, each run's
-      **…** menu, **Delete workflow run**).
-- [ ] Check that GitHub shows only the clean commit (the commit count on the repo's main page).
+- [x] Delete any other branches and tags on GitHub (2026-12-18: the new repo has `main` only, no tags).
+- [x] Delete old workflow runs and their artifacts from the private period (2026-12-18: gone with the
+      old repo).
+- [x] Check that GitHub shows only the clean history (2026-12-18: 4 commits).
 
 ### 4. Flip to public
 
-- [ ] Settings › General › Danger Zone › **Change repository visibility** › Public.
+- [x] The new repo was created public (2026-12-18).
 
 ### 5. Right after going public
 
-- [ ] **Issues and pull requests:** Settings › General › Features: untick Issues. Pull requests can't be
-      turned off: Settings › Moderation options › Interaction limits, or close them as they come.
-- [ ] **Actions permissions** (Settings › Actions › General): Workflow permissions **Read repository
+- [x] **Issues and pull requests:** Settings › General › Features: untick Issues. Pull requests can't be
+      turned off: Settings › Moderation options › Interaction limits, or close them as they come. Issues
+      off (owner, 2026-12-18).
+- [x] **Actions permissions** (Settings › Actions › General): Workflow permissions **Read repository
       contents**; Actions permissions **Allow vigil-eve, and select non-vigil-eve, actions** with
-      "Allow actions created by GitHub" ticked and these listed: `tauri-apps/tauri-action@*`.
-- [ ] **Branch protection on main** (Settings › Rules › Rulesets › New branch ruleset, target the
-      default branch): Restrict deletions and Block force pushes. This comes AFTER the force-push, or it
-      would block it.
-- [ ] Private vulnerability reporting, CodeQL default setup, Secret Protection and push protection: the
-      list in "BEFORE PUBLIC: as soon as the repo is public" above.
-- [ ] **GitHub Pages:** Settings › Pages › Source: **GitHub Actions**. Then Actions › Web pages › **Run
-      workflow**, and open a real share link.
-- [ ] **MFA** on the owner's GitHub account (SignPath requires it).
+      "Allow actions created by GitHub" ticked and these listed: `tauri-apps/tauri-action@*`. Done
+      (owner, 2026-12-18).
+- [x] **Branch protection on main** (Settings › Rules › Rulesets › New branch ruleset, target the
+      default branch): Restrict deletions and Block force pushes. Done (owner, 2026-12-18): force pushes
+      to `main` are now blocked.
+- [x] Private vulnerability reporting, CodeQL default setup, Secret Protection and push protection: the
+      list in "BEFORE PUBLIC: as soon as the repo is public" above. Done (owner, 2026-12-18).
+- [x] **GitHub Pages:** Settings › Pages › Source: **GitHub Actions**. Then Actions › Web pages › **Run
+      workflow**, and open a real share link. Done (owner, 2026-12-18).
+- [x] **MFA** on the owner's GitHub account (SignPath requires it). Done (owner, 2026-12-18).
 
 ### 6. First release
 
