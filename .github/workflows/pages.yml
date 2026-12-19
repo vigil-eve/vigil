@@ -1,4 +1,4 @@
-# Publishes web/ (the share viewer, later the user guide) to GitHub Pages.
+# Publishes web/ (the home page, the share viewer, later the user guide) to GitHub Pages.
 # Does nothing while the repository is private. Once it is public, turn Pages on first:
 # Settings > Pages > Source: GitHub Actions.
 name: Web pages

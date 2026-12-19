@@ -3,12 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Vigil, a free desktop copilot overlay for EVE Online.">
-<title>Vigil</title>
+<title>Vigil, the copilot for EVE Online</title>
+<meta name="description" content="Vigil is a free, open-source overlay for EVE Online: live status of all your characters, system intel as you travel, d-scan and local analysis, signatures and anomalies explained.">
+<link rel="icon" href="share/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vigil, the copilot for EVE Online">
+<meta property="og:description" content="One overlay. Everything you need. Free and open source.">
+<meta property="og:url" content="https://vigil-eve.github.io/vigil/">
+<meta property="og:image" content="https://vigil-eve.github.io/vigil/assets/vigil-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:'Barlow Semi Condensed';font-weight:400;font-display:swap;src:url(share/fonts/BarlowSemiCondensed-Regular.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(share/fonts/BarlowSemiCondensed-Medium.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(share/fonts/BarlowSemiCondensed-SemiBold.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(share/fonts/BarlowSemiCondensed-Bold.ttf) format('truetype')}
+body{margin:0;background:#05080a}
+a{color:#8fe0b4}a:hover{color:#c4f2d8}
+a:focus-visible{outline:2px solid #8fe0b4;outline-offset:3px}
+img{max-width:100%;height:auto}
+.hero-title{font-size:60px}
+.section-title{font-size:36px}
+@media (max-width:600px){.hero-title{font-size:40px}.section-title{font-size:28px}}
+</style>
 </head>
 <body>
-<!-- The user guide goes here later. -->
-<h1>Vigil</h1>
-<p>A free desktop copilot overlay for EVE Online: <a href="https://github.com/vigil-eve/vigil">github.com/vigil-eve/vigil</a></p>
+<div style="min-height: 100vh; background: #05080a; color: #d9e4e7; font-family: 'Barlow Semi Condensed', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<header style="border-bottom: 1px solid #22303a">
+<nav aria-label="Main" style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #e6eef0">
+<svg width="30" height="30" viewBox="-4 -8 100 100" aria-hidden="true"><g transform="rotate(-90 46 42)"><g fill="none" stroke-width="6"><path d="M19.79 60.35A32 32 0 1 1 72.21 60.35" stroke="#ff5a5a"></path><path d="M25.52 56.34A25 25 0 1 1 66.48 56.34" stroke="#f2d14b"></path><path d="M31.26 52.32A18 18 0 1 1 60.74 52.32" stroke="#4fd08a"></path></g><circle cx="46" cy="42" r="12.5" fill="#ffffff"></circle><path d="M46 45 L19.22 63.75 A34.5 34.5 0 0 0 72.78 63.75 Z" fill="#ffffff"></path></g></svg>
+<span style="font-size: 18px; font-weight: 700; letter-spacing: 0.18em">VIGIL</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; font-weight: 600; letter-spacing: 0.06em">
+<a href="#features" style="color: #b9c7cb; text-decoration: none; padding: 10px 0">AWARENESS</a>
+<a href="https://discord.gg/Duzc7TpXwZ" style="color: #b9c7cb; text-decoration: none; padding: 10px 0">DISCORD</a>
+<a href="https://github.com/vigil-eve/vigil" style="color: #b9c7cb; text-decoration: none; padding: 10px 0">GITHUB</a>
+</div>
+</nav>
+</header>
+
+<main id="top">
+<section style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 48px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: #7fffff">THE COPILOT FOR EVE ONLINE</p>
+<h1 class="hero-title" style="margin: 0; line-height: 1.05; font-weight: 700; color: #e6eef0">One overlay.<br>Everything you need.</h1>
+<p style="margin: 20px 0 0; font-size: 20px; line-height: 1.5; color: #b9c7cb; max-width: 560px">All the information, in one overlay. No more tabbing out to a handful of websites, and no need for a second screen. Live status of all your characters, system intel as you travel, d-scan and local analysis, signatures and anomalies explained, all one click away.</p>
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<a href="https://github.com/vigil-eve/vigil/releases/latest" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 1px solid #4fd08a; border-radius: 4px; background: #4fd08a; color: #05080a; font-size: 16px; font-weight: 700; letter-spacing: 0.1em; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+DOWNLOAD FOR WINDOWS</a>
+</div>
+<p style="margin: 16px 0 0; font-size: 14px; color: #8a979b">Free and open source · Windows · English EVE clients</p>
+</div>
+<div style="flex: 1 1 480px; min-width: 0">
+<img src="assets/vigil-hero.jpg" width="1672" height="941" alt="Vigil's travel window, context window and character tiles over a ship leaving a wormhole" style="display: block; width: 100%; height: auto; aspect-ratio: 1672 / 941; border: 1px solid #22303a; border-radius: 6px">
+</div>
+</section>
+
+<section id="alts" style="max-width: 1120px; margin: 0 auto; padding: 48px 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 400px; min-width: 0">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: #9fb0b5">YOUR ALTS, ALWAYS IN SIGHT</p>
+<h2 class="section-title" style="margin: 0 0 12px; line-height: 1.15; font-weight: 700; color: #e6eef0">Every character, at a glance.</h2>
+<p style="margin: 0; color: #b9c7cb">Each client gets a tile, so you see your main and every alt at once without switching windows. Shield, armor and hull, scrams, neuts and bubbles light up the moment Vigil picks them up in the logs.</p>
+<ul style="margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; color: #b9c7cb">
+<li><b style="color: #e6eef0">Colour tells you first.</b> Green is calm, orange is a warning, red means damage is landing. The client you are flying has a white outline.</li>
+<li><b style="color: #e6eef0">The status line says what is happening.</b> Under fire, scrammed, jammed, neuted, the damage coming in and a visual estimate of how long your tank will hold.</li>
+<li><b style="color: #e6eef0">Each system's mood.</b> Quiet, active or danger, from zKillboard, and a warning from your in-game intel channels when a report lands within your character's range.</li>
+<li><b style="color: #e6eef0">One click to switch.</b> Click a tile to bring that client to the front. Lay the tiles out in a row, a column or anywhere on screen.</li>
+</ul>
+</div>
+<div style="flex: 1 1 400px; min-width: 0"><img src="assets/vigil-tiles.gif" width="1040" height="680" loading="lazy" alt="Vigil's character tiles for a main and two alts, changing as events happen" style="display: block; width: 100%; height: auto; aspect-ratio: 1040 / 680; border-radius: 6px"></div>
+</div>
+</section>
+
+<section id="features" style="max-width: 1120px; margin: 0 auto; padding: 48px 24px">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: #9fb0b5">AWARENESS</p>
+<h2 class="section-title" style="margin: 0 0 12px; line-height: 1.15; font-weight: 700; color: #e6eef0">Know what's around you, faster.</h2>
+<p style="margin: 0 0 32px; color: #b9c7cb">Two windows that give you all the context and travel features. Each fills itself from external data sources, your logs or from what you copy in EVE. You never have to paste.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"></circle><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">Context</h3>
+<p style="margin: 0; color: #b9c7cb">Every jump briefs you: system class, effect, statics, recent kills and a threat level, the moment you land.</p>
+</article>
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 12l6-4"></path><circle cx="12" cy="12" r="1"></circle></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">D-scan</h3>
+<p style="margin: 0; color: #b9c7cb">Copy it and Vigil names what is out there: the fleet type, the logi, the tackle, the ships worth worrying about.</p>
+</article>
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3 3-5 6-5s6 2 6 5"></path><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.5-1.6-4.3-4-4.8"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">Local</h3>
+<p style="margin: 0; color: #b9c7cb">Copy local and see who is dangerous, who flies with a known wormhole group, and who is friendly.</p>
+</article>
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h3l2-6 4 12 2-6h5"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">Cosmic signatures and anomalies</h3>
+<p style="margin: 0; color: #b9c7cb">Copy your probe results and each site shows its waves, triggers, EWAR and the ship it takes, in wormholes and known space.</p>
+</article>
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M7 6h10M6 8l5 8M18 8l-5 8"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">Travel</h3>
+<p style="margin: 0; color: #b9c7cb">Where every ship is and how it got there, through wormhole chains and known space, with Thera and Turnur shortcuts and recent kills on the map.</p>
+</article>
+<article style="padding: 24px; border: 1px solid #22303a; border-radius: 6px; background: #0a1014">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7fffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"></path><path d="M8 12h2l1-3 2 6 1-3h2"></path></svg>
+<h3 style="margin: 14px 0 6px; font-size: 20px; font-weight: 700; color: #e6eef0">Combat analyst</h3>
+<p style="margin: 0; color: #b9c7cb">Copy your fit and Vigil works out your shield, armor and hull, then tracks the damage and how long your tank will last.</p>
+</article>
+</div>
+</section>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 48px 24px">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: #9fb0b5">FEWER CLICKS</p>
+<h2 class="section-title" style="margin: 0 0 32px; line-height: 1.15; font-weight: 700; color: #e6eef0">Copy in EVE. Never tab out.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; border: 1px solid #22303a; border-radius: 6px; background: #22303a; overflow: hidden">
+<div style="padding: 22px; background: #0a1014"><div style="font-size: 13px; color: #8a979b">Before</div><div style="color: #b9c7cb">Select all in d-scan, copy, alt-tab out to a website, paste, copy the result link, and finally paste it again into your in-game channel.</div><div style="margin-top: 10px; font-size: 13px; color: #4fd08a">With Vigil</div><div style="color: #e6eef0; font-weight: 600">Select all in d-scan, copy. It is already on screen.</div><div style="margin-top: 4px; color: #e6eef0; font-weight: 600">Click SHARE and paste the link in your in-game channel.</div><div style="margin-top: 6px; color: #4fd08a; font-weight: 700; letter-spacing: 0.08em">DONE!</div></div>
+<div style="padding: 22px; background: #0a1014"><div style="font-size: 13px; color: #8a979b">Before</div><div style="color: #b9c7cb">Tab out to a browser and search for a signature, or look it up in a guide.</div><div style="margin-top: 10px; font-size: 13px; color: #4fd08a">With Vigil</div><div style="color: #e6eef0; font-weight: 600">Select all anomalies and signatures, copy.</div><div style="margin-top: 4px; color: #e6eef0; font-weight: 600">Every site explained, right there for you to consult.</div></div>
+<div style="padding: 22px; background: #0a1014"><div style="font-size: 13px; color: #8a979b">Before</div><div style="color: #b9c7cb">Select all pilots in local, copy, alt-tab out to a website, paste, copy the result link, and finally paste it again into your in-game channel.</div><div style="margin-top: 10px; font-size: 13px; color: #4fd08a">With Vigil</div><div style="color: #e6eef0; font-weight: 600">Select all in local, copy. Every pilot, rated on screen.</div><div style="margin-top: 4px; color: #e6eef0; font-weight: 600">Click SHARE and paste the link in your in-game channel.</div><div style="margin-top: 6px; color: #4fd08a; font-weight: 700; letter-spacing: 0.08em">DONE!</div></div>
+<div style="padding: 22px; background: #0a1014"><div style="font-size: 13px; color: #8a979b">Before</div><div style="color: #b9c7cb">Tabbing out to your wormhole chain mapper or leaving it open on a second screen?</div><div style="margin-top: 10px; font-size: 13px; color: #4fd08a">With Vigil</div><div style="color: #e6eef0; font-weight: 600">Open it inside the overlay, one click away.</div><div style="margin-top: 4px; color: #e6eef0; font-weight: 600">Your eyes never leave what matters most: your characters.</div></div>
+</div>
+</section>
+
+<section id="safe" style="max-width: 1120px; margin: 0 auto; padding: 48px 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; border: 1px solid #3a4a50; border-radius: 6px; background: #0a1014">
+<div style="flex: 1 1 320px; min-width: 0">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: #4fd08a">SAFE BY DESIGN</p>
+<h2 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; color: #e6eef0">It watches. It never touches the controls or breaks the rules.</h2>
+</div>
+<ul style="flex: 2 1 480px; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; color: #b9c7cb">
+<li><b style="display: block; color: #e6eef0">No input to EVE</b>No keystrokes, clicks or broadcasting. Ever.</li>
+<li><b style="display: block; color: #e6eef0">No client reading</b>Only the logs EVE writes and what you copy. No memory, cache or network reading.</li>
+<li><b style="display: block; color: #e6eef0">Nothing collected</b>No analytics, no account. Online lookups can be switched off.</li>
+<li><b style="display: block; color: #e6eef0">Built in public</b>Every release is built by GitHub from the published code.</li>
+</ul>
+</div>
+</section>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 48px 24px 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<div style="padding: 28px; border: 1px solid #22303a; border-radius: 6px">
+<h2 style="margin: 0 0 8px; font-size: 24px; font-weight: 700; color: #e6eef0">Free, always</h2>
+<p style="margin: 0 0 18px; color: #b9c7cb">Vigil is free and open source under the AGPL. If it saves your ship, an ISK donation to Flaille in game is welcome.</p>
+<a href="https://github.com/vigil-eve/vigil" style="font-weight: 700; letter-spacing: 0.08em">SOURCE CODE ON GITHUB →</a>
+</div>
+<div style="padding: 28px; border: 1px solid #22303a; border-radius: 6px">
+<h2 style="margin: 0 0 8px; font-size: 24px; font-weight: 700; color: #e6eef0">Join the Discord</h2>
+<p style="margin: 0 0 18px; color: #b9c7cb">Updates, bug reports and ideas. Tell us what Vigil should watch next.</p>
+<a href="https://discord.gg/Duzc7TpXwZ" style="font-weight: 700; letter-spacing: 0.08em">JOIN THE DISCORD →</a>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 1px solid #22303a">
+<div style="max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; font-size: 14px; color: #8a979b">
+<nav aria-label="Policies" style="display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; font-weight: 600">
+<a href="https://github.com/vigil-eve/vigil/blob/main/CODE_SIGNING.md">Code signing policy</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/PRIVACY.md">Privacy</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/SECURITY.md">Security</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/THIRD_PARTY_NOTICES.md">Licences and acknowledgements</a>
+<a href="https://github.com/vigil-eve/vigil/releases">All releases</a>
+</nav>
+<p style="margin: 0 0 8px">Download Vigil only from its GitHub Releases page. Copies from anywhere else are not official.</p>
+<p style="margin: 0">© 2026 Fenris Creations (formerly CCP hf.). EVE Online and all related logos are trademarks of Fenris Creations. Vigil is an independent, fan-made tool, not affiliated with or endorsed by Fenris Creations.</p>
+</div>
+</footer>
+</div>
 </body>
 </html>

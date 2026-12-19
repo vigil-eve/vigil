@@ -87,7 +87,7 @@ data/wormholes/                         wormhole systems and types (classes, sta
 data/rykki/                             wormhole site details from Rykki's Guide
 data/voice/                             the voice clips, Artaius and Odette (AGPL-3.0)
 data/sites/                             site guide for PROBES (EVE University wiki, CC BY-SA 4.0)
-web/                                    static pages for GitHub Pages: web/share/ shows share links;
+web/                                    static pages for GitHub Pages: the home page (docs/WEBSITE.md); web/share/ shows share links;
                                         web/assets/vigil-tiles.gif is rebuilt by npm run demo:tiles (docs/TILES_GIF.md)
 tests/share/                            viewer tests (npm test) and the sample links Rust writes
 PRIVACY.md                              what is sent where (also in Settings and the installer)
@@ -99,6 +99,7 @@ THIRD_PARTY_LICENSES.html               every shipped crate and npm package with
 .github/workflows/data-check.yml        weekly: rebuilds the two site files from their sources (tools/data_check.py);
                                         a change opens one pull request from the branch data-update
 docs/GOING_PUBLIC.md                    GitHub security settings to turn on, now and at going public
+docs/WEBSITE.md                         the website: how it is deployed and what to check when it changes
 tools/                                  Python scripts that build/check the data files
 ```
 App code (to come): `src-tauri/` (Rust), `src/` (TypeScript overlay).
