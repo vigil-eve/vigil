@@ -510,7 +510,7 @@ impl Sso {
             .and_then(|h| h.post(TOKEN).header("Content-Type", "application/x-www-form-urlencoded").body(form(fields)).send(why))
             .map_err(|e| match e {
                 NoAnswer::Off => "Online features are off.".to_string(),
-                NoAnswer::Failed => "Could not reach EVE's login server.".to_string(),
+                NoAnswer::Failed | NoAnswer::Busy => "Could not reach EVE's login server.".to_string(),
             })?;
         if !r.ok() {
             return Err(format!("EVE's login server said no ({}).", r.status));

@@ -9,6 +9,9 @@
 //! - Corporation and alliance (public): every hour. Personal, corporation and alliance
 //!   contacts: every 5 minutes, all pages (step 0c: friendly pilots in LOCAL).
 //!
+//! ESI's error limit and rate limits are kept for all of Vigil in limits.rs: a call they hold
+//! back is not sent and stays due.
+//!
 //! `Presence` is plain data (tested without a network); `run` is the thread that asks.
 
 use crate::online::{self, Client, NoAnswer, Why};
@@ -141,8 +144,6 @@ pub struct Presence {
     structures: HashMap<u64, (Option<String>, i64)>,
     /// Characters whose token EVE refused (the thread ends their sign-in).
     refused: Vec<u64>,
-    /// ESI's error limit is nearly used up: ask nothing until then (ms).
-    pause: i64,
     version: u64,
 }
 
@@ -186,8 +187,6 @@ pub struct Answer {
     /// 0 when there was no answer at all.
     pub status: u16,
     pub body: String,
-    pub error_limit_remain: Option<i64>,
-    pub error_limit_reset: Option<i64>,
 }
 
 /// Ship type names and (unfitted) masses in kg by ID, from CCP's static data (built in).
@@ -258,9 +257,6 @@ impl Presence {
 
     /// The calls due at `now`, most useful first.
     pub fn due(&self, now: i64) -> Vec<Ask> {
-        if now < self.pause {
-            return Vec::new();
-        }
         let mut out = Vec::new();
         for &id in &self.wanted {
             let c = self.chars.get(&id);
@@ -359,11 +355,6 @@ impl Presence {
     /// Takes ESI's answer to `ask`. Returns true when it was 401/403 (the access token
     /// should be dropped and fetched again).
     pub fn take(&mut self, ask: Ask, a: &Answer, now: i64) -> bool {
-        if let (Some(remain), Some(reset)) = (a.error_limit_remain, a.error_limit_reset) {
-            if remain <= 10 {
-                self.pause = now + reset.max(1) * 1000;
-            }
-        }
         if let Ask::Station(s) = ask {
             let name = (a.status == 200).then(|| serde_json::from_str::<StationBody>(&a.body).ok().map(|b| b.name)).flatten();
             // A failed lookup is kept as "no name" (it is only a nicety).
@@ -516,25 +507,26 @@ fn now_ms() -> i64 {
 }
 
 /// Every page of a paged list, joined into one JSON array (the first page's status and
-/// headers). Stops at 20 pages. `None` when Online features are off.
-fn fetch_all(client: &Client, ask: Ask, token: Option<&str>) -> Option<Answer> {
+/// headers). Stops at 20 pages. `Off` when Online features are off; `Busy` when ESI's limits
+/// hold it back (limits.rs).
+fn fetch_all(client: &Client, ask: Ask, token: Option<&str>) -> Result<Answer, NoAnswer> {
     let (mut first, pages) = fetch_page(client, ask, token, 1)?;
     if first.status != 200 || !ask.paged() || pages <= 1 {
-        return Some(first);
+        return Ok(first);
     }
     let mut all: Vec<serde_json::Value> = serde_json::from_str(&first.body).unwrap_or_default();
     for page in 2..=pages.min(20) {
         let (a, _) = fetch_page(client, ask, token, page)?;
         if a.status != 200 {
-            return Some(a);
+            return Ok(a);
         }
         all.extend(serde_json::from_str::<Vec<serde_json::Value>>(&a.body).unwrap_or_default());
     }
     first.body = serde_json::to_string(&all).unwrap_or_default();
-    Some(first)
+    Ok(first)
 }
 
-fn fetch_page(client: &Client, ask: Ask, token: Option<&str>, page: u32) -> Option<(Answer, u32)> {
+fn fetch_page(client: &Client, ask: Ask, token: Option<&str>, page: u32) -> Result<(Answer, u32), NoAnswer> {
     let url = if ask.paged() { format!("{}?page={page}", ask.url()) } else { ask.url() };
     let mut req = client.get(url);
     if let Some(t) = token {
@@ -542,13 +534,11 @@ fn fetch_page(client: &Client, ask: Ask, token: Option<&str>, page: u32) -> Opti
     }
     let r = match req.send(Why::Background) {
         Ok(r) => r,
-        Err(NoAnswer::Off) => return None,
-        Err(NoAnswer::Failed) => return Some((Answer::default(), 0)),
+        Err(NoAnswer::Failed) => return Ok((Answer::default(), 0)),
+        Err(e) => return Err(e),
     };
-    let num = |name: &str| r.header(name).and_then(|v| v.trim().parse::<i64>().ok());
-    let pages = num("x-pages").unwrap_or(1).clamp(1, 1000) as u32;
-    let (error_limit_remain, error_limit_reset) = (num("x-esi-error-limit-remain"), num("x-esi-error-limit-reset"));
-    Some((Answer { status: r.status, error_limit_remain, error_limit_reset, body: r.body }, pages))
+    let pages = r.header("x-pages").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(1).clamp(1, 1000) as u32;
+    Ok((Answer { status: r.status, body: r.body }, pages))
 }
 
 /// The thread: asks what is due, one call at a time. `signed_in` gives the signed-in IDs;
@@ -580,7 +570,12 @@ pub fn run(
                     };
                     // Switched off: the rest waits. Checked again with the lock held, so nothing
                     // comes back after `forget`.
-                    let Some(answer) = fetch_all(&client, ask, token.as_deref()) else { break };
+                    let answer = match fetch_all(&client, ask, token.as_deref()) {
+                        Ok(a) => a,
+                        // Held back by ESI's limits: not sent, still due.
+                        Err(NoAnswer::Busy) => continue,
+                        Err(_) => break,
+                    };
                     let bad_token =
                         presence.lock().ok().filter(|_| online::on()).is_some_and(|mut p| p.take(ask, &answer, now_ms()));
                     if let (true, Some(id)) = (bad_token, ask.character()) {
@@ -612,7 +607,7 @@ mod tests {
     const T0: i64 = 1_800_000_000_000;
 
     fn ok(body: &str) -> Answer {
-        Answer { status: 200, body: body.into(), ..Answer::default() }
+        Answer { status: 200, body: body.into() }
     }
 
     /// The calls about where the character is (contacts and affiliation left out).
@@ -687,17 +682,6 @@ mod tests {
         assert!(p.take_refused().is_empty());
         assert_ne!(p.version(), v0);
         assert!(place(&p, T0 + 120_000).iter().all(|a| a.character() != Some(2)), "no more calls for 2");
-    }
-
-    #[test]
-    fn the_error_limit_pauses_every_call() {
-        let mut p = Presence::default();
-        p.set_signed([1]);
-        p.set_tiles([1]);
-        let a = Answer { status: 200, body: r#"{"online": true}"#.into(), error_limit_remain: Some(5), error_limit_reset: Some(30) };
-        p.take(Ask::Online(1), &a, T0);
-        assert!(p.due(T0 + 29_999).is_empty(), "nothing at all");
-        assert!(!p.due(T0 + 30_000).is_empty());
     }
 
     #[test]

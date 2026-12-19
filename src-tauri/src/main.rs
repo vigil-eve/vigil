@@ -15,6 +15,7 @@ mod engine;
 mod intel_board;
 mod evescout;
 mod fits;
+mod limits;
 mod links;
 mod live;
 mod local;
@@ -570,6 +571,7 @@ fn set_in_eve(app: AppHandle, state: State<'_, AppState>, character_id: String, 
                     let r = client.post(url).bearer(&token).send(online::Why::Background).map_err(|e| match e {
                         online::NoAnswer::Off => "Online features off: not sent to EVE".to_string(),
                         online::NoAnswer::Failed => "Could not reach ESI.".to_string(),
+                        online::NoAnswer::Busy => "ESI asked Vigil to wait: try again in a minute.".to_string(),
                     })?;
                     if !r.ok() {
                         return Err(format!("ESI refused the waypoint ({}).", r.status));

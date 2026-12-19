@@ -1,8 +1,9 @@
 //! Thera and Turnur shortcuts (milestone 4 step 4). EVE-Scout's public list of wormholes from
 //! Thera and Turnur (`api.eve-scout.com/v2/public/signatures`, no key) is fetched only while
-//! the travel window has a destination: when one is set, then every 5 minutes. Only
-//! connections into known space with at least 2 hours left are used. The names of the scouts
-//! who report them are never kept.
+//! the travel window has a destination: when one is set, then again after the answer's
+//! `max-age` (5 minutes today; at least 1 minute), with the last ETag (304: unchanged). A 429
+//! waits its Retry-After (60 s when absent). Only connections into known space with at least
+//! 2 hours left are used. The names of the scouts who report them are never kept.
 
 use crate::map::{Hole, Map, Prefer, Route};
 use crate::online::{self, Client, Why};
@@ -14,7 +15,7 @@ use std::time::Duration;
 type Ms = i64;
 const MINUTE: Ms = 60_000;
 const HOUR: Ms = 60 * MINUTE;
-/// How often the list is fetched while a destination is set.
+/// How often the list is fetched while a destination is set, when the answer gives no max-age.
 const EVERY: Ms = 5 * MINUTE;
 /// After a failed fetch.
 const RETRY: Ms = MINUTE;
@@ -96,12 +97,56 @@ pub struct Scout {
     /// `None` until EVE-Scout has answered (and while Online features are off).
     links: Option<Vec<Link>>,
     next: Ms,
+    /// The ETag of the list held, sent back to ask whether it changed.
+    etag: Option<String>,
+}
+
+/// The parts of EVE-Scout's answer that matter (status 0: no answer).
+#[derive(Debug, Default)]
+pub struct Reply {
+    pub status: u16,
+    pub body: String,
+    pub etag: Option<String>,
+    pub cache_control: Option<String>,
+    pub retry_after: Option<String>,
 }
 
 impl Scout {
     /// The list, or `None` while it is not known: then nothing can be said to have closed.
     pub fn links(&self) -> Option<&[Link]> {
         self.links.as_deref()
+    }
+
+    /// The ETag to send: only while a list is held (a 304 must have something to keep).
+    pub fn etag(&self) -> Option<&str> {
+        self.links.as_ref().and(self.etag.as_deref())
+    }
+
+    /// Takes in an answer; true when there is a new list.
+    pub fn take(&mut self, r: &Reply, now: Ms) -> bool {
+        let max_age = r
+            .cache_control
+            .as_deref()
+            .and_then(|c| c.split(',').find_map(|p| p.trim().strip_prefix("max-age=")?.trim().parse::<i64>().ok()))
+            .map_or(EVERY, |s| (s * 1000).max(MINUTE));
+        match r.status {
+            200 => match parse(&r.body) {
+                Some(links) => {
+                    self.links = Some(links);
+                    self.etag = r.etag.clone();
+                    self.next = now + max_age;
+                    return true;
+                }
+                None => self.next = now + RETRY,
+            },
+            304 if self.links.is_some() => self.next = now + max_age,
+            429 => {
+                let wait = r.retry_after.as_deref().and_then(|v| v.trim().parse::<i64>().ok()).filter(|&s| s >= 0).unwrap_or(60);
+                self.next = now + (wait * 1000).max(RETRY);
+            }
+            _ => self.next = now + RETRY,
+        }
+        false
     }
 }
 
@@ -250,19 +295,30 @@ pub fn run(scout: Arc<Mutex<Scout>>, wanted: impl Fn() -> bool + Send + 'static,
             if !due || !online::on() || !wanted() {
                 continue;
             }
-            let links = client.get(URL).send(Why::Background).ok().filter(|r| r.ok()).and_then(|r| parse(&r.body));
+            let etag = scout.lock().ok().and_then(|s| s.etag().map(str::to_owned));
+            let mut req = client.get(URL);
+            if let Some(tag) = &etag {
+                req = req.header("If-None-Match", tag);
+            }
+            let reply = match req.send(Why::Background) {
+                Ok(r) => Reply {
+                    status: r.status,
+                    etag: r.header("etag"),
+                    cache_control: r.header("cache-control"),
+                    retry_after: r.header("retry-after"),
+                    body: r.body,
+                },
+                Err(_) => Reply::default(),
+            };
             #[cfg(debug_assertions)]
-            eprintln!("evescout: {}", links.as_ref().map_or("failed".to_string(), |l| format!("{} links", l.len())));
-            let got = links.is_some();
+            eprintln!("evescout: {}", reply.status);
+            let mut got = false;
             if let Ok(mut s) = scout.lock() {
                 // Switched off meanwhile: the list stays forgotten.
                 if !online::on() {
                     continue;
                 }
-                s.next = now + if got { EVERY } else { RETRY };
-                if links.is_some() {
-                    s.links = links;
-                }
+                got = s.take(&reply, now);
             }
             if got {
                 changed();
@@ -306,6 +362,29 @@ mod tests {
         let jita = &links[0];
         assert_eq!((jita.hub.as_str(), jita.hub_sig.as_str(), jita.system.as_str(), jita.sig.as_str()), ("Thera", "AAA-111", "Jita", "BBB-222"));
         assert!(parse("not json").is_none());
+    }
+
+    #[test]
+    fn etag_max_age_and_retry_after_are_followed() {
+        const T0: Ms = 1_796_151_600_000;
+        let mut s = Scout::default();
+        assert_eq!(s.etag(), None);
+        let ok = Reply { status: 200, body: SAMPLE.into(), etag: Some("W/\"a\"".into()), cache_control: Some("public, max-age=300".into()), ..Reply::default() };
+        assert!(s.take(&ok, T0));
+        assert_eq!((s.etag(), s.next), (Some("W/\"a\""), T0 + 5 * MINUTE));
+        // 304: unchanged, the list kept, asked again after max-age (here 10 minutes).
+        let same = Reply { status: 304, cache_control: Some("max-age=600".into()), ..Reply::default() };
+        assert!(!s.take(&same, T0 + 5 * MINUTE));
+        assert_eq!(s.links().map(<[Link]>::len), Some(2));
+        assert_eq!(s.next, T0 + 15 * MINUTE);
+        // 429: its Retry-After; 60 s when absent.
+        assert!(!s.take(&Reply { status: 429, retry_after: Some("300".into()), ..Reply::default() }, T0));
+        assert_eq!(s.next, T0 + 5 * MINUTE);
+        s.take(&Reply { status: 429, ..Reply::default() }, T0);
+        assert_eq!(s.next, T0 + MINUTE);
+        // No answer: a minute; the list is kept.
+        s.take(&Reply::default(), T0);
+        assert_eq!((s.next, s.links().is_some()), (T0 + RETRY, true));
     }
 
     #[test]

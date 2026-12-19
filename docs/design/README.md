@@ -16,6 +16,7 @@ matching spec before working on a window.
 | SHARE.md | Share links for D-SCAN and LOCAL, and the web viewer |
 | VOICE.md | Voices, clips and playback rules |
 | WH_GROUPS.md | Known wormhole groups |
+| NETWORK.md | What Vigil asks each online service, how often, and the limits it keeps (no window) |
 
 The drawn boards the specs started from are in the owner's private design notes. Where a board and
 a spec differ, the spec wins.

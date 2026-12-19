@@ -44,6 +44,9 @@ Footer: "Arrival briefing · from the logs on every system change".
    - **ACTIVE:** counted kills in the last 2 h, or dangerous non-blue pilots in Local.
    - **QUIET:** zKillboard answered and none of the above.
    - **UNKNOWN:** no answer from zKillboard yet.
+   - zKillboard's kills for the system are asked again after its max-age (1 hour; 2026-12-19). Its
+     CDN gives the same answer until then, so asking sooner would show nothing newer: a kill
+     can reach the threat level up to an hour late. A failure is asked again after 5 minutes.
    - A kill counts when a player attacked and not every attacker is on the pilot's side.
    - A Local copy counts when it is from this system and under 15 min old.
 3. **CORPS SEEN HERE · LAST 2 H**: corporations with counted kills here (ticker, name, alliance,
@@ -99,7 +102,10 @@ Footer: "Copied by … · names checked through public ESI and zKillboard". Look
 2026-12-10):
 - ESI `/universe/ids/`, `/characters/affiliation/`, `/universe/names/`, and
   `/corporations/{id}/` and `/alliances/{id}/` for tickers;
-- zKillboard stats, at most 3 at once, kept 10 min.
+- zKillboard stats for the first 100 pilots, one at a time through Vigil's shared zKillboard
+  queue, 1 s apart (a new 100-pilot Local takes about 2 minutes), kept 1 hour (zKillboard's
+  max-age). While zKillboard asks Vigil to wait, the pilots stay "Waiting". Tickers are kept
+  until ESI's Expires; names, IDs and affiliations 10 min. See NETWORK.md.
 
 What the tab shows:
 1. "N in Local", then "· n dangerous", "· n in wormhole groups", "· n blue".

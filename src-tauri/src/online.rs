@@ -6,7 +6,12 @@
 //!
 //! A new call needs the owner's OK, a PRIVACY.md entry and a test (CLAUDE.md). The tests below
 //! fail if an HTTP client is used anywhere else.
+//!
+//! `send` also keeps the services' limits for all of Vigil (limits.rs, docs/design/NETWORK.md):
+//! zKillboard one request at a time and spaced out, ESI's shared pauses, and ESI's
+//! compatibility date on every ESI request.
 
+use crate::limits;
 use reqwest::blocking::{RequestBuilder, Response};
 use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -19,6 +24,12 @@ pub const USER_AGENT: &str = concat!("Vigil/", env!("CARGO_PKG_VERSION"), " (+ht
 /// the updates: github.com sends on to its file servers, on githubusercontent.com.
 pub const HOSTS: [&str; 6] =
     ["esi.evetech.net", "zkillboard.com", "api.eve-scout.com", "login.eveonline.com", "github.com", "*.githubusercontent.com"];
+/// The ESI behaviour Vigil was built and tested against (`X-Compatibility-Date`). Before 0.1.3
+/// Vigil sent none, which ESI answers as 2020-01-01. Move it on purpose only, after checking
+/// ESI's changes for every route Vigil asks (docs/design/NETWORK.md).
+pub const ESI_COMPATIBILITY_DATE: &str = "2020-01-01";
+const ESI_HOST: &str = "esi.evetech.net";
+const ZKILL_HOST: &str = "zkillboard.com";
 /// A whole download may take this long.
 const FILE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
@@ -38,6 +49,9 @@ pub enum NoAnswer {
     Off,
     /// Network trouble, or an address that is not allowed.
     Failed,
+    /// Not sent: the service asked Vigil to wait (zKillboard's 429, ESI's limits). Ask again
+    /// later; nothing went out.
+    Busy,
 }
 
 /// The switch. Off until the settings are read, so nothing can go out before that.
@@ -103,17 +117,42 @@ impl Client {
     }
 
     pub fn get(&self, url: impl AsRef<str>) -> Request<'_> {
-        Request { client: self, builder: self.http.get(url.as_ref()) }
+        Request { client: self, builder: self.http.get(url.as_ref()), gap: limits::ZKILL_GAP }
     }
 
     pub fn post(&self, url: impl AsRef<str>) -> Request<'_> {
-        Request { client: self, builder: self.http.post(url.as_ref()) }
+        Request { client: self, builder: self.http.post(url.as_ref()), gap: limits::ZKILL_GAP }
     }
 }
 
 pub struct Request<'a> {
     client: &'a Client,
     builder: RequestBuilder,
+    /// zKillboard: least time since the last zKillboard request ended (ms).
+    gap: i64,
+}
+
+/// Which service's limits a request is under.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Service {
+    Esi,
+    Zkill,
+    Other,
+}
+
+fn service(url: &reqwest::Url) -> Service {
+    match url.host_str() {
+        Some(ESI_HOST) => Service::Esi,
+        Some(ZKILL_HOST) => Service::Zkill,
+        _ => Service::Other,
+    }
+}
+
+/// What every request to a service carries: ESI's compatibility date, on ESI only.
+fn prepare(request: &mut reqwest::blocking::Request) {
+    if service(request.url()) == Service::Esi {
+        request.headers_mut().insert("X-Compatibility-Date", reqwest::header::HeaderValue::from_static(ESI_COMPATIBILITY_DATE));
+    }
 }
 
 impl Request<'_> {
@@ -129,11 +168,44 @@ impl Request<'_> {
         Request { builder: self.builder.body(body), ..self }
     }
 
-    /// Sends it, if the gate lets it through. Switched off while waiting: the answer is thrown
-    /// away.
+    /// zKillboard: wait at least this long (ms) after the last zKillboard request.
+    pub fn spaced(self, gap: i64) -> Self {
+        Request { gap, ..self }
+    }
+
+    /// Sends it, if the gate and the service's limits let it through. zKillboard: waits for its
+    /// turn. Switched off while waiting: the answer is thrown away.
     pub fn send(self, why: Why) -> Result<Reply, NoAnswer> {
-        let gate = self.client.gate;
-        let reply = self.start(why).map(Reply::read);
+        let Client { http, gate, allowed } = self.client;
+        if !gate.lets(why) {
+            return Err(NoAnswer::Off);
+        }
+        let mut request = self.builder.build().map_err(|_| NoAnswer::Failed)?;
+        if !allowed(request.url()) {
+            return Err(NoAnswer::Failed);
+        }
+        prepare(&mut request);
+        let url = request.url().to_string();
+        let which = service(request.url());
+        let mut turn = None;
+        match which {
+            Service::Esi if limits::esi_wait(&url) > 0 => return Err(NoAnswer::Busy),
+            Service::Zkill => turn = Some(limits::zkill_turn(self.gap).ok_or(NoAnswer::Busy)?),
+            _ => {}
+        }
+        // Switched off while waiting for the turn: nothing goes.
+        if !gate.lets(why) {
+            return Err(NoAnswer::Off);
+        }
+        let reply = http.execute(request).map(Reply::read).map_err(|_| NoAnswer::Failed);
+        if let Ok(r) = &reply {
+            match which {
+                Service::Esi => limits::esi_note(&url, &r.esi_headers()),
+                Service::Zkill => turn.iter_mut().for_each(|t| t.answered(r.status, r.header("retry-after"))),
+                Service::Other => {}
+            }
+        }
+        drop(turn);
         if !gate.lets(why) {
             return Err(NoAnswer::Off);
         }
@@ -194,6 +266,18 @@ impl Reply {
 
     pub fn header(&self, name: &str) -> Option<String> {
         self.headers.get(name).and_then(|v| v.to_str().ok()).map(str::to_owned)
+    }
+
+    fn esi_headers(&self) -> limits::EsiHeaders {
+        limits::EsiHeaders {
+            status: self.status,
+            error_limit_remain: self.header("x-esi-error-limit-remain"),
+            error_limit_reset: self.header("x-esi-error-limit-reset"),
+            retry_after: self.header("retry-after"),
+            group: self.header("x-ratelimit-group"),
+            limit: self.header("x-ratelimit-limit"),
+            remaining: self.header("x-ratelimit-remaining"),
+        }
     }
 }
 
@@ -286,6 +370,22 @@ mod tests {
         let (url, asked) = server(|| {});
         assert_eq!(Client::with(&G, allowed).unwrap().get(&url).send(Why::Background).err(), Some(NoAnswer::Failed));
         assert_eq!(asked.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn the_compatibility_date_goes_to_esi_only() {
+        let c = reqwest::blocking::Client::new();
+        let header = |u: &str| {
+            let mut r = c.get(u).build().unwrap();
+            prepare(&mut r);
+            r.headers().get("X-Compatibility-Date").map(|v| v.to_str().unwrap().to_owned())
+        };
+        assert_eq!(header("https://esi.evetech.net/universe/system_kills").as_deref(), Some(ESI_COMPATIBILITY_DATE));
+        for other in ["https://zkillboard.com/api/stats/characterID/1/", "https://api.eve-scout.com/v2/public/signatures", "https://login.eveonline.com/v2/oauth/token", crate::updater::LATEST] {
+            assert_eq!(header(other), None, "{other}");
+        }
+        let d: Vec<&str> = ESI_COMPATIBILITY_DATE.split('-').collect();
+        assert!(d.len() == 3 && d[0].len() == 4 && d.iter().all(|p| p.parse::<u32>().is_ok()), "YYYY-MM-DD");
     }
 
     /// PRIVACY.md and the gate name the same hosts, and the same sign-in permissions.

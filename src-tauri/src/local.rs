@@ -2,10 +2,14 @@
 //! and zKillboard, as the owner approved (2026-12-10):
 //! - ESI /universe/ids/ (names to IDs), /characters/affiliation/ (corporation and alliance),
 //!   /universe/names/ (their names), /corporations/{id}/ and /alliances/{id}/ (tickers);
-//! - zKillboard /api/stats/characterID/{id}/ for the first 100 pilots, at most 3 at once.
+//! - zKillboard /api/stats/characterID/{id}/ for the first 100 pilots, one at a time through
+//!   Vigil's shared zKillboard queue (limits.rs), 1 s apart. While zKillboard has asked Vigil to
+//!   wait (429), the pilots stay "Waiting" and the lookup waits with them.
 //!
-//! Answers are kept in memory for 10 minutes; nothing is written to disk. The pilot's own
-//! characters are never looked up on zKillboard. "Dangerous" follows Haruspex (MIT, see
+//! Answers are kept in memory only, nothing is written to disk: zKillboard stats for their
+//! `max-age` (1 hour when absent, at least 10 minutes), tickers until ESI's `Expires` (asked
+//! again with the ETag), names, IDs and affiliations 10 minutes. The pilot's own characters
+//! are never looked up on zKillboard. "Dangerous" follows Haruspex (MIT, see
 //! THIRD_PARTY_NOTICES.md): danger ratio of at least 50% and at least 10 kills.
 
 use std::cell::RefCell;
@@ -17,14 +21,20 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter};
 
-use crate::online::{self, Client, Why};
+use crate::online::{self, Client, NoAnswer, Why};
 
 const ESI: &str = "https://esi.evetech.net";
 const ZKILL: &str = "https://zkillboard.com/api/stats/characterID";
+/// Names, IDs and affiliations are kept this long.
 const KEEP: i64 = 10 * 60 * 1000;
+const HOUR: i64 = 60 * 60 * 1000;
+/// zKillboard answers: kept for their max-age, at least this long.
+const ZKILL_MIN: i64 = 10 * 60 * 1000;
 /// zKillboard stats for at most this many pilots of one copy.
 pub const STATS_FOR: usize = 100;
-const AT_ONCE: usize = 3;
+/// Least time between two zKillboard requests for a Local copy (owner, 2026-12-19: a 100-pilot
+/// Local fills in in about 2 minutes). The travel window's own requests keep 2 s.
+pub const ZKILL_GAP: i64 = 1000;
 
 // ---- what the window gets ------------------------------------------------------------------------
 
@@ -100,6 +110,18 @@ pub struct Req {
     pub url: String,
     /// JSON body: a POST; none: a GET.
     pub body: Option<String>,
+    /// The ETag to send back (If-None-Match).
+    pub etag: Option<String>,
+}
+
+impl Req {
+    fn get(url: String) -> Req {
+        Req { url, body: None, etag: None }
+    }
+
+    fn post(url: String, body: Option<String>) -> Req {
+        Req { url, body, etag: None }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -107,48 +129,78 @@ pub struct Resp {
     /// 0 when there was no answer.
     pub status: u16,
     pub body: String,
-    pub retry_after: Option<String>,
-    pub error_limit_remain: Option<String>,
-    pub error_limit_reset: Option<String>,
+    /// Not sent: the service asked Vigil to wait (limits.rs).
+    pub busy: bool,
+    pub expires: Option<String>,
+    pub etag: Option<String>,
+    pub cache_control: Option<String>,
 }
 
 pub trait Http: Sync {
     fn send(&self, req: &Req) -> Resp;
+    /// Waits a little while zKillboard has asked Vigil to wait.
+    fn pause(&self) {}
 }
 
 struct Web(Client);
 
 impl Http for Web {
     fn send(&self, req: &Req) -> Resp {
-        let r = match &req.body {
+        let mut r = match &req.body {
             Some(body) => self.0.post(&req.url).header("Content-Type", "application/json").body(body.clone()),
             None => self.0.get(&req.url),
         };
-        let Ok(r) = r.send(Why::Background) else { return Resp::default() };
-        Resp {
-            status: r.status,
-            retry_after: r.header("retry-after"),
-            error_limit_remain: r.header("x-esi-error-limit-remain"),
-            error_limit_reset: r.header("x-esi-error-limit-reset"),
-            body: r.body,
+        if let Some(tag) = &req.etag {
+            r = r.header("If-None-Match", tag);
         }
+        match r.spaced(ZKILL_GAP).send(Why::Background) {
+            Ok(r) => Resp {
+                status: r.status,
+                busy: false,
+                expires: r.header("expires"),
+                etag: r.header("etag"),
+                cache_control: r.header("cache-control"),
+                body: r.body,
+            },
+            Err(NoAnswer::Busy) => Resp { busy: true, ..Resp::default() },
+            Err(_) => Resp::default(),
+        }
+    }
+
+    fn pause(&self) {
+        std::thread::sleep(Duration::from_millis(500));
     }
 }
 
-// ---- what is known, kept 10 minutes ----------------------------------------------------------------
+// ---- what is known, each with the time it goes stale (ms) ----------------------------------------
 
 #[derive(Default)]
 pub struct Book {
     ids: HashMap<String, (Option<u64>, i64)>,
     affiliation: HashMap<u64, ((u64, Option<u64>), i64)>,
     orgs: HashMap<u64, (Org, i64)>,
+    /// ESI's ETag for each ticker answer.
+    org_etags: HashMap<u64, String>,
     stats: HashMap<u64, (Stats, i64)>,
-    /// ESI's error limit is nearly used up: ask ESI nothing until then (ms).
-    esi_pause: i64,
 }
 
 fn fresh<T>(entry: Option<&(T, i64)>, now: i64) -> Option<&T> {
-    entry.filter(|(_, at)| now - at < KEEP).map(|(v, _)| v)
+    entry.filter(|(_, until)| now < *until).map(|(v, _)| v)
+}
+
+/// `max-age=3600` in a Cache-Control header, in ms.
+fn max_age(cache_control: Option<&str>) -> Option<i64> {
+    cache_control?.split(',').find_map(|p| p.trim().strip_prefix("max-age=")?.trim().parse::<i64>().ok()).map(|s| s * 1000)
+}
+
+/// zKillboard: kept for its max-age, 1 hour when absent, at least 10 minutes.
+fn zkill_until(r: &Resp, now: i64) -> i64 {
+    now + max_age(r.cache_control.as_deref()).unwrap_or(HOUR).max(ZKILL_MIN)
+}
+
+/// ESI: kept until Expires, 1 hour when absent, at least a minute.
+fn esi_until(r: &Resp, now: i64) -> i64 {
+    r.expires.as_deref().and_then(crate::live::http_date).unwrap_or(now + HOUR).max(now + 60_000)
 }
 
 fn npc_corp(id: u64) -> bool {
@@ -160,15 +212,9 @@ impl Book {
         fresh(self.orgs.get(&id), now).cloned().unwrap_or(Org { id, name: None, ticker: None, npc: npc_corp(id) })
     }
 
-    /// Takes ESI's error-limit headers into account; true if the answer can be used.
-    fn esi_ok(&mut self, r: &Resp, now: i64) -> bool {
-        let num = |s: &Option<String>| s.as_deref().and_then(|v| v.trim().parse::<i64>().ok());
-        if let (Some(remain), Some(reset)) = (num(&r.error_limit_remain), num(&r.error_limit_reset)) {
-            if remain <= 10 {
-                self.esi_pause = now + reset.max(1) * 1000;
-            }
-        }
-        r.status == 200
+    /// What is known of an organisation, stale or not (to be filled in again).
+    fn known(&self, id: u64) -> Org {
+        self.orgs.get(&id).map(|(o, _)| o.clone()).unwrap_or(Org { id, name: None, ticker: None, npc: npc_corp(id) })
     }
 }
 
@@ -219,28 +265,6 @@ fn offline_view(job: &Job) -> LocalView {
     LocalView { busy: false, offline: true, ..view(job, &Book::default(), &HashMap::new(), 0) }
 }
 
-/// Runs `f` on each item, `AT_ONCE` at a time, handing each result to `each` as it comes.
-fn parallel<T: Send, R: Send>(items: Vec<T>, f: impl Fn(T) -> R + Sync, mut each: impl FnMut(R)) {
-    let queue = Mutex::new(items.into_iter());
-    let (tx, rx) = mpsc::channel();
-    std::thread::scope(|s| {
-        for _ in 0..AT_ONCE {
-            let tx = tx.clone();
-            let (queue, f) = (&queue, &f);
-            s.spawn(move || loop {
-                let Some(item) = queue.lock().ok().and_then(|mut q| q.next()) else { break };
-                if tx.send(f(item)).is_err() {
-                    break;
-                }
-            });
-        }
-        drop(tx);
-        for r in rx {
-            each(r);
-        }
-    });
-}
-
 #[derive(Deserialize)]
 struct Ids {
     #[serde(default)]
@@ -287,6 +311,11 @@ fn zstats(body: &str) -> Option<Stats> {
     Some(Stats::new(z.ships_destroyed, z.ships_lost, z.danger_ratio))
 }
 
+/// zKillboard can answer 200 with `{"error": ...}`.
+fn zkill_error(body: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(body).is_ok_and(|v| v.get("error").is_some())
+}
+
 fn json<T: Serialize>(v: &T) -> Option<String> {
     serde_json::to_string(v).ok()
 }
@@ -314,7 +343,6 @@ pub fn lookup(
         v
     };
     send(&state, true, false, false);
-    let esi_paused = |t: i64| lock().esi_pause > t;
 
     // 1. Names to IDs, 500 a request.
     let t = now();
@@ -324,24 +352,20 @@ pub fn lookup(
         job.pilots.iter().filter(|n| fresh(b.ids.get(*n), t).is_none() && n.len() <= 100 && seen.insert(*n)).cloned().collect()
     };
     for chunk in unknown.chunks(500) {
-        if esi_paused(t) {
-            esi_failed = true;
-            break;
-        }
-        let r = http.send(&Req { url: format!("{ESI}/universe/ids/"), body: json(&chunk) });
+        let r = http.send(&Req::post(format!("{ESI}/universe/ids/"), json(&chunk)));
         let mut b = lock();
-        let ok = b.esi_ok(&r, now());
-        let found: HashMap<String, u64> = match (ok, serde_json::from_str::<Ids>(&r.body)) {
+        let found: HashMap<String, u64> = match (r.status == 200, serde_json::from_str::<Ids>(&r.body)) {
             (true, Ok(ids)) => ids.characters.into_iter().map(|c| (c.name, c.id)).collect(),
             // ESI answers 400 or 404 when none of the names is a character.
             _ if matches!(r.status, 400 | 404) => HashMap::new(),
+            // Failed, or held back by ESI's limits.
             _ => {
                 esi_failed = true;
                 continue;
             }
         };
         for name in chunk {
-            b.ids.insert(name.clone(), (found.get(name).copied(), now()));
+            b.ids.insert(name.clone(), (found.get(name).copied(), now() + KEEP));
         }
     }
     send(&state, true, esi_failed, false);
@@ -361,16 +385,12 @@ pub fn lookup(
         ids.iter().copied().filter(|id| fresh(b.affiliation.get(id), t).is_none() && seen.insert(*id)).collect()
     };
     for chunk in need.chunks(1000) {
-        if esi_paused(t) {
-            esi_failed = true;
-            break;
-        }
-        let r = http.send(&Req { url: format!("{ESI}/characters/affiliation/"), body: json(&chunk) });
+        let r = http.send(&Req::post(format!("{ESI}/characters/affiliation/"), json(&chunk)));
         let mut b = lock();
-        match (b.esi_ok(&r, now()), serde_json::from_str::<Vec<Affiliation>>(&r.body)) {
+        match (r.status == 200, serde_json::from_str::<Vec<Affiliation>>(&r.body)) {
             (true, Ok(list)) => {
                 for a in list {
-                    b.affiliation.insert(a.character_id, ((a.corporation_id, a.alliance_id), now()));
+                    b.affiliation.insert(a.character_id, ((a.corporation_id, a.alliance_id), now() + KEEP));
                 }
             }
             _ => esi_failed = true,
@@ -393,18 +413,16 @@ pub fn lookup(
             .collect()
     };
     for chunk in unnamed.chunks(1000) {
-        if esi_paused(t) {
-            esi_failed = true;
-            break;
-        }
-        let r = http.send(&Req { url: format!("{ESI}/universe/names/"), body: json(&chunk) });
+        let r = http.send(&Req::post(format!("{ESI}/universe/names/"), json(&chunk)));
         let mut b = lock();
-        match (b.esi_ok(&r, now()), serde_json::from_str::<Vec<Named>>(&r.body)) {
+        match (r.status == 200, serde_json::from_str::<Vec<Named>>(&r.body)) {
             (true, Ok(list)) => {
                 for n in list {
-                    let mut org = b.org(n.id, now());
+                    let mut org = b.known(n.id);
                     org.name = Some(n.name);
-                    b.orgs.insert(n.id, (org, now()));
+                    // A ticker keeps ESI's Expires: it is asked again (with its ETag) below.
+                    let until = if org.ticker.is_some() { b.orgs.get(&n.id).map_or(0, |(_, u)| *u) } else { now() + KEEP };
+                    b.orgs.insert(n.id, (org, until));
                 }
             }
             _ => esi_failed = true,
@@ -440,26 +458,33 @@ pub fn lookup(
             .filter(|(id, _)| !npc_corp(*id) && fresh(b.orgs.get(id), t).and_then(|o| o.ticker.as_ref()).is_none() && seen.insert(*id))
             .collect()
     };
-    if !orgs.is_empty() && !esi_paused(t) {
-        parallel(
-            orgs,
-            |(id, alliance)| {
-                let kind = if alliance { "alliances" } else { "corporations" };
-                (id, http.send(&Req { url: format!("{ESI}/{kind}/{id}/"), body: None }))
-            },
-            |(id, r)| {
-                let mut b = lock();
-                match (b.esi_ok(&r, now()), serde_json::from_str::<OrgInfo>(&r.body)) {
-                    (true, Ok(info)) => {
-                        let mut org = b.org(id, now());
-                        org.name = Some(info.name);
-                        org.ticker = Some(info.ticker);
-                        b.orgs.insert(id, (org, now()));
-                    }
-                    _ => esi_failed = true,
+    for (id, alliance) in orgs {
+        let kind = if alliance { "alliances" } else { "corporations" };
+        // Known before (stale now): ESI answers 304 if it is unchanged.
+        let etag = {
+            let b = lock();
+            b.orgs.get(&id).filter(|(o, _)| o.ticker.is_some()).and_then(|_| b.org_etags.get(&id).cloned())
+        };
+        let r = http.send(&Req { etag: etag.clone(), ..Req::get(format!("{ESI}/{kind}/{id}/")) });
+        let mut b = lock();
+        let until = esi_until(&r, now());
+        match (r.status, serde_json::from_str::<OrgInfo>(&r.body)) {
+            (200, Ok(info)) => {
+                let mut org = b.known(id);
+                org.name = Some(info.name);
+                org.ticker = Some(info.ticker);
+                b.orgs.insert(id, (org, until));
+                if let Some(tag) = r.etag {
+                    b.org_etags.insert(id, tag);
                 }
-            },
-        );
+            }
+            (304, _) if etag.is_some() => {
+                if let Some(entry) = b.orgs.get_mut(&id) {
+                    entry.1 = until;
+                }
+            }
+            _ => esi_failed = true,
+        }
     }
     let mut last = now();
     send(&state, true, esi_failed, false);
@@ -467,7 +492,7 @@ pub fn lookup(
         return send(&state, false, esi_failed, false);
     }
 
-    // 5. zKillboard stats, 3 at once.
+    // 5. zKillboard stats, one at a time through the shared queue (limits.rs).
     let ask: Vec<u64> = {
         let b = lock();
         chosen.iter().copied().filter(|id| fresh(b.stats.get(id), t).is_none()).collect()
@@ -478,47 +503,48 @@ pub fn lookup(
     for id in &chosen {
         state.entry(*id).or_insert(StatsState::Done);
     }
-    // A newer copy arrived: the workers stop asking (the check runs here, between answers).
-    let stopped = std::sync::atomic::AtomicBool::new(false);
-    parallel(
-        ask,
-        |id| {
-            if stopped.load(std::sync::atomic::Ordering::SeqCst) {
-                return (id, Some(None));
-            }
-            let mut r = http.send(&Req { url: format!("{ZKILL}/{id}/"), body: None });
-            if r.status == 429 {
-                // Too many requests: wait as asked (at most 30 s), then once more.
-                let wait = r.retry_after.as_deref().and_then(|s| s.trim().parse::<u64>().ok()).unwrap_or(5).min(30);
-                std::thread::sleep(Duration::from_secs(wait));
-                r = http.send(&Req { url: format!("{ZKILL}/{id}/"), body: None });
-            }
-            (id, Some((r.status == 200).then(|| zstats(&r.body)).flatten()))
-        },
-        |(id, stats)| {
+    let mut stopped = false;
+    for &id in &ask {
+        let r = loop {
             if stop() {
-                stopped.store(true, std::sync::atomic::Ordering::SeqCst);
+                stopped = true;
+                break None;
             }
-            match stats {
-                // Not asked: stopped for a newer copy.
-                Some(None) if stopped.load(std::sync::atomic::Ordering::SeqCst) => {
-                    state.insert(id, StatsState::Skipped);
+            let r = http.send(&Req::get(format!("{ZKILL}/{id}/")));
+            // zKillboard asked Vigil to wait (429): the pilot stays "Waiting" until it is over.
+            if r.busy || r.status == 429 {
+                if now() - last >= 700 {
+                    last = now();
+                    send(&state, true, esi_failed, zkill_failed);
                 }
-                Some(Some(s)) => {
-                    lock().stats.insert(id, (s, now()));
-                    state.insert(id, StatsState::Done);
-                }
-                _ => {
-                    zkill_failed = true;
-                    state.insert(id, StatsState::Failed);
-                }
+                http.pause();
+                continue;
             }
-            if now() - last >= 700 {
-                last = now();
-                send(&state, true, esi_failed, zkill_failed);
+            break Some(r);
+        };
+        let Some(r) = r else { break };
+        // zKillboard can answer 200 with an error: a failure for this pilot.
+        match (r.status == 200 && !zkill_error(&r.body)).then(|| zstats(&r.body)).flatten() {
+            Some(s) => {
+                lock().stats.insert(id, (s, zkill_until(&r, now())));
+                state.insert(id, StatsState::Done);
             }
-        },
-    );
+            None => {
+                zkill_failed = true;
+                state.insert(id, StatsState::Failed);
+            }
+        }
+        if now() - last >= 700 {
+            last = now();
+            send(&state, true, esi_failed, zkill_failed);
+        }
+    }
+    // Stopped for a newer copy: the rest were not asked.
+    if stopped {
+        for s in state.values_mut().filter(|s| **s == StatsState::Waiting) {
+            *s = StatsState::Skipped;
+        }
+    }
     send(&state, false, esi_failed, zkill_failed)
 }
 
@@ -633,6 +659,10 @@ mod tests {
         now: AtomicUsize,
         most: AtomicUsize,
         zkill_status: u16,
+        /// zKillboard answers "wait" (busy) this many times first.
+        zkill_busy: AtomicUsize,
+        /// zKillboard's body for every pilot, instead of the canned ones.
+        zkill_body: Option<&'static str>,
     }
 
     impl Http for Fake {
@@ -642,6 +672,11 @@ mod tests {
             std::thread::sleep(Duration::from_millis(5));
             self.log.lock().unwrap().push(req.clone());
             let url = req.url.as_str();
+            if url.contains("zkillboard") && self.zkill_busy.load(Ordering::SeqCst) > 0 {
+                self.zkill_busy.fetch_sub(1, Ordering::SeqCst);
+                self.now.fetch_sub(1, Ordering::SeqCst);
+                return Resp { busy: true, ..Resp::default() };
+            }
             let (status, body) = if url.ends_with("/universe/ids/") {
                 (200, r#"{"characters":[{"id":90000001,"name":"Test Pilot Alpha"},{"id":90000002,"name":"Test Pilot Bravo"},{"id":90000003,"name":"Test Pilot Charlie"},{"id":90000004,"name":"Test Pilot Delta"}]}"#.to_string())
             } else if url.ends_with("/characters/affiliation/") {
@@ -650,14 +685,26 @@ mod tests {
                 (200, r#"[{"category":"corporation","id":98000001,"name":"Test Corp One"},{"category":"alliance","id":99000001,"name":"Test Alliance"},{"category":"corporation","id":1000167,"name":"Test Starter Corp"},{"category":"corporation","id":98000002,"name":"Test Corp Two"}]"#.to_string())
             } else if url.contains("/corporations/") || url.contains("/alliances/") {
                 let id = url.trim_end_matches('/').rsplit('/').next().unwrap();
-                (200, format!(r#"{{"name":"Org {id}","ticker":"T{}"}}"#, &id[id.len() - 2..]))
+                if req.etag.as_deref() == Some("\"same\"") {
+                    self.now.fetch_sub(1, Ordering::SeqCst);
+                    return Resp { status: 304, expires: Some("Tue, 01 Dec 2026 21:00:00 GMT".into()), ..Resp::default() };
+                }
+                let r = Resp {
+                    status: 200,
+                    body: format!(r#"{{"name":"Org {id}","ticker":"T{}"}}"#, &id[id.len() - 2..]),
+                    expires: Some("Tue, 01 Dec 2026 19:30:00 GMT".into()),
+                    etag: Some("\"same\"".into()),
+                    ..Resp::default()
+                };
+                self.now.fetch_sub(1, Ordering::SeqCst);
+                return r;
             } else if url.contains("zkillboard") {
                 let id: u64 = url.trim_end_matches('/').rsplit('/').next().unwrap().parse().unwrap();
-                let body = match id {
+                let body = self.zkill_body.unwrap_or(match id {
                     90000001 => r#"{"shipsDestroyed":412,"shipsLost":30,"dangerRatio":88}"#,
                     90000002 => r#"{"shipsDestroyed":8,"shipsLost":2,"dangerRatio":90}"#,
                     _ => "[]",
-                };
+                });
                 (self.zkill_status.max(200), body.to_string())
             } else {
                 (404, String::new())
@@ -706,7 +753,7 @@ mod tests {
         let log = http.log.lock().unwrap();
         assert!(!log.iter().any(|r| r.url.ends_with("/90000004/")), "own character never sent to zKillboard");
         assert!(!log.iter().any(|r| r.url.contains("/corporations/1000167/")));
-        assert!(http.most.load(Ordering::SeqCst) <= AT_ONCE, "at most 3 at once");
+        assert_eq!(http.most.load(Ordering::SeqCst), 1, "one request at a time");
     }
 
     #[test]
@@ -733,17 +780,63 @@ mod tests {
     }
 
     #[test]
-    fn answers_are_kept_ten_minutes() {
+    fn names_are_kept_ten_minutes_stats_an_hour_tickers_until_expires() {
         let http = Fake::default();
         let book = Mutex::new(Book::default());
         let j = job(&["Test Pilot Alpha", "Test Pilot Bravo"], &[]);
+        let count = |part: &str| http.log.lock().unwrap().iter().filter(|r| r.url.contains(part)).count();
         lookup(&j, &book, &http, &|| T0, &|| false, &mut |_| {});
         let first = http.log.lock().unwrap().len();
         let v = lookup(&j, &book, &http, &|| T0 + 9 * 60_000, &|| false, &mut |_| {});
         assert_eq!(http.log.lock().unwrap().len(), first, "nothing asked again within 10 minutes");
         assert_eq!(v.pilots[0].stats.unwrap().kills, 412);
-        lookup(&j, &book, &http, &|| T0 + 11 * 60_000, &|| false, &mut |_| {});
-        assert_eq!(http.log.lock().unwrap().len(), 2 * first, "asked again after 10 minutes");
+        // 11 minutes: names, IDs and affiliations again; stats kept the hour; tickers until
+        // ESI's Expires (19:30).
+        let v = lookup(&j, &book, &http, &|| T0 + 11 * 60_000, &|| false, &mut |_| {});
+        assert_eq!((count("/universe/ids/"), count("/characters/affiliation/"), count("/universe/names/")), (2, 2, 1), "names with a ticker follow Expires");
+        assert_eq!(count("zkillboard"), 2, "stats not asked again");
+        assert_eq!(count("/corporations/"), 1);
+        assert_eq!(v.pilots[0].stats.unwrap().kills, 412);
+        // 31 minutes: the ticker is asked again with its ETag; 304 keeps it.
+        let v = lookup(&j, &book, &http, &|| T0 + 31 * 60_000, &|| false, &mut |_| {});
+        let asked: Vec<Req> = http.log.lock().unwrap().iter().filter(|r| r.url.contains("/corporations/")).cloned().collect();
+        assert_eq!(asked.len(), 2);
+        assert_eq!(asked[1].etag.as_deref(), Some("\"same\""));
+        assert_eq!(v.pilots[0].corp.as_ref().unwrap().ticker.as_deref(), Some("T01"), "304: kept");
+        assert!(!v.esi_failed);
+        // An hour: stats again.
+        lookup(&j, &book, &http, &|| T0 + 61 * 60_000, &|| false, &mut |_| {});
+        assert_eq!(count("zkillboard"), 4);
+    }
+
+    #[test]
+    fn a_zkillboard_pause_keeps_pilots_waiting_then_goes_on() {
+        let http = Fake { zkill_busy: AtomicUsize::new(3), ..Fake::default() };
+        let book = Mutex::new(Book::default());
+        let mut views = Vec::new();
+        let v = lookup(&job(&["Test Pilot Alpha"], &[]), &book, &http, &|| T0, &|| false, &mut |v| views.push(v.clone()));
+        assert!(views.iter().all(|v| v.pilots[0].state != StatsState::Failed), "never failed while waiting");
+        assert_eq!(v.pilots[0].state, StatsState::Done);
+        assert!(!v.zkill_failed);
+    }
+
+    #[test]
+    fn a_zkillboard_error_on_200_is_a_failure_for_that_pilot() {
+        let http = Fake { zkill_body: Some(r#"{"error": "Invalid request"}"#), ..Fake::default() };
+        let book = Mutex::new(Book::default());
+        let v = lookup(&job(&["Test Pilot Alpha"], &[]), &book, &http, &|| T0, &|| false, &mut |_| {});
+        assert!(v.zkill_failed && v.pilots[0].stats.is_none());
+        assert_eq!(v.pilots[0].state, StatsState::Failed);
+    }
+
+    #[test]
+    fn a_newer_copy_stops_the_rest() {
+        let http = Fake::default();
+        let book = Mutex::new(Book::default());
+        let stop = || http.log.lock().unwrap().iter().any(|r| r.url.contains("zkillboard"));
+        let v = lookup(&job(&["Test Pilot Alpha", "Test Pilot Bravo", "Test Pilot Charlie"], &[]), &book, &http, &|| T0, &stop, &mut |_| {});
+        assert!(v.pilots.iter().all(|p| p.state != StatsState::Waiting), "nothing left waiting");
+        assert_eq!(http.log.lock().unwrap().iter().filter(|r| r.url.contains("zkillboard")).count(), 1, "the rest not asked");
     }
 
     #[test]
@@ -754,10 +847,10 @@ mod tests {
         {
             let mut b = book.lock().unwrap();
             for (i, n) in names.iter().enumerate() {
-                b.ids.insert(n.clone(), (Some(91000000 + i as u64), t));
-                b.affiliation.insert(91000000 + i as u64, ((1000167, None), t));
+                b.ids.insert(n.clone(), (Some(91000000 + i as u64), t + KEEP));
+                b.affiliation.insert(91000000 + i as u64, ((1000167, None), t + KEEP));
             }
-            b.orgs.insert(1000167, (Org { id: 1000167, name: Some("Test Starter Corp".into()), ticker: None, npc: true }, t));
+            b.orgs.insert(1000167, (Org { id: 1000167, name: Some("Test Starter Corp".into()), ticker: None, npc: true }, t + KEEP));
         }
         let http = Fake::default();
         let j = Job { character: "Test Pilot Echo".into(), at: 1, pilots: names, own: HashSet::new() };
@@ -778,10 +871,16 @@ mod tests {
     }
 
     #[test]
-    fn error_limit_pauses_esi() {
-        let mut b = Book::default();
-        let r = Resp { status: 200, error_limit_remain: Some("8".into()), error_limit_reset: Some("40".into()), ..Resp::default() };
-        assert!(b.esi_ok(&r, T0));
-        assert_eq!(b.esi_pause, T0 + 40_000);
+    fn esi_held_back_is_reported_not_fatal() {
+        struct Busy;
+        impl Http for Busy {
+            fn send(&self, _: &Req) -> Resp {
+                Resp { busy: true, ..Resp::default() }
+            }
+        }
+        let book = Mutex::new(Book::default());
+        let v = lookup(&job(&["Test Pilot Alpha"], &[]), &book, &Busy, &|| T0, &|| false, &mut |_| {});
+        assert!(v.esi_failed && !v.busy);
+        assert_eq!(v.pilots[0].id, None);
     }
 }

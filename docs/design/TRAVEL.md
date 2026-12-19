@@ -103,7 +103,8 @@ Decided 2026-12-11. From EVE-Scout's public list, every 5 min while a route is s
 Decided 2026-12-12.
 - **Camp**: 2 or more counted player kills at one stargate in 30 min. **Fight**: 10 or more ship
   and pod kills in the last hour within 5 jumps of the route (ESI).
-- zKillboard is asked only for route systems with ship kills (at most 10, every 5 min).
+- zKillboard is asked only for route systems with ship kills (at most 10). Each answer is kept
+  for zKillboard's max-age (1 hour; see NETWORK.md).
 - The route bar shows "⚠ N camps · N fights", with the details on hover.
 - **AVOID** (while there is a camp) routes around the camps and sends EVE the fewest waypoints
   for the detour. While AVOID is on, the detour is sent again when the camps change.
