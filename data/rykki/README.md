@@ -28,15 +28,27 @@ Blue loot, gas and ore values are the guide's own figures at the date in the fil
 
 ### Refreshing
 
-Never edit the JSON by hand. When the guide changes:
+Never edit the JSON by hand.
+
+**Weekly, by itself:** the Data check workflow (`.github/workflows/data-check.yml`, Mondays 09:00
+UTC, or Actions › Data check › Run workflow) runs `tools/data_check.py`. It fetches the sheet with
+`tools/rykki/fetch_rykki_parts.mjs` (which runs `extract_rykki.js` unchanged, in Node), builds with
+`build_rykki_sites.py` and compares. Only the data counts, not the dates. When it changed, the file is
+rebuilt with today's date and the sheet's own "Updated at", `verify_rykki_sites.py` must pass, the
+site guide is rebuilt too, and one pull request from the branch `data-update` shows the sites added,
+removed and changed. The sheet refreshes its gas and ore prices by itself, so a pull request may hold
+price changes only (marked "ISK figures only").
+
+**By hand** (the same steps; or `python tools/data_check.py --summary <file>` on a PC with Node 18+):
 
 1. Open the sheet's page above in a browser and run `tools/rykki/extract_rykki.js` in the console.
 2. Save `window.PARTS.P1` to `P8` as `P1.json` to `P8.json` in a folder **outside the repo**, and
    check them against the SHA-256 prefixes the script prints.
-3. Set the dates (`sourceUpdatedAt`, `extracted`) in `tools/rykki/build_rykki_sites.py`.
+3. Pass the dates: `--extracted YYYY-MM-DD` and `--source-updated` with the sheet's "Updated at" (ISO
+   time). Without them the build keeps the last refresh's dates (`tools/rykki/build_rykki_sites.py`).
 4. Build, then check. The check must print PASSED:
    ```
-   python tools/rykki/build_rykki_sites.py <that folder>
+   python tools/rykki/build_rykki_sites.py <that folder> --extracted <date> --source-updated <time>
    python tools/rykki/verify_rykki_sites.py
    ```
 5. Rebuild the site guide (`data/sites/README.md`), so it leaves out any site this guide added.

@@ -33,7 +33,14 @@ The danger rating and minimum ship are expo-catalog's own rules applied to the w
 
 ### Rebuilding
 
-Refresh it from time to time; monthly is a good pace:
+**Weekly, by itself:** the Data check workflow (`.github/workflows/data-check.yml`, Mondays 09:00
+UTC, or Actions › Data check › Run workflow) runs `tools/data_check.py`. It clones expo-catalog's
+latest commit, builds with `build_eveuni_sites.py` (so ISK estimates and Rykki's sites are left out as
+below) and compares the sites. A new commit that changes nothing is ignored. When the sites changed,
+one pull request from the branch `data-update` lists the sites added, removed and changed, with the
+fields that changed and the expo-catalog commit used (also in the file's `meta.sourceCommit`).
+
+**By hand:**
 
 1. Clone expo-catalog and check out the commit you want to use:
    ```

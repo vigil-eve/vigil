@@ -1,0 +1,68 @@
+# Weekly data freshness check: rebuilds data/rykki/rykki_sites.json (Rykki's Guide, the published
+# sheet) and data/sites/eveuni_sites.json (expo-catalog's latest commit) with their own tools
+# (tools/data_check.py). No change: finishes green and does nothing else. A change: pushes the
+# branch data-update and opens, or updates, one pull request with a summary per source.
+# The owner reviews it, merges it and releases a patch version (docs/GOING_PUBLIC.md, "Data updates").
+#
+# Needs: Settings › Actions › General › Workflow permissions › "Allow GitHub Actions to create and
+# approve pull requests". No secrets beyond the default GITHUB_TOKEN. Never runs on pull requests.
+name: Data check
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # Monday 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Rebuild both files and compare
+        id: check
+        run: python tools/data_check.py --summary "$RUNNER_TEMP/summary.md" --work "$RUNNER_TEMP/data-check"
+
+      - name: Run summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/summary.md" ]; then cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898583+github-actions[bot]@users.noreply.github.com"
+          git checkout -B data-update
+          git add data/rykki/rykki_sites.json data/sites/eveuni_sites.json
+          git commit -q -m "Data update: site files rebuilt from their sources (weekly data check)"
+          git push --force origin data-update
+          title="Data update: site files rebuilt from their sources"
+          pr=$(gh pr list --head data-update --base main --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/summary.md"
+            echo "Updated pull request #$pr"
+          else
+            gh pr create --head data-update --base main --title "$title" --body-file "$RUNNER_TEMP/summary.md"
+          fi

@@ -117,6 +117,26 @@ Support ticket is closed.
   `data/wormholes/wh_groups.json` ends in `_groups.json`. It is cosmetic; consider renaming the file
   in a later version.
 
+## Data updates
+
+The **Data check** workflow (`.github/workflows/data-check.yml`) runs every Monday at 09:00 UTC, and
+by hand from Actions › Data check › Run workflow. It rebuilds `data/rykki/rykki_sites.json` (Rykki's
+Guide) and `data/sites/eveuni_sites.json` (EVE University wiki via expo-catalog) with their own tools
+(`tools/data_check.py`). No change: a green run and nothing else. A change: one pull request from the
+branch `data-update`, updated in place by later runs until it is merged or closed.
+
+- [ ] **Once:** Settings › Actions › General › Workflow permissions: tick **Allow GitHub Actions to
+      create and approve pull requests** (the workflow can't open its pull request without it).
+
+When a pull request comes:
+1. **Review it:** the summary per source (sites added, removed, changed, with the fields), and the
+   diff. A Rykki pull request may hold gas and ore price changes only ("ISK figures only").
+2. **Merge it** after the tests pass on a PC (`cargo test --workspace`; the Rykki check runs in the
+   workflow).
+3. **Release a patch version:** raise the version (0.1.0 → 0.1.1) in `src-tauri/tauri.conf.json`,
+   `src-tauri/Cargo.toml` and `package.json`, then step 6 above with the new tag. Installed copies get it
+   through the updater.
+
 ### 7. Then
 
 - [ ] Apply to SignPath Foundation (see `CODE_SIGNING.md`).

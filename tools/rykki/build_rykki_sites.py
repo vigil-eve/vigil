@@ -2,12 +2,23 @@
 """Builds data/rykki/rykki_sites.json from the parts extracted from Rykki's Guide 1.5 (see
 extract_rykki.js). How to refresh: data/rykki/README.md.
 
-Usage (from the repo root): python tools/rykki/build_rykki_sites.py <parts folder> [out]
+Usage (from the repo root):
+    python tools/rykki/build_rykki_sites.py <parts folder> [out] [--extracted DATE] [--source-updated TIME]
+--extracted (YYYY-MM-DD) and --source-updated (the sheet's own "Updated at", ISO time) default to
+the dates of the last refresh below; tools/data_check.py sets them when the data changed.
 """
 import json, os, sys
-if len(sys.argv) < 2: sys.exit(__doc__)
-src = sys.argv[1]
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join('data', 'rykki', 'rykki_sites.json')
+EXTRACTED, SOURCE_UPDATED = '2026-12-08', '2026-12-08T14:38:00Z'
+args, opts = [], {}
+it = iter(sys.argv[1:])
+for a in it:
+    if a in ('--extracted', '--source-updated'): opts[a] = next(it, None)
+    else: args.append(a)
+if not args or None in opts.values(): sys.exit(__doc__)
+src = args[0]
+out = args[1] if len(args) > 1 else os.path.join('data', 'rykki', 'rykki_sites.json')
+extracted = opts.get('--extracted', EXTRACTED)
+source_updated = opts.get('--source-updated', SOURCE_UPDATED)
 P = {}
 for i in range(1, 9):
     P.update(json.load(open(os.path.join(src, f'P{i}.json'), encoding='utf-8')))
@@ -40,8 +51,8 @@ doc = dict(
         file='rykki_sites.json', format=1,
         source="Grobu's Maintained Nolak's Updated Karr's Modified Rykki's Guide 1.5 (published Google Sheet)",
         sourceUrl='https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml',
-        sourceUpdatedAt='2026-12-08T14:38:00Z (sheet\'s own "Updated at"; prices and loot values move with the market)',
-        extracted='2026-12-08',
+        sourceUpdatedAt=source_updated + ' (sheet\'s own "Updated at"; prices and loot values move with the market)',
+        extracted=extracted,
         credits='Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains). Sleeper and site data from the guide.',
         licence="Used under the guide's terms, with attribution. Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains).",
         fields=dict(
