@@ -108,7 +108,14 @@ Support ticket is closed.
 - [ ] Write "What's new" in the notes, then **Publish release**.
 - [ ] Install 0.1.0 and check it against the real updater address: Online features on, then a 0.1.1
       release later should download and install at the next start.
-- [ ] Upload the installer to VirusTotal and add the report link to the release notes.
+- [x] Upload the installer to VirusTotal and add the report link to the release notes (2026-12-18):
+      https://www.virustotal.com/gui/file/5b33cf5265203adc5805ac43063b07552fb8c3a16d43cba01cb8818624f40439
+      (1/69: only Trapmine's low-confidence machine-learning guess "Suspicious.low.ml.score").
+      Microsoft's final determination on the installer: **Not malware** (submission 2026-12-18). Both
+      are in the 0.1.0 release notes.
+- **Note for later releases:** VirusTotal's Sigma rule "BloodHound Collection Files" matches because
+  `data/wormholes/wh_groups.json` ends in `_groups.json`. It is cosmetic; consider renaming the file
+  in a later version.
 
 ### 7. Then
 
