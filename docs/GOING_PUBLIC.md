@@ -111,8 +111,9 @@ Support ticket is closed.
       the public files match the checked draft, and the updater address returns 0.1.0.
 - [x] Install 0.1.0 from the release page. Done 2026-12-19 by the owner, on a separate Windows account:
       it works.
-- [ ] Check it against the real updater address: Online features on, then a 0.1.1 release later should
-      download and install at the next start.
+- [x] Check it against the real updater address: Online features on, then a 0.1.1 release later should
+      download and install at the next start. Done 2026-12-19: 0.1.1 published, the owner's 0.1.0
+      install updated itself and showed "Updated to 0.1.1".
 - [x] Upload the installer to VirusTotal and add the report link to the release notes (2026-12-18):
       https://www.virustotal.com/gui/file/5b33cf5265203adc5805ac43063b07552fb8c3a16d43cba01cb8818624f40439
       (1/69: only Trapmine's low-confidence machine-learning guess "Suspicious.low.ml.score").
