@@ -19,7 +19,7 @@ Rykki's Guide 1.5, a published Google Sheet:
 https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml
 
 By **Rykki Atruin** (original guide), modified by **Karr**, updated by **Nolak**, maintained by
-**Grobu**. Used under the guide's terms, with attribution.
+**Grubu**. Used under the guide's terms, with attribution.
 
 ### ISK figures
 

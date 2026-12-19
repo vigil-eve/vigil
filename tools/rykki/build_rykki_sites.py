@@ -49,12 +49,12 @@ combat = {k.lower(): [site(s, int(k[1])) for s in P[k]] for k in ('C1', 'C2', 'C
 doc = dict(
     meta=dict(
         file='rykki_sites.json', format=1,
-        source="Grobu's Maintained Nolak's Updated Karr's Modified Rykki's Guide 1.5 (published Google Sheet)",
+        source="Grubu's Maintained Nolak's Updated Karr's Modified Rykki's Guide 1.5 (published Google Sheet)",
         sourceUrl='https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml',
         sourceUpdatedAt=source_updated + ' (sheet\'s own "Updated at"; prices and loot values move with the market)',
         extracted=extracted,
-        credits='Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains). Sleeper and site data from the guide.',
-        licence="Used under the guide's terms, with attribution. Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains).",
+        credits='Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grubu (maintains). Sleeper and site data from the guide.',
+        licence="Used under the guide's terms, with attribution. Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grubu (maintains).",
         fields=dict(
             sleeperClass='F frigate, C cruiser, B battleship, T sentry tower (as in the guide)',
             effects='scram/web: number of points or webs; neut: energy neutralised as shown in the guide (negative); rrep: remote repair as shown in the guide. Wave effects are the wave totals.',

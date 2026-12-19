@@ -85,7 +85,7 @@ any of them. Thanks to everyone who keeps them running.
 ### Rykki's Guide
 
 - Source: https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml
-- Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains).
+- Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grubu (maintains).
 - Used under the guide's terms, with attribution.
 - Used in: data/rykki/rykki_sites.json (built by tools/rykki), shown on the PROBES tab's wormhole
   site cards (waves, sleepers, loot).

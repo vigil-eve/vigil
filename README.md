@@ -66,7 +66,7 @@ guide and other third-party material below keep their own terms.
 - [EVE Apex](https://eveapex.com/): the built-in list of known wormhole groups comes from its
   wormhole leaderboards, which are built from zKillboard data.
 - [Rykki's Guide](https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml),
-  by Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grobu: wormhole site details, for
+  by Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grubu: wormhole site details, for
   the sites it covers.
 - [EVE University wiki](https://wiki.eveuniversity.org) by its contributors, via
   [expo-catalog](https://github.com/grimmy0/expo-catalog) by grimmy0: site details for known space

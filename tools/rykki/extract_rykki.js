@@ -1,4 +1,4 @@
-// Extracts Vigil's site data from Rykki's Guide 1.5, maintained by Grobu (published Google Sheet).
+// Extracts Vigil's site data from Rykki's Guide 1.5, maintained by Grubu (published Google Sheet).
 // Run in a browser tab on https://docs.google.com/spreadsheets/d/e/<KEY>/pubhtml (same origin), e.g. in the DevTools console.
 // Produces window.PARTS.P1..P8 (JSON strings) with a SHA-256 prefix each; save them as P1.json..P8.json in a folder outside the repo,
 // check the prefixes (sha256sum), then run: python tools/rykki/build_rykki_sites.py <that folder> && python tools/rykki/verify_rykki_sites.py

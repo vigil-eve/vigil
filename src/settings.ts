@@ -279,7 +279,7 @@ const LICENCES = [
   `<p>${link("zkillboard", "zKillboard (zkillboard.com)")}. Kills, killboard stats and pilot danger ratings.</p>`,
   `<p>${link("eve-scout", "EVE-Scout (eve-scout.com)")}. Thera and Turnur connections.</p>`,
   `<p>${link("eveapex", "EVE Apex (eveapex.com)")}. Vigil's built-in list of known wormhole groups comes from its wormhole leaderboards, which are built from zKillboard data.</p>`,
-  `<p>${link("rykki", "Rykki's Guide")} by Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grobu. The wormhole site details in the PROBES tab, for the sites it covers.</p>`,
+  `<p>${link("rykki", "Rykki's Guide")} by Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grubu. The wormhole site details in the PROBES tab, for the sites it covers.</p>`,
   `<p>${link("eveuni", "EVE University wiki")} by its contributors, via ${link("expo-catalog", "expo-catalog")} by grimmy0. Site details in the PROBES tab for known space and for wormhole sites not in Rykki's Guide. CC BY-SA 4.0, reorganised for Vigil, no ISK estimates. This data is not covered by the AGPL; its licence comes with Vigil (sites/LICENSE-DATA).</p>`,
   `<p>${link("anoikis", "anoik.is")}. Wormhole statics, effects and their strengths.</p>`,
   `<p>${link("wanderer", "Wanderer")} by Wanderer Industries (MIT licence). Wormhole statics and where each wormhole type can appear.</p>`,

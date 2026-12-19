@@ -1,7 +1,7 @@
 //! Site details for the PROBES tab. Two files, both shipped with Vigil and read once at start-up:
 //!
 //! 1. Rykki's Guide (`data/rykki/rykki_sites.json`): the first source for the wormhole sites it
-//!    covers. By Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grobu. Used
+//!    covers. By Rykki Atruin, modified by Karr, updated by Nolak, maintained by Grubu. Used
 //!    under the guide's terms, with attribution.
 //! 2. The site guide (`data/sites/eveuni_sites.json`): known space, and the wormhole sites Rykki's
 //!    Guide doesn't have. From the EVE University wiki by its contributors, via expo-catalog
