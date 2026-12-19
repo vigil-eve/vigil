@@ -82,9 +82,10 @@ Support ticket is closed.
 
 ### 5. Right after going public
 
-- [x] **Issues and pull requests:** Settings › General › Features: untick Issues. Pull requests can't be
-      turned off: Settings › Moderation options › Interaction limits, or close them as they come. Issues
-      off (owner, 2026-12-18).
+- [x] **Issues and pull requests:** Settings › General › Features: untick Issues and Wiki, and set
+      Pull requests to **Collaborators only** (GitHub now lets pull requests be restricted). Issues off
+      (owner, 2026-12-18); Pull requests: Collaborators only, Wiki off (owner, 2026-12-19). The Data
+      check workflow and Dependabot can still open their pull requests.
 - [x] **Actions permissions** (Settings › Actions › General): Workflow permissions **Read repository
       contents**; Actions permissions **Allow vigil-eve, and select non-vigil-eve, actions** with
       "Allow actions created by GitHub" ticked and these listed: `tauri-apps/tauri-action@*`. Done
