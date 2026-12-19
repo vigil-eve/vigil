@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 /// How Vigil names itself to the services it asks (ESI and zKillboard want a contact).
-pub const USER_AGENT: &str = "Vigil/0.1.0 (+https://github.com/vigil-eve; flailleeve@gmail.com)";
+pub const USER_AGENT: &str = concat!("Vigil/", env!("CARGO_PKG_VERSION"), " (+https://github.com/vigil-eve; flailleeve@gmail.com)");
 
 /// The only hosts Vigil talks to, over https (`*`: any name before the rest). GitHub serves
 /// the updates: github.com sends on to its file servers, on githubusercontent.com.

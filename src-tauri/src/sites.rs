@@ -434,11 +434,14 @@ mod tests {
         let path = rykki_path(None);
         let s = Sites::load(&path).unwrap();
         assert_eq!((s.combat.len(), s.gas.len(), s.ore.len()), (48, 9, 12));
-        assert_eq!(s.prices_as_of, "2026-12-08");
         for class in 1..=6 {
             assert_eq!(s.combat.keys().filter(|(c, _)| *c == class).count(), 8, "C{class}");
         }
         let raw: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        // "Prices as of" is the sheet's own date, which moves with each data refresh.
+        let updated = raw["meta"]["sourceUpdatedAt"].as_str().unwrap();
+        assert_eq!(s.prices_as_of, updated[..10]);
+        assert!(s.prices_as_of.len() == 10 && s.prices_as_of.as_bytes()[4] == b'-', "{}", s.prices_as_of);
         assert_eq!((raw["meta"]["format"].as_u64(), raw["sleepers"].as_object().unwrap().len()), (Some(1), 33));
         // The site guide holds none of its sites.
         let guide = shipped();

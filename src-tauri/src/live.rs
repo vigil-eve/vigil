@@ -755,7 +755,7 @@ mod tests {
 
     #[test]
     fn user_agent_names_the_app_and_a_contact() {
-        assert!(online::USER_AGENT.starts_with("Vigil/"));
+        assert!(online::USER_AGENT.starts_with(&format!("Vigil/{} ", env!("CARGO_PKG_VERSION"))));
         assert!(online::USER_AGENT.contains("https://github.com/vigil-eve"));
         assert_eq!(zkill_url(31000012), "https://zkillboard.com/api/kills/solarSystemID/31000012/pastSeconds/21600/");
     }

@@ -4,8 +4,8 @@
   "format": 1,
   "source": "Grobu's Maintained Nolak's Updated Karr's Modified Rykki's Guide 1.5 (published Google Sheet)",
   "sourceUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSaCHnBRDw8Ki6nuamMzQv3InN978Zh7F6RcwlYdJHnlQkDrrdz5zrG3Of_8eoyxeqJimMHt9-7GjLn/pubhtml",
-  "sourceUpdatedAt": "2026-12-08T14:38:00Z (sheet's own \"Updated at\"; prices and loot values move with the market)",
-  "extracted": "2026-12-08",
+  "sourceUpdatedAt": "2026-12-19T11:08:00Z (sheet's own \"Updated at\"; prices and loot values move with the market)",
+  "extracted": "2026-12-19",
   "credits": "Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains). Sleeper and site data from the guide.",
   "licence": "Used under the guide's terms, with attribution. Credits: Rykki Atruin (original guide), Karr (modified), Nolak (updated), Grobu (maintains).",
   "fields": {
@@ -5885,18 +5885,18 @@
      "name": "Fullerite-C50",
      "units": 12000,
      "m3": 12000,
-     "iskPerM3": 6556,
-     "isk": 78668760
+     "iskPerM3": 7107,
+     "isk": 85284600
     },
     {
      "name": "Fullerite-C60",
      "units": 6000,
      "m3": 6000,
-     "iskPerM3": 5435,
-     "isk": 32608620
+     "iskPerM3": 6000,
+     "isk": 36000360
     }
    ],
-   "estimatedValue": 111277380
+   "estimatedValue": 121284960
   },
   {
    "name": "Bountiful Frontier Reservoir",
@@ -5933,18 +5933,18 @@
      "name": "Fullerite-C28",
      "units": 20000,
      "m3": 40000,
-     "iskPerM3": 6235,
-     "isk": 249389800
+     "iskPerM3": 5744,
+     "isk": 229767400
     },
     {
      "name": "Fullerite-C32",
      "units": 4000,
      "m3": 20000,
-     "iskPerM3": 4055,
-     "isk": 81098520
+     "iskPerM3": 4013,
+     "isk": 80259160
     }
    ],
-   "estimatedValue": 330488320
+   "estimatedValue": 310026560
   },
   {
    "name": "Instrumental Core Reservoir",
@@ -5976,18 +5976,18 @@
      "name": "Fullerite-C320",
      "units": 24000,
      "m3": 120000,
-     "iskPerM3": 7059,
-     "isk": 847037040
+     "iskPerM3": 7084,
+     "isk": 850126080
     },
     {
      "name": "Fullerite-C540",
      "units": 2000,
      "m3": 20000,
-     "iskPerM3": 5200,
-     "isk": 103990960
+     "iskPerM3": 4978,
+     "isk": 99561360
     }
    ],
-   "estimatedValue": 951028000
+   "estimatedValue": 949687440
   },
   {
    "name": "Minor Perimeter Reservoir",
@@ -6019,18 +6019,18 @@
      "name": "Fullerite-C70",
      "units": 12000,
      "m3": 12000,
-     "iskPerM3": 9133,
-     "isk": 109596240
+     "iskPerM3": 9205,
+     "isk": 110455560
     },
     {
      "name": "Fullerite-C72",
      "units": 6000,
      "m3": 12000,
-     "iskPerM3": 3127,
-     "isk": 37518360
+     "iskPerM3": 3094,
+     "isk": 37131840
     }
    ],
-   "estimatedValue": 147114600
+   "estimatedValue": 147587400
   },
   {
    "name": "Ordinary Perimeter Reservoir",
@@ -6067,18 +6067,18 @@
      "name": "Fullerite-C72",
      "units": 12000,
      "m3": 24000,
-     "iskPerM3": 3127,
-     "isk": 75036720
+     "iskPerM3": 3094,
+     "isk": 74263680
     },
     {
      "name": "Fullerite-C84",
      "units": 6000,
      "m3": 12000,
-     "iskPerM3": 4371,
-     "isk": 52457100
+     "iskPerM3": 4323,
+     "isk": 51877500
     }
    ],
-   "estimatedValue": 127493820
+   "estimatedValue": 126141180
   },
   {
    "name": "Sizeable Perimeter Reservoir",
@@ -6115,18 +6115,18 @@
      "name": "Fullerite-C50",
      "units": 6000,
      "m3": 6000,
-     "iskPerM3": 6556,
-     "isk": 39334380
+     "iskPerM3": 7107,
+     "isk": 42642300
     },
     {
      "name": "Fullerite-C84",
      "units": 12000,
      "m3": 24000,
-     "iskPerM3": 4371,
-     "isk": 104914200
+     "iskPerM3": 4323,
+     "isk": 103755000
     }
    ],
-   "estimatedValue": 144248580
+   "estimatedValue": 146397300
   },
   {
    "name": "Token Perimeter Reservoir",
@@ -6163,18 +6163,18 @@
      "name": "Fullerite-C60",
      "units": 12000,
      "m3": 12000,
-     "iskPerM3": 5435,
-     "isk": 65217240
+     "iskPerM3": 6000,
+     "isk": 72000720
     },
     {
      "name": "Fullerite-C70",
      "units": 6000,
      "m3": 6000,
-     "iskPerM3": 9133,
-     "isk": 54798120
+     "iskPerM3": 9205,
+     "isk": 55227780
     }
    ],
-   "estimatedValue": 120015360
+   "estimatedValue": 127228500
   },
   {
    "name": "Vast Frontier Reservoir",
@@ -6211,18 +6211,18 @@
      "name": "Fullerite-C28",
      "units": 4000,
      "m3": 8000,
-     "iskPerM3": 6235,
-     "isk": 49877960
+     "iskPerM3": 5744,
+     "isk": 45953480
     },
     {
      "name": "Fullerite-C32",
      "units": 20000,
      "m3": 100000,
-     "iskPerM3": 4055,
-     "isk": 405492600
+     "iskPerM3": 4013,
+     "isk": 401295800
     }
    ],
-   "estimatedValue": 455370560
+   "estimatedValue": 447249280
   },
   {
    "name": "Vital Core Reservoir",
@@ -6259,18 +6259,18 @@
      "name": "Fullerite-C320",
      "units": 2000,
      "m3": 10000,
-     "iskPerM3": 7059,
-     "isk": 70586420
+     "iskPerM3": 7084,
+     "isk": 70843840
     },
     {
      "name": "Fullerite-C540",
      "units": 24000,
      "m3": 240000,
-     "iskPerM3": 5200,
-     "isk": 1247891520
+     "iskPerM3": 4978,
+     "isk": 1194736320
     }
    ],
-   "estimatedValue": 1318477940
+   "estimatedValue": 1265580160
   }
  ],
  "oreSites": [
@@ -6309,46 +6309,46 @@
      "name": "Arkonor IV-Grade",
      "units": 30000,
      "m3": 480000,
-     "iskPerM3": 161,
-     "isk": 77080800
+     "iskPerM3": 158,
+     "isk": 75649500
     },
     {
      "name": "Bistot IV-Grade",
      "units": 40000,
      "m3": 640000,
-     "iskPerM3": 123,
-     "isk": 78614400
+     "iskPerM3": 124,
+     "isk": 79306400
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 450000,
      "m3": 2250000,
-     "iskPerM3": 320,
-     "isk": 720868500
+     "iskPerM3": 316,
+     "isk": 710113500
     },
     {
      "name": "Kernite IV-Grade",
      "units": 300000,
      "m3": 360000,
-     "iskPerM3": 236,
-     "isk": 85017000
+     "iskPerM3": 247,
+     "isk": 88761000
     },
     {
      "name": "Omber IV-Grade",
      "units": 300000,
      "m3": 180000,
-     "iskPerM3": 148,
-     "isk": 26577000
+     "iskPerM3": 150,
+     "isk": 26997000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 700000,
      "m3": 210000,
-     "iskPerM3": 79,
-     "isk": 16618000
+     "iskPerM3": 81,
+     "isk": 17073000
     }
    ],
-   "estimatedValue": 1004775700
+   "estimatedValue": 997900400
   },
   {
    "name": "Common Perimeter Deposit",
@@ -6380,46 +6380,46 @@
      "name": "Arkonor IV-Grade",
      "units": 20000,
      "m3": 320000,
-     "iskPerM3": 161,
-     "isk": 51387200
+     "iskPerM3": 158,
+     "isk": 50433000
     },
     {
      "name": "Bistot IV-Grade",
      "units": 30000,
      "m3": 480000,
-     "iskPerM3": 123,
-     "isk": 58960800
+     "iskPerM3": 124,
+     "isk": 59479800
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 40000,
      "m3": 200000,
-     "iskPerM3": 320,
-     "isk": 64077200
+     "iskPerM3": 316,
+     "isk": 63121200
     },
     {
      "name": "Kernite IV-Grade",
      "units": 300000,
      "m3": 360000,
-     "iskPerM3": 236,
-     "isk": 85017000
+     "iskPerM3": 247,
+     "isk": 88761000
     },
     {
      "name": "Omber IV-Grade",
      "units": 300000,
      "m3": 180000,
-     "iskPerM3": 148,
-     "isk": 26577000
+     "iskPerM3": 150,
+     "isk": 26997000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 520000,
      "m3": 156000,
-     "iskPerM3": 79,
-     "isk": 12344800
+     "iskPerM3": 81,
+     "isk": 12682800
     }
    ],
-   "estimatedValue": 298364000
+   "estimatedValue": 301474800
   },
   {
    "name": "Exceptional Core Deposit",
@@ -6451,46 +6451,46 @@
      "name": "Arkonor IV-Grade",
      "units": 80000,
      "m3": 1280000,
-     "iskPerM3": 161,
-     "isk": 205548800
+     "iskPerM3": 158,
+     "isk": 201732000
     },
     {
      "name": "Bistot IV-Grade",
      "units": 120000,
      "m3": 1920000,
-     "iskPerM3": 123,
-     "isk": 235843200
+     "iskPerM3": 124,
+     "isk": 237919200
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 160000,
      "m3": 800000,
-     "iskPerM3": 320,
-     "isk": 256308800
+     "iskPerM3": 316,
+     "isk": 252484800
     },
     {
      "name": "Kernite IV-Grade",
      "units": 1000000,
      "m3": 1200000,
-     "iskPerM3": 236,
-     "isk": 283390000
+     "iskPerM3": 247,
+     "isk": 295870000
     },
     {
      "name": "Omber IV-Grade",
      "units": 1000000,
      "m3": 600000,
-     "iskPerM3": 148,
-     "isk": 88590000
+     "iskPerM3": 150,
+     "isk": 89990000
     },
     {
      "name": "Plagioclase IV-Grade",
      "units": 1530000,
      "m3": 535500,
-     "iskPerM3": 39,
-     "isk": 20991600
+     "iskPerM3": 57,
+     "isk": 30630600
     }
    ],
-   "estimatedValue": 1090672400
+   "estimatedValue": 1108626600
   },
   {
    "name": "Infrequent Core Deposit",
@@ -6522,46 +6522,46 @@
      "name": "Arkonor IV-Grade",
      "units": 50000,
      "m3": 800000,
-     "iskPerM3": 161,
-     "isk": 128468000
+     "iskPerM3": 158,
+     "isk": 126082500
     },
     {
      "name": "Bistot IV-Grade",
      "units": 70000,
      "m3": 1120000,
-     "iskPerM3": 123,
-     "isk": 137575200
+     "iskPerM3": 124,
+     "isk": 138786200
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 90000,
      "m3": 450000,
-     "iskPerM3": 320,
-     "isk": 144173700
+     "iskPerM3": 316,
+     "isk": 142022700
     },
     {
      "name": "Kernite IV-Grade",
      "units": 800000,
      "m3": 960000,
-     "iskPerM3": 236,
-     "isk": 226712000
+     "iskPerM3": 247,
+     "isk": 236696000
     },
     {
      "name": "Omber IV-Grade",
      "units": 800000,
      "m3": 480000,
-     "iskPerM3": 148,
-     "isk": 70872000
+     "iskPerM3": 150,
+     "isk": 71992000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 1930000,
      "m3": 579000,
-     "iskPerM3": 79,
-     "isk": 45818200
+     "iskPerM3": 81,
+     "isk": 47072700
     }
    ],
-   "estimatedValue": 753619100
+   "estimatedValue": 762652100
   },
   {
    "name": "Isolated Core Deposit",
@@ -6598,39 +6598,39 @@
      "name": "Arkonor IV-Grade",
      "units": 36000,
      "m3": 576000,
-     "iskPerM3": 161,
-     "isk": 92496960
+     "iskPerM3": 158,
+     "isk": 90779400
     },
     {
      "name": "Bistot IV-Grade",
      "units": 48000,
      "m3": 768000,
-     "iskPerM3": 123,
-     "isk": 94337280
+     "iskPerM3": 124,
+     "isk": 95167680
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 72000,
      "m3": 360000,
-     "iskPerM3": 320,
-     "isk": 115338960
+     "iskPerM3": 316,
+     "isk": 113618160
     },
     {
      "name": "Kernite IV-Grade",
      "units": 720000,
      "m3": 864000,
-     "iskPerM3": 236,
-     "isk": 204040800
+     "iskPerM3": 247,
+     "isk": 213026400
     },
     {
      "name": "Omber IV-Grade",
      "units": 720000,
      "m3": 432000,
-     "iskPerM3": 148,
-     "isk": 63784800
+     "iskPerM3": 150,
+     "isk": 64792800
     }
    ],
-   "estimatedValue": 569998800
+   "estimatedValue": 577384440
   },
   {
    "name": "Ordinary Perimeter Deposit",
@@ -6667,46 +6667,46 @@
      "name": "Arkonor IV-Grade",
      "units": 10000,
      "m3": 160000,
-     "iskPerM3": 161,
-     "isk": 25693600
+     "iskPerM3": 158,
+     "isk": 25216500
     },
     {
      "name": "Bistot IV-Grade",
      "units": 20000,
      "m3": 320000,
-     "iskPerM3": 123,
-     "isk": 39307200
+     "iskPerM3": 124,
+     "isk": 39653200
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 20000,
      "m3": 100000,
-     "iskPerM3": 320,
-     "isk": 32038600
+     "iskPerM3": 316,
+     "isk": 31560600
     },
     {
      "name": "Hedbergite IV-Grade",
      "units": 200000,
      "m3": 600000,
-     "iskPerM3": 219,
-     "isk": 131580000
+     "iskPerM3": 221,
+     "isk": 132300000
     },
     {
      "name": "Kernite IV-Grade",
      "units": 200000,
      "m3": 240000,
-     "iskPerM3": 236,
-     "isk": 56678000
+     "iskPerM3": 247,
+     "isk": 59174000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 1620000,
      "m3": 486000,
-     "iskPerM3": 79,
-     "isk": 38458800
+     "iskPerM3": 81,
+     "isk": 39511800
     }
    ],
-   "estimatedValue": 323756200
+   "estimatedValue": 327416100
   },
   {
    "name": "Rarified Core Deposit",
@@ -6743,46 +6743,46 @@
      "name": "Arkonor IV-Grade",
      "units": 100000,
      "m3": 1600000,
-     "iskPerM3": 161,
-     "isk": 256936000
+     "iskPerM3": 158,
+     "isk": 252165000
     },
     {
      "name": "Bistot IV-Grade",
      "units": 160000,
      "m3": 2560000,
-     "iskPerM3": 123,
-     "isk": 314457600
+     "iskPerM3": 124,
+     "isk": 317225600
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 200000,
      "m3": 1000000,
-     "iskPerM3": 320,
-     "isk": 320386000
+     "iskPerM3": 316,
+     "isk": 315606000
     },
     {
      "name": "Kernite IV-Grade",
      "units": 1200000,
      "m3": 1440000,
-     "iskPerM3": 236,
-     "isk": 340068000
+     "iskPerM3": 247,
+     "isk": 355044000
     },
     {
      "name": "Omber IV-Grade",
      "units": 1000000,
      "m3": 600000,
-     "iskPerM3": 148,
-     "isk": 88590000
+     "iskPerM3": 150,
+     "isk": 89990000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 960000,
      "m3": 288000,
-     "iskPerM3": 79,
-     "isk": 22790400
+     "iskPerM3": 81,
+     "isk": 23414400
     }
    ],
-   "estimatedValue": 1343228000
+   "estimatedValue": 1353445000
   },
   {
    "name": "Uncommon Core Deposit",
@@ -6819,46 +6819,46 @@
      "name": "Arkonor IV-Grade",
      "units": 40000,
      "m3": 640000,
-     "iskPerM3": 161,
-     "isk": 102774400
+     "iskPerM3": 158,
+     "isk": 100866000
     },
     {
      "name": "Bistot IV-Grade",
      "units": 60000,
      "m3": 960000,
-     "iskPerM3": 123,
-     "isk": 117921600
+     "iskPerM3": 124,
+     "isk": 118959600
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 70000,
      "m3": 350000,
-     "iskPerM3": 320,
-     "isk": 112135100
+     "iskPerM3": 316,
+     "isk": 110462100
     },
     {
      "name": "Kernite IV-Grade",
      "units": 590000,
      "m3": 708000,
-     "iskPerM3": 236,
-     "isk": 167200100
+     "iskPerM3": 247,
+     "isk": 174563300
     },
     {
      "name": "Omber IV-Grade",
      "units": 600000,
      "m3": 360000,
-     "iskPerM3": 148,
-     "isk": 53154000
+     "iskPerM3": 150,
+     "isk": 53994000
     },
     {
      "name": "Pyroxeres IV-Grade",
      "units": 500000,
      "m3": 150000,
-     "iskPerM3": 79,
-     "isk": 11870000
+     "iskPerM3": 81,
+     "isk": 12195000
     }
    ],
-   "estimatedValue": 565055200
+   "estimatedValue": 571040000
   },
   {
    "name": "Unexceptional Frontier Deposit",
@@ -6900,39 +6900,39 @@
      "name": "Arkonor IV-Grade",
      "units": 30000,
      "m3": 480000,
-     "iskPerM3": 161,
-     "isk": 77080800
+     "iskPerM3": 158,
+     "isk": 75649500
     },
     {
      "name": "Bistot IV-Grade",
      "units": 50000,
      "m3": 800000,
-     "iskPerM3": 123,
-     "isk": 98268000
+     "iskPerM3": 124,
+     "isk": 99133000
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 60000,
      "m3": 300000,
-     "iskPerM3": 320,
-     "isk": 96115800
+     "iskPerM3": 316,
+     "isk": 94681800
     },
     {
      "name": "Kernite IV-Grade",
      "units": 400000,
      "m3": 480000,
-     "iskPerM3": 236,
-     "isk": 113356000
+     "iskPerM3": 247,
+     "isk": 118348000
     },
     {
      "name": "Omber IV-Grade",
      "units": 400000,
      "m3": 240000,
-     "iskPerM3": 148,
-     "isk": 35436000
+     "iskPerM3": 150,
+     "isk": 35996000
     }
    ],
-   "estimatedValue": 420256600
+   "estimatedValue": 423808300
   },
   {
    "name": "Unusual Core Deposit",
@@ -6969,39 +6969,39 @@
      "name": "Arkonor IV-Grade",
      "units": 70000,
      "m3": 1120000,
-     "iskPerM3": 161,
-     "isk": 179855200
+     "iskPerM3": 158,
+     "isk": 176515500
     },
     {
      "name": "Bistot IV-Grade",
      "units": 100000,
      "m3": 1600000,
-     "iskPerM3": 123,
-     "isk": 196536000
+     "iskPerM3": 124,
+     "isk": 198266000
     },
     {
      "name": "Gneiss IV-Grade",
      "units": 120000,
      "m3": 600000,
-     "iskPerM3": 320,
-     "isk": 192231600
+     "iskPerM3": 316,
+     "isk": 189363600
     },
     {
      "name": "Kernite IV-Grade",
      "units": 800000,
      "m3": 960000,
-     "iskPerM3": 236,
-     "isk": 226712000
+     "iskPerM3": 247,
+     "isk": 236696000
     },
     {
      "name": "Omber IV-Grade",
      "units": 800000,
      "m3": 480000,
-     "iskPerM3": 148,
-     "isk": 70872000
+     "iskPerM3": 150,
+     "isk": 71992000
     }
    ],
-   "estimatedValue": 866206800
+   "estimatedValue": 872833100
   },
   {
    "name": "Shattered Debris Field",
