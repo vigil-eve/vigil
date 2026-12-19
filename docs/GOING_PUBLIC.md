@@ -122,15 +122,18 @@ Support ticket is closed.
 The **Data check** workflow (`.github/workflows/data-check.yml`) runs every Monday at 09:00 UTC, and
 by hand from Actions › Data check › Run workflow. It rebuilds `data/rykki/rykki_sites.json` (Rykki's
 Guide) and `data/sites/eveuni_sites.json` (EVE University wiki via expo-catalog) with their own tools
-(`tools/data_check.py`). No change: a green run and nothing else. A change: one pull request from the
-branch `data-update`, updated in place by later runs until it is merged or closed.
+(`tools/data_check.py`). No change: a green run and nothing else. Rykki's ISK figures alone (the sheet
+refreshes its gas and ore prices by itself) are not a change (owner, 2026-12-19). A change: one pull
+request from the branch `data-update`, updated in place by later runs until it is merged or closed.
 
-- [ ] **Once:** Settings › Actions › General › Workflow permissions: tick **Allow GitHub Actions to
-      create and approve pull requests** (the workflow can't open its pull request without it).
+- [x] **Once:** Settings › Actions › General › Workflow permissions: tick **Allow GitHub Actions to
+      create and approve pull requests** (the workflow can't open its pull request without it). It is
+      greyed out until the same box is ticked in the vigil-eve organization's settings (Settings ›
+      Actions › General). Done (owner, 2026-12-19).
 
 When a pull request comes:
 1. **Review it:** the summary per source (sites added, removed, changed, with the fields), and the
-   diff. A Rykki pull request may hold gas and ore price changes only ("ISK figures only").
+   diff. New gas and ore prices come along with a Rykki change and are counted in one line.
 2. **Merge it** after the tests pass on a PC (`cargo test --workspace`; the Rykki check runs in the
    workflow).
 3. **Release a patch version:** raise the version (0.1.0 → 0.1.1) in `src-tauri/tauri.conf.json`,

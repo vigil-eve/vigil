@@ -36,8 +36,9 @@ UTC, or Actions › Data check › Run workflow) runs `tools/data_check.py`. It 
 `build_rykki_sites.py` and compares. Only the data counts, not the dates. When it changed, the file is
 rebuilt with today's date and the sheet's own "Updated at", `verify_rykki_sites.py` must pass, the
 site guide is rebuilt too, and one pull request from the branch `data-update` shows the sites added,
-removed and changed. The sheet refreshes its gas and ore prices by itself, so a pull request may hold
-price changes only (marked "ISK figures only").
+removed and changed. The sheet refreshes its gas and ore prices by itself, so **ISK figures alone
+don't count** (owner, 2026-12-19): a price-only change opens no pull request. With a real change, the
+new prices come along and the pull request counts them in one line.
 
 **By hand** (the same steps; or `python tools/data_check.py --summary <file>` on a PC with Node 18+):
 

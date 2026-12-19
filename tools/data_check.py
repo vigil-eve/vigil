@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -32,7 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RYKKI = ROOT / "data" / "rykki" / "rykki_sites.json"
 EVEUNI = ROOT / "data" / "sites" / "eveuni_sites.json"
 EXPO_REPO = "https://github.com/grimmy0/expo-catalog"
-ISK_FIELDS = re.compile(r"(^|\.)(blueLoot|iskPerEhp|iskPerEhpMin|iskPerEhpMax|estimatedValue|iskPerM3|isk)$")
+# Rykki's ISK figures: the sheet refreshes its gas and ore prices by itself, so a change in these
+# alone opens no pull request (owner, 2026-12-19). They still go in with any real change.
+ISK_KEYS = {"blueLoot", "iskPerEhp", "iskPerEhpMin", "iskPerEhpMax", "estimatedValue", "iskPerM3", "isk"}
 MAX_SITES_LISTED = 60
 
 
@@ -69,6 +72,15 @@ def changed_fields(a, b, path: str = "") -> list[str]:
     return [] if a == b else [path]
 
 
+def without_isk(x):
+    """The data with every ISK figure taken out, to compare what isn't price."""
+    if isinstance(x, dict):
+        return {k: without_isk(v) for k, v in x.items() if k not in ISK_KEYS}
+    if isinstance(x, list):
+        return [without_isk(v) for v in x]
+    return x
+
+
 def unique(xs: list[str]) -> list[str]:
     return list(dict.fromkeys(xs))
 
@@ -96,9 +108,8 @@ def section(title: str, added: list[str], removed: list[str], changed: dict[str,
         n += 1
     for k, fields in changed.items():
         if n < MAX_SITES_LISTED:
-            isk = " (ISK figures only)" if all(ISK_FIELDS.search(f.split(" ")[0]) for f in fields) else ""
             shown = ", ".join(f"`{f}`" for f in fields[:12]) + (f" and {len(fields) - 12} more" if len(fields) > 12 else "")
-            lines.append(f"- changed{isk}: {k}: {shown}")
+            lines.append(f"- changed: {k}: {shown}")
         n += 1
     if n > MAX_SITES_LISTED:
         lines.append(f"- … and {n - MAX_SITES_LISTED} more")
@@ -130,8 +141,10 @@ def check_rykki(work: Path) -> tuple[bool, list[str]]:
     head = ["### Rykki's Guide", "",
             f"Source: the published sheet, \"Updated at\" {updated or 'unknown'} "
             f"(this file had {old_when}, extracted {old['meta']['extracted']})."]
-    if {k: v for k, v in new.items() if k != "meta"} == {k: v for k, v in old.items() if k != "meta"}:
-        return False, head + ["", "No change."]
+    data = lambda d: without_isk({k: v for k, v in d.items() if k != "meta"})
+    if data(new) == data(old):
+        note = "Only ISK figures moved: prices alone open no pull request." if new != old else "No change."
+        return False, head + ["", note]
     # Changed: build the real file with today's dates, then the guide's own check must pass.
     extra = ["--extracted", dt.date.today().isoformat()]
     if updated:
@@ -142,7 +155,13 @@ def check_rykki(work: Path) -> tuple[bool, list[str]]:
     lines = head
     o, n = rykki_entries(old), rykki_entries(new)
     for title in o:
-        lines += [""] + section(title, *diff_entries(o[title], n[title]))
+        oi = {k: without_isk(v) for k, v in o[title].items()}
+        ni = {k: without_isk(v) for k, v in n[title].items()}
+        lines += [""] + section(title, *diff_entries(oi, ni))
+    priced = sum(1 for k in o["Sites"] if k in n["Sites"] and o["Sites"][k] != n["Sites"][k]
+                 and without_isk(o["Sites"][k]) == without_isk(n["Sites"][k]))
+    if priced:
+        lines += ["", f"Also: ISK figures updated in {priced} other sites (not listed)."]
     return True, lines
 
 
@@ -150,8 +169,8 @@ def check_rykki(work: Path) -> tuple[bool, list[str]]:
 
 def check_eveuni(work: Path) -> tuple[bool, list[str]]:
     src = work / "expo-catalog"
-    if src.exists():
-        shutil.rmtree(src)
+    if src.exists():  # an earlier clone; git's pack files are read-only on Windows
+        shutil.rmtree(src, onerror=lambda f, p, _: (os.chmod(p, stat.S_IWRITE), f(p)))
     run("git", "clone", "--quiet", "--depth", "1", EXPO_REPO, str(src))
     commit = run("git", "-C", str(src), "rev-parse", "HEAD").strip()
     date = run("git", "-C", str(src), "log", "-1", "--format=%cI").strip()
