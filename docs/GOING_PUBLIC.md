@@ -109,8 +109,10 @@ Support ticket is closed.
       signature checks against the public key.
 - [x] Write "What's new" in the notes, then **Publish release**. Published by the owner 2026-12-19;
       the public files match the checked draft, and the updater address returns 0.1.0.
-- [ ] Install 0.1.0 and check it against the real updater address: Online features on, then a 0.1.1
-      release later should download and install at the next start.
+- [x] Install 0.1.0 from the release page. Done 2026-12-19 by the owner, on a separate Windows account:
+      it works.
+- [ ] Check it against the real updater address: Online features on, then a 0.1.1 release later should
+      download and install at the next start.
 - [x] Upload the installer to VirusTotal and add the report link to the release notes (2026-12-18):
       https://www.virustotal.com/gui/file/5b33cf5265203adc5805ac43063b07552fb8c3a16d43cba01cb8818624f40439
       (1/69: only Trapmine's low-confidence machine-learning guess "Suspicious.low.ml.score").
