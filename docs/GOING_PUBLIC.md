@@ -100,12 +100,15 @@ Support ticket is closed.
 
 ### 6. First release
 
-- [ ] Push the tag: `git tag v0.1.0` then `git push origin v0.1.0` (the version in
-      `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json` must match).
-- [ ] Wait for the **Release** workflow, then check the draft: the installer, its `.sig`,
+- [x] Push the tag: `git tag v0.1.0` then `git push origin v0.1.0` (the version in
+      `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json` must match). Done
+      2026-12-18 (on a5e6084).
+- [x] Wait for the **Release** workflow, then check the draft: the installer, its `.sig`,
       `latest.json`, `SHA256SUMS.txt`, and the attestations (Actions › the run › Attestations, or
-      `gh attestation verify` on the downloaded installer).
-- [ ] Write "What's new" in the notes, then **Publish release**.
+      `gh attestation verify` on the downloaded installer). Done 2026-12-18: all passed, and the
+      signature checks against the public key.
+- [x] Write "What's new" in the notes, then **Publish release**. Published by the owner 2026-12-19;
+      the public files match the checked draft, and the updater address returns 0.1.0.
 - [ ] Install 0.1.0 and check it against the real updater address: Online features on, then a 0.1.1
       release later should download and install at the next start.
 - [x] Upload the installer to VirusTotal and add the report link to the release notes (2026-12-18):
