@@ -1,6 +1,6 @@
 [package]
 name = "vigil"
-version = "0.1.1"
+version = "0.1.2"
 description = "Vigil: a desktop copilot overlay for EVE Online"
 edition.workspace = true
 license.workspace = true
