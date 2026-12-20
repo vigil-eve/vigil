@@ -15,7 +15,8 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl};
+use std::sync::Mutex;
+use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, PhysicalSize, Url, WebviewUrl};
 
 use crate::settings::Settings;
 
@@ -31,6 +32,9 @@ const DEFAULT_SIZE: (f64, f64) = (1100.0, 760.0);
 const MIN_SIZE: (f64, f64) = (420.0, 300.0);
 /// The window is being made (on its own thread).
 static CREATING: AtomicBool = AtomicBool::new(false);
+/// Folded to its header (a double click on it): the full height (physical px) to come back to.
+/// For this window only: a new window opens unfolded.
+static FOLDED_FROM: Mutex<Option<u32>> = Mutex::new(None);
 
 /// The Mapper URL setting, if it is a usable address: `https://` with a host.
 pub fn valid_url(s: &str) -> Option<Url> {
@@ -120,6 +124,7 @@ fn sync_later(app: &AppHandle) {
 }
 
 fn create(app: &AppHandle, s: &Settings, url: Url) -> tauri::Result<()> {
+    *FOLDED_FROM.lock().unwrap_or_else(|e| e.into_inner()) = None;
     let home = url.host_str().unwrap_or_default().to_owned();
     if let Ok(mut shown) = app.state::<crate::AppState>().mapper_url_shown.lock() {
         *shown = url.as_str().to_owned();
@@ -191,6 +196,43 @@ fn create(app: &AppHandle, s: &Settings, url: Url) -> tauri::Result<()> {
 /// The page's place inside the window (logical px): under the header, inside the frame.
 pub fn page_bounds(width: f64, height: f64) -> (f64, f64, f64, f64) {
     (FRAME, HEADER, (width - 2.0 * FRAME).max(1.0), (height - HEADER - FRAME).max(1.0))
+}
+
+/// The folded window's height (physical px): the header and the frame's border under it.
+pub fn folded_height(scale: f64) -> u32 {
+    ((HEADER + 1.0) * scale).ceil() as u32
+}
+
+/// Only Vigil's own header page may fold the window (the remote page has no IPC at all).
+pub fn may_fold(webview_label: &str) -> bool {
+    webview_label == BAR
+}
+
+/// Folds the window to its header, or unfolds it. Folded: the mapper page is hidden (not closed
+/// or reloaded, so it stays loaded and signed in), the minimum height is lifted and the window
+/// keeps its width and place. Unfolded: the height it had, then the page laid out and shown.
+/// Hiding and showing the window (hotkey, stepping aside) keep the page as it is, so a folded
+/// window comes back folded.
+pub fn fold(app: &AppHandle, folded: bool) -> tauri::Result<()> {
+    let (Some(window), Some(page)) = (app.get_window(WINDOW), app.get_webview(PAGE)) else { return Ok(()) };
+    let size = window.inner_size()?;
+    let mut from = FOLDED_FROM.lock().unwrap_or_else(|e| e.into_inner());
+    if folded {
+        if from.is_some() {
+            return Ok(());
+        }
+        *from = Some(size.height);
+        page.hide()?;
+        window.set_min_size(Some(LogicalSize::new(MIN_SIZE.0, 1.0)))?;
+        window.set_size(PhysicalSize::new(size.width, folded_height(window.scale_factor()?)))?;
+    } else {
+        let Some(height) = from.take() else { return Ok(()) };
+        window.set_size(PhysicalSize::new(size.width, height))?;
+        window.set_min_size(Some(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1)))?;
+        layout(&window);
+        page.show()?;
+    }
+    Ok(())
 }
 
 fn layout(window: &tauri::Window) {
@@ -265,6 +307,22 @@ mod tests {
     #[test]
     fn the_page_sits_under_the_header_inside_the_frame() {
         assert_eq!(page_bounds(1100.0, 760.0), (4.0, 30.0, 1092.0, 726.0));
+    }
+
+    #[test]
+    fn folded_is_the_header_and_its_border() {
+        assert_eq!(folded_height(1.0), 31);
+        assert_eq!(folded_height(1.25), 39, "38.75 rounded up: the border is never cut");
+        assert_eq!(folded_height(1.5), 47);
+        assert_eq!(folded_height(2.0), 62);
+    }
+
+    #[test]
+    fn only_the_header_page_may_fold() {
+        assert!(may_fold(BAR));
+        assert!(!may_fold(PAGE));
+        assert!(!may_fold("main"));
+        assert!(!may_fold("travel"));
     }
 
     /// The remote page must have no access to Vigil (EXTERNAL_MAPPER.md, security 1): no

@@ -348,6 +348,16 @@ fn mapper_reload(app: AppHandle) {
     }
 }
 
+/// A double click on the header: fold the window to it, or unfold it. Only from the header page
+/// (mapper-bar); the remote mapper page has no IPC at all.
+#[tauri::command]
+fn mapper_fold(app: AppHandle, webview: tauri::Webview, folded: bool) -> Result<(), String> {
+    if !mapper::may_fold(webview.label()) {
+        return Err("only the mapper window's header can fold it".into());
+    }
+    mapper::fold(&app, folded).map_err(|e| e.to_string())
+}
+
 /// The latest parsed copies (the context window asks when it opens).
 #[tauri::command]
 fn latest_copies(state: State<'_, AppState>) -> Result<Vec<clip::Copied>, String> {
@@ -1409,6 +1419,7 @@ fn main() {
             mapper_host,
             mapper_back,
             mapper_reload,
+            mapper_fold,
             chat_channels,
             intel_now,
             pick_folder,

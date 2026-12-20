@@ -15,7 +15,7 @@ body.locked #head { cursor: default; }
 #head button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 18px; padding: 0 3px; line-height: 20px; font-size: 13px; color: #a9b8bc; }
 #head button:hover { color: #ffffff; }
 .edge { position: absolute; z-index: 2; }
-body.locked .edge { display: none; }
+body.locked .edge, body.folded .edge { display: none; } /* folded: no stretching it half open */
 .edge[data-dir="North"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
 .edge[data-dir="South"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
 .edge[data-dir="West"] { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }

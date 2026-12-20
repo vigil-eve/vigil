@@ -56,6 +56,13 @@ Sign out row (the pilot signs out on the mapper page itself).
 - **Header strip** in Vigil's style: "EXTERNAL MAPPER", the site's host name (e.g.
   `wanderer.ltd`), ← back, ⟳ reload, × close. The header is Vigil's own local page; the mapper is
   a second, separate web view under it in the same window. See the choice below.
+- **Folds to its header** on a double click on the header (owner, 2026-12-20), like the travel,
+  context and trip windows, locked or not; a double click again unfolds it to the height it had.
+  Folded, the mapper page is hidden, not closed or reloaded, so the map stays loaded and signed
+  in; the window keeps its width and place, can still be moved by the header while unlocked, and
+  can't be resized. The saved size stays the full one. The fold is for this window only: closing
+  and reopening it, or restarting Vigil, opens it unfolded. Stepping aside and the hotkey keep it
+  folded. The edge tab still opens and closes it, and stays lit while it is open, folded or not.
 - If the URL changes in Settings, the open window loads the new URL.
 - **Sign-in kept between runs**: the window has its own persistent web data folder,
   `%APPDATA%\app.vigil.overlay\mapper-webview\`, separate from Vigil's other windows. Vigil
@@ -117,6 +124,16 @@ Sign out row (the pilot signs out on the mapper page itself).
   - `mapper-page`: the remote page, laid over the inside (30 px down, 4 px in).
 - **Moving and resizing**: the header moves the window; the frame's edges and corners resize
   it. Both only while unlocked.
+- **Folding**: `mapper.ts` detects the double click by hand, as `panel.ts` does (two left presses
+  on the header within 400 ms and 6 px, not on a button: a press that starts a window drag never
+  gives the page a `dblclick`), puts a `folded` class on the body (it hides the frame's edges) and
+  calls `mapper_fold(folded)`. The Rust side (`mapper::fold`) does the rest: it hides the page web
+  view, lifts the minimum height and sets the window to the header and its border
+  (`folded_height`), remembering the full height; unfolding sets that height back, restores the
+  minimum size, lays the page out with `page_bounds()` and shows it. A new window starts unfolded.
+  `mapper_fold` refuses any caller but the `mapper-bar` web view (`may_fold`). It is checked in
+  the command, not by a capability: giving Tauri an app command list would put all of Vigil's
+  commands under it. The remote page can't call it either way (it has no IPC).
 - **The header's permissions** come from its own capability, `capabilities/mapper-bar.json`,
   named by web view label. A capability named by window would reach the page too.
 - **Stepping aside**: the log loop tells the Rust side when the overlay steps aside, and the
@@ -127,5 +144,6 @@ Sign out row (the pilot signs out on the mapper page itself).
   - the URL must be https with a host;
   - the navigation rule;
   - the page's place inside the window;
+  - the folded height, and that only the header page may fold;
   - **no capability reaches the mapper page**: no capability names the window or the page, none
     uses a wildcard, none allows a remote URL, and the header has its own, by web view label.
