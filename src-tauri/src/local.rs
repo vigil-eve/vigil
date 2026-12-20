@@ -3,7 +3,7 @@
 //! - ESI /universe/ids/ (names to IDs), /characters/affiliation/ (corporation and alliance),
 //!   /universe/names/ (their names), /corporations/{id}/ and /alliances/{id}/ (tickers);
 //! - zKillboard /api/stats/characterID/{id}/ for the first 100 pilots, one at a time through
-//!   Vigil's shared zKillboard queue (limits.rs), 1 s apart. While zKillboard has asked Vigil to
+//!   Vigil's shared zKillboard queue (limits.rs), 0.5 s apart. While zKillboard has asked Vigil to
 //!   wait (429), the pilots stay "Waiting" and the lookup waits with them.
 //!
 //! Answers are kept in memory only, nothing is written to disk: zKillboard stats for their
@@ -32,9 +32,10 @@ const HOUR: i64 = 60 * 60 * 1000;
 const ZKILL_MIN: i64 = 10 * 60 * 1000;
 /// zKillboard stats for at most this many pilots of one copy.
 pub const STATS_FOR: usize = 100;
-/// Least time between two zKillboard requests for a Local copy (owner, 2026-12-19: a 100-pilot
-/// Local fills in in about 2 minutes). The travel window's own requests keep 2 s.
-pub const ZKILL_GAP: i64 = 1000;
+/// Least time between two zKillboard requests for a Local copy (owner, 2026-12-20: 0.5 s, down
+/// from 1 s; a 100-pilot Local fills in in a little over a minute). The travel window's own
+/// requests keep 2 s.
+pub const ZKILL_GAP: i64 = 500;
 
 // ---- what the window gets ------------------------------------------------------------------------
 

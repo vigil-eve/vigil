@@ -26,8 +26,9 @@ Check them again before changing anything here.
   than 10 minutes. Real answers carry `max-age=3600` and come from Cloudflare's cache: asking again
   within the hour gives the same data. A failure is asked again after 5 minutes.
 - **One queue for all of Vigil:** one request at a time, never in parallel. A gap counts from the
-  end of the last request: 2 s for the travel window's requests, 1 s for a Local copy (owner,
-  2026-12-19). With 1 s, a Local of 100 new pilots fills in in about 2 minutes.
+  end of the last request: 2 s for the travel window's requests, 0.5 s for a Local copy (owner,
+  2026-12-20, down from 1 s). With 0.5 s, a Local of 100 new pilots fills in in a little over a
+  minute.
 - **429:** one shared pause for its `Retry-After` (60 s when absent, no cap). Nothing is sent until
   it ends; Local's pilots stay "Waiting" meanwhile.
 - **Errors in a 200:** an answer with a JSON `error` field is a failure.

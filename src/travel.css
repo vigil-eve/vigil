@@ -186,6 +186,8 @@ body.folded #head { border-bottom: none; }
 #dest:focus { border-bottom-color: #f5d76e; }
 #routebar button { all: unset; cursor: pointer; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #a9b8bc; border: 1px solid #3a4a50; border-radius: 3px; line-height: 14px; }
 #routebar button:hover { color: #ffffff; border-color: #8a979b; }
+/* "all: unset" above also undoes the browser's own [hidden] rule: AVOID and ✕ hide again. */
+#routebar button[hidden] { display: none; }
 #routebar button:disabled { opacity: 0.4; cursor: default; }
 #routebar #prefer.safer { color: #4fd08a; border-color: #4fd08a; }
 #routebar #rclear { border: none; font-size: 11px; }

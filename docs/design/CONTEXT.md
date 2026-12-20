@@ -103,7 +103,7 @@ Footer: "Copied by … · names checked through public ESI and zKillboard". Look
 - ESI `/universe/ids/`, `/characters/affiliation/`, `/universe/names/`, and
   `/corporations/{id}/` and `/alliances/{id}/` for tickers;
 - zKillboard stats for the first 100 pilots, one at a time through Vigil's shared zKillboard
-  queue, 1 s apart (a new 100-pilot Local takes about 2 minutes), kept 1 hour (zKillboard's
+  queue, 0.5 s apart (owner, 2026-12-20; a new 100-pilot Local takes a little over a minute), kept 1 hour (zKillboard's
   max-age). While zKillboard asks Vigil to wait, the pilots stay "Waiting". Tickers are kept
   until ESI's Expires; names, IDs and affiliations 10 min. See NETWORK.md.
 
