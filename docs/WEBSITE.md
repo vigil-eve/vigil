@@ -22,7 +22,10 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
   `releases/latest`.
 - **The guide follows a version.** It says which (0.1.4 today). After a UI change, rebuild its
   pictures and check its text (`docs/GUIDE.md`).
-- **The hero image has text baked in** (`assets/vigil-hero.jpg`). The owner will replace it.
+- **The hero image** (`assets/vigil-hero.jpg`, 1440 x 810, replaced by the owner 2026-12-20) has the
+  page's heading and intro baked in, and its travel window header reads "SING LARSON". Every pilot and
+  corporation name in it is invented. A new image keeps the file name; change the `<img>` width, height
+  and aspect-ratio in `index.html` to its size.
 
 ## What to check when the page changes
 
