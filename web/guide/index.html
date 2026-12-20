@@ -126,21 +126,23 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <section class="part" id="download">
 <h2><span class="num">2</span>Download</h2>
 <ol>
-<li>Open <a href="https://github.com/vigil-eve/vigil/releases/latest">GitHub Releases › latest</a>.</li>
-<li>Under <b>Assets</b>, take <code>Vigil_X.Y.Z_x64-setup.exe</code> (X.Y.Z is the version). The other files are for checks and for Vigil's own updates.</li>
+<li><a href="https://github.com/vigil-eve/vigil/releases/latest/download/Vigil-setup.exe">Download <code>Vigil-setup.exe</code></a>, the latest version, straight from GitHub. (The DOWNLOAD FOR WINDOWS button on the home page is the same link.)</li>
+<li>Your browser or Windows may warn you, because Vigil is not code-signed yet: see <a href="#warnings">Browser and Windows warnings</a> below.</li>
 </ol>
-<div class="note"><p><b>Download Vigil only from GitHub Releases.</b> Copies from anywhere else are not official.</p></div>
+<p>The release itself is on <a href="https://github.com/vigil-eve/vigil/releases/latest">GitHub Releases › latest</a>: its notes, and under <b>Assets</b> the same installer named with its version, <code>Vigil_X.Y.Z_x64-setup.exe</code> (same file, same SHA-256), with the files for checks and for Vigil's own updates.</p>
+<div class="note"><p><b>Download Vigil only from GitHub</b> (this link or the Releases page). Copies from anywhere else are not official.</p></div>
 <h3>Optional checks</h3>
+<p>On the <a href="https://github.com/vigil-eve/vigil/releases/latest">release page</a>:</p>
 <ul>
-<li><b>SHA-256:</b> the file's hash must match its line in the release's <code>SHA256SUMS.txt</code>.</li>
+<li><b>SHA-256:</b> the file's hash must match its line in the release's <code>SHA256SUMS.txt</code> (it lists both names).</li>
 <li><b>Build attestation:</b> proves the file was built by GitHub from Vigil's published code.</li>
 <li><b>VirusTotal:</b> each release's notes link a scan of the installer.</li>
 </ul>
 <p>The commands are in the README: <a href="https://github.com/vigil-eve/vigil#download">Download</a>.</p>
-<h3>Browser and Windows warnings</h3>
+<h3 id="warnings">Browser and Windows warnings</h3>
 <p>Vigil's installer is not code-signed yet (see the <a href="https://github.com/vigil-eve/vigil/blob/main/CODE_SIGNING.md">code signing policy</a>). New, unsigned programs get warnings. They mean "Windows does not know this file yet", not "this file is harmful".</p>
 <p><b>Edge: "isn't commonly downloaded".</b> Open the download's <b>…</b> menu, choose <b>Keep</b>, then <b>Show more</b> and <b>Keep anyway</b>.</p>
-<p><b>SmartScreen: "Windows protected your PC".</b> Click <b>More info</b>, check that the file is <code>Vigil_X.Y.Z_x64-setup.exe</code>, then click <b>Run anyway</b>.</p>
+<p><b>SmartScreen: "Windows protected your PC".</b> Click <b>More info</b>, check that the file is <code>Vigil-setup.exe</code> (or <code>Vigil_X.Y.Z_x64-setup.exe</code>), then click <b>Run anyway</b>.</p>
 </section>
 
 <!-- 3 -->

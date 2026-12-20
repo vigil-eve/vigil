@@ -26,14 +26,18 @@ check what it does. Pull requests and issues are not accepted.
 
 ## Download
 
+**Direct download of the latest version:** https://github.com/vigil-eve/vigil/releases/latest/download/Vigil-setup.exe
+(the same file as the release's `Vigil_X.Y.Z_x64-setup.exe`). Release notes and every file:
+[Releases › latest](https://github.com/vigil-eve/vigil/releases/latest).
+
 Download Vigil **only from this repository's [Releases](https://github.com/vigil-eve/vigil/releases)
-page**; copies from anywhere else are not official. The installer works for your Windows user only and
+page** (the direct link above is the same place); copies from anywhere else are not official. The installer works for your Windows user only and
 needs no admin rights. Vigil then updates itself: updates are signed, and checked against a key built
 into Vigil before they install. See the [Code signing policy](CODE_SIGNING.md).
 
 To check a download (optional):
-- **SHA-256:** in PowerShell, `Get-FileHash .\Vigil_X.Y.Z_x64-setup.exe` must match its line in the
-  release's `SHA256SUMS.txt`.
+- **SHA-256:** in PowerShell, `Get-FileHash .\Vigil-setup.exe` (or `.\Vigil_X.Y.Z_x64-setup.exe`) must
+  match its line in the release's `SHA256SUMS.txt`, which lists both names.
 - **Build attestation** (proves the file was built from this repository by its release workflow), with
   the [GitHub CLI](https://cli.github.com/):
   `gh attestation verify .\Vigil_X.Y.Z_x64-setup.exe --repo vigil-eve/vigil`

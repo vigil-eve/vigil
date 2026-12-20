@@ -18,8 +18,13 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
 
 ## Known and deliberate
 
-- **No version number on the page.** It would go stale; the Download button always goes to
-  `releases/latest`.
+- **No version number on the page.** It would go stale; the Download button always downloads the
+  latest installer.
+- **Direct download (owner, 2026-12-20; from 0.1.5):** the Download button is
+  `https://github.com/vigil-eve/vigil/releases/latest/download/Vigil-setup.exe`, the installer under a
+  name that never changes (every release since 0.1.5 has it; `tools/release.py` makes it). The small
+  link under the button goes to `releases/latest` for the notes and the checks. The guide's Download
+  section uses the same two links.
 - **The guide follows a version.** It says which (0.1.5 today). After a UI change, rebuild its
   pictures and check its text (`docs/GUIDE.md`).
 - **The hero image** (`assets/vigil-hero.jpg`, 1440 x 810, replaced by the owner 2026-12-20) has the
@@ -35,7 +40,9 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
   the Barlow Semi Condensed files in `web/share/fonts/` (OFL). Links the user clicks (GitHub,
   Discord) are fine.
 - **Links:** the Discord invite matches `config/links.json`. Download goes to
-  `https://github.com/vigil-eve/vigil/releases/latest`. The footer reaches CODE_SIGNING.md,
+  `https://github.com/vigil-eve/vigil/releases/latest/download/Vigil-setup.exe` and downloads the
+  installer (its SHA-256 matches the latest release's `SHA256SUMS.txt`); the small link under it goes
+  to `https://github.com/vigil-eve/vigil/releases/latest`. The footer reaches CODE_SIGNING.md,
   PRIVACY.md, SECURITY.md, THIRD_PARTY_NOTICES.md and the Releases page.
 - **The Fenris Creations notice** in the footer may be shorter than the one in `src/settings.ts` and
   the README, but must not contradict them.

@@ -4,6 +4,11 @@
 Its pictures in `web/guide/img/` are Vigil's real windows, filled with invented data and taken by a
 script. Nothing here ships in the installer.
 
+Its Download section (no pictures) links straight to the latest installer,
+`https://github.com/vigil-eve/vigil/releases/latest/download/Vigil-setup.exe` (every release since
+0.1.5 has it), and to `releases/latest` for the notes and the checks, as the home page does
+(`docs/WEBSITE.md`).
+
 ## Rebuild the pictures (after a UI change)
 
 ```
