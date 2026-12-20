@@ -278,6 +278,19 @@ class CheckTests(unittest.TestCase):
             sums.write_text("AB  x.exe\n", encoding="utf-8")
             vt.check_sums(f, "ab", sums)
 
+    def test_sums_with_the_fixed_name_copy(self):
+        # From 0.1.5 SHA256SUMS.txt also lists Vigil-setup.exe, the same file under a fixed name.
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "Vigil_0.1.5_x64-setup.exe"
+            f.write_bytes(b"a")
+            sums = Path(d) / "SHA256SUMS.txt"
+            sums.write_text("ab  Vigil-setup.exe\nab  Vigil_0.1.5_x64-setup.exe\n"
+                            "cd  Vigil_0.1.5_x64-setup.exe.sig\nef  latest.json\n", encoding="utf-8")
+            vt.check_sums(f, "ab", sums)
+            sums.write_text("ab  Vigil-setup.exe\n00  Vigil_0.1.5_x64-setup.exe\n", encoding="utf-8")
+            with self.assertRaises(vt.NoResult):
+                vt.check_sums(f, "ab", sums)  # the copy's line never stands in for the installer's
+
     def test_summary_shows_counts_microsoft_and_engines(self):
         r = vt.parse_report(saved("file_report_flagged.json"), "Vigil_0.1.5_x64-setup.exe")
         md = vt.summary_markdown(r, dry_run=False)

@@ -136,6 +136,15 @@ the count, Microsoft's verdict and every engine that flags the file.
   from the notes.
 - **The job failed** (no result: refused key, network, timeout) **or was skipped:** upload the
   installer to VirusTotal by hand, as before, and put the link in the notes' VirusTotal line.
+- **`Vigil-setup.exe`** (from 0.1.5) is in the draft, and its SHA-256 equals the versioned
+  installer's (both lines of `SHA256SUMS.txt`). It is the website's direct download; the updater and
+  `latest.json` keep using the versioned file and its `.sig`.
+
+**Every release, after Publish:** download these from the public addresses and check each against
+the draft's `SHA256SUMS.txt` (or byte for byte against the checked draft):
+- `releases/latest/download/latest.json`: the new version, pointing to the versioned installer;
+- `releases/download/vX.Y.Z/Vigil_X.Y.Z_x64-setup.exe`, the versioned installer;
+- `releases/latest/download/Vigil-setup.exe`, the website's direct download (from 0.1.5).
 
 - **Note for later releases:** VirusTotal's Sigma rule "BloodHound Collection Files" matches because
   `data/wormholes/wh_groups.json` ends in `_groups.json`. It is cosmetic; consider renaming the file

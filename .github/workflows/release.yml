@@ -3,7 +3,8 @@
 #
 # build (Windows): tests first, then the signed installer and its updater signature. It holds the
 #   updater key but its token can only read the repository.
-# publish (Linux): latest.json, SHA256SUMS.txt, a build attestation for each file, the draft.
+# publish (Linux): latest.json, Vigil-setup.exe (the installer under a fixed name, for the website's
+#   direct link), SHA256SUMS.txt, a build attestation for each file, the draft.
 #   Only this job can write (the release) and attest.
 # virustotal (Linux): checks the draft's installer on VirusTotal (tools/virustotal.py) and puts the
 #   result in the job summary and the draft's notes. It never blocks or publishes: the owner reads
@@ -122,7 +123,9 @@ jobs:
           name: installer
           path: ${{ runner.temp }}/release
 
-      - name: latest.json, SHA256SUMS.txt and the release notes
+      # Also Vigil-setup.exe, a byte-identical copy of the installer (the step fails if the SHA-256
+      # differ). It is in SHA256SUMS.txt, attested and attached like every file in the folder.
+      - name: latest.json, Vigil-setup.exe, SHA256SUMS.txt and the release notes
         run: python3 tools/release.py files "$RUNNER_TEMP/release" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
 
       # GitHub only makes attestations for public repositories on this plan.
@@ -164,7 +167,8 @@ jobs:
           echo "::notice::No VT_API_KEY secret: VirusTotal check skipped. Upload the installer by hand."
           printf '## VirusTotal\n\nSkipped: no `VT_API_KEY` secret. Upload the installer by hand and put the link in the notes.\n' >> "$GITHUB_STEP_SUMMARY"
 
-      # The files as they are on the draft, not the build's copies.
+      # The files as they are on the draft, not the build's copies. Only the versioned installer:
+      # Vigil-setup.exe is the same file (same SHA-256), so it needs no second upload.
       - name: The draft's installer and SHA256SUMS.txt
         if: steps.key.outputs.have == 'true'
         run: |
