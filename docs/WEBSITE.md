@@ -20,7 +20,7 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
 
 - **No version number on the page.** It would go stale; the Download button always goes to
   `releases/latest`.
-- **The guide follows a version.** It says which (0.1.4 today). After a UI change, rebuild its
+- **The guide follows a version.** It says which (0.1.5 today). After a UI change, rebuild its
   pictures and check its text (`docs/GUIDE.md`).
 - **The hero image** (`assets/vigil-hero.jpg`, 1440 x 810, replaced by the owner 2026-12-20) has the
   page's heading and intro baked in, and its travel window header reads "SING LARSON". Every pilot and
