@@ -1,10 +1,12 @@
-//! The links in Settings › About › Licences and acknowledgements (SETTINGS.md, section 10).
+//! The links in Settings › About: the setup guide, and Licences and acknowledgements
+//! (SETTINGS.md, section 10).
 //! The window sends a name; only the addresses listed here can open, in the default browser.
 
 use tauri::AppHandle;
 
-const LINKS: [(&str, &str); 17] = [
+const LINKS: [(&str, &str); 18] = [
     ("vigil", "https://github.com/vigil-eve/vigil"),
+    ("guide", "https://vigil-eve.github.io/vigil/guide/"),
     ("haruspex", "https://github.com/mogglemoss/haruspex"),
     ("eveshipfit", "https://github.com/EVEShipFit/dogma-engine"),
     ("sde", "https://developers.eveonline.com/static-data"),

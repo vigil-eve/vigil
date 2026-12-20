@@ -19,6 +19,7 @@ export function buildScenes(root, demo) {
   const guide = read("data/sites/eveuni_sites.json");
   const manifest = read("data/voice/artaius/manifest.json");
   const privacy = readFileSync(join(root, "PRIVACY.md"), "utf8");
+  const VERSION = read("package.json").version;
 
   // ---- the world: systems, briefings, region maps, routes ---------------------------------------
   const regionName = Object.fromEntries(kmap.regions.map((r) => [r.id, r.name]));
@@ -268,7 +269,7 @@ export function buildScenes(root, demo) {
     discord_invite: "https://discord.gg/Duzc7TpXwZ", ...more,
   });
   const ready = (more = {}) => ({
-    version: "0.1.3", logs_dir: "C:\\Users\\Pilot\\Documents\\EVE\\logs", logs_found: true, characters: ["Your hauler", "Your main", "Your scout"],
+    version: VERSION, logs_dir: "C:\\Users\\Pilot\\Documents\\EVE\\logs", logs_found: true, characters: ["Your hauler", "Your main", "Your scout"],
     clients: 3, at_selection: 0, fill_screen: 0, tracking: true, voice_missing: [], wh_groups_problem: null, site_guide_problem: null, rykki_problem: null,
     online: true, updated: null, ...more,
   });
@@ -278,7 +279,7 @@ export function buildScenes(root, demo) {
     { which: "exports", path: "C:\\Users\\Pilot\\Documents\\Vigil\\exports", custom: false, restart: false, ok: null, status: null },
   ];
   const settingsAnswers = (s) => base(s, {
-    sso_view: { available: true, waiting_for: null, message: null }, app_version: "0.1.3",
+    sso_view: { available: true, waiting_for: null, message: null }, app_version: VERSION,
     site_guide_version: `expo-catalog ${String(guide.meta.sourceCommit ?? "").slice(0, 8)} (${String(guide.meta.sourceBuiltAt ?? "").slice(0, 10)})`,
     privacy_text: privacy, folders, chat_channels: ["Guide Intel", "Guide Fleet"],
     voice_info: { voices: [["artaius", "ARTAIUS", true], ["odette", "ODETTE", true]], missing: [], clips: alerts.map((c) => ({ id: c.id, text: c.text })), devices: ["Speakers", "Headset"] },
@@ -338,7 +339,7 @@ export function buildScenes(root, demo) {
       settingsShot("settings-mapper", "mapper", "Settings, External Mapper: a Mapper URL is set", settings({ mapper_url: "https://mapper.example.org/your-map" })),
       settingsShot("settings-fits", "fits", "Settings, Fits: assumed skill level IV"),
       settingsShot("settings-files", "files", "Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, and CLEAR TRIP LOG"),
-      settingsShot("settings-about", "about", "Settings, About: the version, the Online features switch, Privacy, Discord, Licences and the Fenris Creations notice"),
+      settingsShot("settings-about", "about", "Settings, About: the version, the Online features switch, Privacy, the Setup guide link, Discord, Licences and the Fenris Creations notice"),
 
       // 7. Everyday use: the context window
       contextShot("context-here", base(settings(), { threat_now: homeThreat, system_brief: brief(HOME) }), [["vigil-update", chainUpdate()]],

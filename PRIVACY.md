@@ -60,7 +60,8 @@ These happen only when you click, so the switch does not cover them.
 - **The External Mapper** window shows the website you choose. That site has its own privacy policy.
   Vigil reads nothing from the page and sends it nothing. If you leave the window open, it opens again
   at the next start, unless Online features is off.
-- **Links** (zKillboard, the EVE University wiki, Discord, the credits) open in your browser.
+- **Links** (zKillboard, the EVE University wiki, Discord, the setup guide, the credits) open in your
+  browser.
 - **Share links:** SHARE puts a link on your clipboard. The analysis is inside the link, and Vigil
   sends it nowhere. Anyone you give it to can read it. It never holds your own characters, or who is
   blue.

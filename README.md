@@ -2,7 +2,7 @@
 
 A free desktop copilot overlay for EVE Online.
 
-**Website:** https://vigil-eve.github.io/vigil/
+**Website:** https://vigil-eve.github.io/vigil/ · **Setup guide:** https://vigil-eve.github.io/vigil/guide/
 
 Vigil reads the log files EVE writes for you and the things you copy in game (d-scan, Local,
 probe results, fittings), then shows what matters on a see-through overlay and speaks short,

@@ -316,6 +316,7 @@ function aboutHtml(): string {
     ),
     row("privacy", "Privacy", "What stays on your PC, what is sent where, and when", button('data-view="privacy"', views.has("privacy") ? "HIDE" : "VIEW")),
     views.has("privacy") ? `<div class="view privacy">${privacy}</div>` : "",
+    row("guide", "Setup guide", "Installing, the settings and everyday use, on Vigil's website", `${link("guide", "vigil-eve.github.io/vigil/guide")}`),
     discord ? row("discord", "Discord", "Tips, updates, bug reports and ideas", `<button type="button" class="link" data-discord="1" title="Open in your browser">${esc(discord.replace("https://", ""))}</button>`) : "",
     row("licences", "Licences and acknowledgements", "Vigil and its voice clips AGPL-3.0 · adapted code MIT · site guide CC BY-SA 4.0 · data and services credited", button('data-view="licences"', views.has("licences") ? "HIDE" : "VIEW")),
     views.has("licences") ? `<div class="view">${LICENCES}</div>` : "",
