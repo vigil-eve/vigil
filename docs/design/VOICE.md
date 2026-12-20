@@ -61,7 +61,10 @@ decision**. Read this before building anything that plays sound.
 ## Which character (decided by the owner, 2026-12-13)
 - Event on the **main** character: play the alert clip alone (e.g. "Warp scrambled").
 - Event on an **alt**: play `alt` then the alert clip, back to back as one queue item (e.g. "Alt" + "Warp scrambled"). Use the ALTS switch for that clip.
-- **Merge alts:** if several alts trigger the **same clip within 2 seconds**, play "Alt + clip" **once**. (Window starts at the first trigger; a trigger after 2 s plays again.) The main is never merged with alts.
+- **Merge the same clip within 2 seconds, main and alts (owner, 2026-12-20; before, the main was never merged):** if several characters trigger the **same clip within 2 seconds**, it is said **once** (a fleet moving together: one "Jumped"). The window starts at the first trigger that was said; a trigger after 2 s plays again.
+  - Said the main's way when the main is among them: the voice thread takes the events that arrived together (one poll of the logs) with the main's first, and a main's trigger that comes a moment later turns an alt's "Alt + clip" still waiting in the queue into the main's. If the alt's is already playing, the main's is merged into it.
+  - Several alts alone: "Alt + clip" once, as before.
+  - Intel reports are not merged with the main: the board already says each report once (`INTEL.md`); alts' identical intel phrases within 2 s still merge.
 - The tile shows exactly which character it was; voice only says main vs alt.
 
 ## Playback rules

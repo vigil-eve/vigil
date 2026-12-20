@@ -227,6 +227,8 @@ pub trait Player {
 struct Item {
     files: Vec<PathBuf>,
     urgent: bool,
+    /// The callout it says ("jumped"), for merging; `None` for a ▶ preview.
+    key: Option<String>,
 }
 
 pub struct Speaker<P: Player> {
@@ -234,20 +236,24 @@ pub struct Speaker<P: Player> {
     queue: VecDeque<Item>,
     /// What plays now is urgent (only kept while the player is busy).
     playing_urgent: bool,
-    /// Each clip's last alt trigger that was said (ms): later ones within `MERGE_MS` merge.
-    alt_said: HashMap<String, u64>,
+    /// Each callout's last trigger that was said: when (ms) and whether by the main. Later
+    /// triggers of the same callout within `MERGE_MS` merge into it.
+    said: HashMap<String, (u64, bool)>,
 }
 
 impl<P: Player> Speaker<P> {
     pub fn new(player: P) -> Self {
-        Speaker { player, queue: VecDeque::new(), playing_urgent: false, alt_said: HashMap::new() }
+        Speaker { player, queue: VecDeque::new(), playing_urgent: false, said: HashMap::new() }
     }
 
     /// An event's clip for the main (`main`) or an alt, at `now` (ms). Says nothing while
-    /// sound is muted, the clip's switch for that side is off, the chosen voice is
-    /// missing, or another alt said the same clip less than 2 s ago. True if queued.
+    /// sound is muted, the clip's switch for that side is off, the chosen voice is missing, or
+    /// the same clip was said less than 2 s ago, by the main or an alt (a fleet moving together
+    /// is said once; owner, 2026-12-20). When the main joins an alt's clip that is still
+    /// waiting in the queue, it is said the main's way ("Jumped", not "Alt, jumped"). True if
+    /// queued (or the waiting one became the main's).
     pub fn say(&mut self, pack: &Pack, s: &Settings, now: u64, clip: &str, main: bool) -> bool {
-        self.say_parts(pack, s, now, &[clip], main, URGENT.contains(&clip))
+        self.say_parts(pack, s, now, &[clip], main, URGENT.contains(&clip), true)
     }
 
     /// An intel report (milestone 6): "Hostiles" or "Clear", then where ("In your system",
@@ -255,28 +261,41 @@ impl<P: Player> Speaker<P> {
     pub fn say_intel(&mut self, pack: &Pack, s: &Settings, now: u64, clear: bool, jumps: u32, main: bool) -> bool {
         let clip = if clear { INTEL_CLEAR } else { INTEL_HOSTILES };
         let place = distance_clip(jumps);
-        self.say_parts(pack, s, now, &[clip, &place], main, !clear && jumps <= 1)
+        self.say_parts(pack, s, now, &[clip, &place], main, !clear && jumps <= 1, false)
     }
 
     /// Clips back to back as one queue item; the first one's switch decides. An alt's item
-    /// starts with "Alt", and the same item from several alts within 2 s is said once.
-    fn say_parts(&mut self, pack: &Pack, s: &Settings, now: u64, clips: &[&str], main: bool, urgent: bool) -> bool {
+    /// starts with "Alt", and the same item from several alts within 2 s is said once. With
+    /// `merge_main`, the main merges too: within 2 s of the same item, by the main or an alt,
+    /// it is said once. (Intel reports don't: the board already says each report once.)
+    #[allow(clippy::too_many_arguments)]
+    fn say_parts(&mut self, pack: &Pack, s: &Settings, now: u64, clips: &[&str], main: bool, urgent: bool, merge_main: bool) -> bool {
         let Some(&clip) = clips.first() else { return false };
         if !s.voice || !switch(s, clip, !main) {
             return false;
         }
         let Some(voice) = pack.voices.get(&s.voice_name) else { return false };
         let Some(mut files) = clips.iter().map(|c| voice.file(c)).collect::<Option<Vec<_>>>() else { return false };
+        let key = clips.join("+");
+        if merge_main || !main {
+            let recent = self.said.get(&key).copied().filter(|&(at, _)| now >= at && now - at < MERGE_MS);
+            if let Some((at, said_by_main)) = recent {
+                if !main || said_by_main {
+                    return false;
+                }
+                // The main joins an alt's: if that one still waits, it becomes the main's.
+                let Some(waiting) = self.queue.iter_mut().find(|i| i.key.as_deref() == Some(key.as_str())) else { return false };
+                waiting.files = files;
+                self.said.insert(key, (at, true));
+                return true;
+            }
+            self.said.insert(key.clone(), (now, main));
+        }
         if !main {
             let Some(prefix) = voice.file(PREFIX) else { return false };
-            let key = clips.join("+");
-            if self.alt_said.get(&key).is_some_and(|&at| now >= at && now - at < MERGE_MS) {
-                return false;
-            }
-            self.alt_said.insert(key, now);
             files.insert(0, prefix);
         }
-        self.push(Item { files, urgent }, &Sound::of(s));
+        self.push(Item { files, urgent, key: Some(key) }, &Sound::of(s));
         true
     }
 
@@ -287,7 +306,7 @@ impl<P: Player> Speaker<P> {
         }
         let Some(file) = pack.voices.get(voice).and_then(|v| v.file(clip)) else { return false };
         self.player.stop();
-        self.queue.push_front(Item { files: vec![file], urgent: true });
+        self.queue.push_front(Item { files: vec![file], urgent: true, key: None });
         self.next(&Sound::of(s));
         true
     }
@@ -430,31 +449,42 @@ pub fn run(app: AppHandle, pack: Arc<Pack>, asks: Receiver<Ask>) {
         .spawn(move || {
             let mut speaker = Speaker::new(Speakers::default());
             loop {
-                let ask = match asks.recv_timeout(Duration::from_millis(40)) {
-                    Ok(ask) => Some(ask),
-                    Err(RecvTimeoutError::Timeout) => None,
+                let mut batch = match asks.recv_timeout(Duration::from_millis(40)) {
+                    Ok(ask) => vec![ask],
+                    Err(RecvTimeoutError::Timeout) => Vec::new(),
                     Err(RecvTimeoutError::Disconnected) => return,
                 };
+                // Everything that arrived together (one poll of the logs), the main's first, so
+                // a fleet moving together is said the main's way.
+                batch.extend(asks.try_iter());
+                main_first(&mut batch);
                 let Some(s) = app.state::<crate::AppState>().settings.lock().ok().map(|s| s.clone()) else { continue };
                 if !s.voice {
                     speaker.hush();
                     continue;
                 }
-                match ask {
-                    Some(Ask::Say { clip, main }) => {
-                        speaker.say(&pack, &s, now_ms(), &clip, main);
+                for ask in batch {
+                    match ask {
+                        Ask::Say { clip, main } => {
+                            speaker.say(&pack, &s, now_ms(), &clip, main);
+                        }
+                        Ask::Intel { clear, jumps, main } => {
+                            speaker.say_intel(&pack, &s, now_ms(), clear, jumps, main);
+                        }
+                        Ask::Preview { voice, clip } => {
+                            speaker.preview(&pack, &s, &voice, &clip);
+                        }
                     }
-                    Some(Ask::Intel { clear, jumps, main }) => {
-                        speaker.say_intel(&pack, &s, now_ms(), clear, jumps, main);
-                    }
-                    Some(Ask::Preview { voice, clip }) => {
-                        speaker.preview(&pack, &s, &voice, &clip);
-                    }
-                    None => speaker.next(&Sound::of(&s)),
                 }
+                speaker.next(&Sound::of(&s));
             }
         })
         .expect("start the voice thread");
+}
+
+/// The main's callouts first; the rest keep their order.
+fn main_first(batch: &mut [Ask]) {
+    batch.sort_by_key(|a| !matches!(a, Ask::Say { main: true, .. }));
 }
 
 pub type Asks = Sender<Ask>;
@@ -556,7 +586,7 @@ mod tests {
     }
 
     #[test]
-    fn alts_saying_the_same_clip_within_2_s_merge_but_the_main_never_does() {
+    fn the_same_clip_within_2_s_is_said_once_main_or_alt() {
         let (dir, pack) = pack("merge", &["artaius", "odette"]);
         let s = Settings::default();
         let mut sp = Speaker::new(Fake::default());
@@ -572,12 +602,77 @@ mod tests {
         assert!(sp.say(&pack, &s, 12_500, "ecm_jam", false));
         sp.free(&s);
         assert_eq!(&sp.played()[1..], ["alt+ecm_jam", "alt+ecm_jam"]);
-        // The main and an alt at the same moment: both, the main's not merged.
+        // The main and two alts neuted together (the main's first, as the voice thread sorts
+        // them): once, the main's way.
         assert!(sp.say(&pack, &s, 20_000, "neuted", true));
-        assert!(sp.say(&pack, &s, 20_000, "neuted", false));
+        assert!(!sp.say(&pack, &s, 20_000, "neuted", false));
+        assert!(!sp.say(&pack, &s, 21_500, "neuted", false));
         sp.free(&s);
-        assert_eq!(&sp.played()[3..], ["neuted", "alt+neuted"]);
+        assert_eq!(&sp.played()[3..], ["neuted"]);
+        // The main again within 2 s: still once.
+        assert!(!sp.say(&pack, &s, 21_000, "neuted", true));
+        // After 2 s: said again.
+        assert!(sp.say(&pack, &s, 22_500, "neuted", false));
+        sp.free(&s);
+        assert_eq!(&sp.played()[4..], ["alt+neuted"]);
+        assert_eq!(sp.player.cut, 0);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_main_joining_an_alt_turns_a_waiting_clip_into_the_mains() {
+        let (dir, pack) = pack("join", &["artaius", "odette"]);
+        let mut s = Settings::default();
+        s.voice_alts.insert("jumped".into(), true);
+        let mut sp = Speaker::new(Fake::default());
+        sp.say(&pack, &s, 0, "docking", true); // playing: the next ones wait
+        // A fleet jumps: an alt's log is read first, then the main's.
+        assert!(sp.say(&pack, &s, 100, "jumped", false));
+        assert!(sp.say(&pack, &s, 400, "jumped", true), "the waiting one becomes the main's");
+        assert!(!sp.say(&pack, &s, 600, "jumped", false));
+        sp.free(&s);
+        sp.free(&s);
+        assert_eq!(sp.played(), ["docking", "jumped"]);
+        // Already playing: the main's is merged into it, not said again.
+        assert!(sp.say(&pack, &s, 10_000, "jumped", false));
+        assert!(!sp.say(&pack, &s, 10_300, "jumped", true));
+        sp.free(&s);
+        assert_eq!(&sp.played()[2..], ["alt+jumped"]);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn intel_still_says_the_main_and_an_alt_apart() {
+        let (dir, pack) = pack("intel-apart", &["artaius", "odette"]);
+        let s = Settings::default();
+        let mut sp = Speaker::new(Fake::default());
+        assert!(sp.say_intel(&pack, &s, 0, false, 2, true));
+        assert!(sp.say_intel(&pack, &s, 100, false, 2, false), "another report, about an alt");
+        assert!(!sp.say_intel(&pack, &s, 200, false, 2, false), "alts still merge");
+        sp.free(&s);
+        sp.free(&s);
+        assert_eq!(sp.played(), ["intel_hostiles+jumps_2", "alt+intel_hostiles+jumps_2"]);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_voice_thread_takes_the_mains_callouts_first() {
+        let mut batch = vec![
+            Ask::Say { clip: "jumped".into(), main: false },
+            Ask::Intel { clear: false, jumps: 1, main: true },
+            Ask::Say { clip: "jumped".into(), main: true },
+            Ask::Say { clip: "docking".into(), main: false },
+        ];
+        main_first(&mut batch);
+        let order: Vec<String> = batch
+            .iter()
+            .map(|a| match a {
+                Ask::Say { clip, main } => format!("{clip}:{main}"),
+                Ask::Intel { main, .. } => format!("intel:{main}"),
+                Ask::Preview { clip, .. } => clip.clone(),
+            })
+            .collect();
+        assert_eq!(order, ["jumped:true", "jumped:false", "intel:true", "docking:false"]);
     }
 
     #[test]
