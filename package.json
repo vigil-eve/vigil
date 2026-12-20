@@ -12,6 +12,7 @@
     "share": "vite preview web --outDir . --port 1430 --strictPort",
     "test": "npm run wasm && node --test tests/share/viewer.test.mjs tests/overlay/tiletags.test.mjs",
     "demo:tiles": "node tools/tiles_gif.mjs",
+    "demo:guide": "node tools/guide_shots.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

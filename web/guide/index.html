@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil setup guide</title>
+<meta name="description" content="How to install, start and use Vigil, the free overlay for EVE Online: download, first start, the tiles, settings, everyday use, updates and troubleshooting.">
+<link rel="icon" href="../share/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Barlow Semi Condensed';font-weight:400;font-display:swap;src:url(../share/fonts/BarlowSemiCondensed-Regular.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(../share/fonts/BarlowSemiCondensed-Medium.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(../share/fonts/BarlowSemiCondensed-SemiBold.ttf) format('truetype')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(../share/fonts/BarlowSemiCondensed-Bold.ttf) format('truetype')}
+body{margin:0;background:#05080a;color:#d9e4e7;font-family:'Barlow Semi Condensed',system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:#8fe0b4}a:hover{color:#c4f2d8}
+a:focus-visible{outline:2px solid #8fe0b4;outline-offset:3px}
+img{max-width:100%;height:auto}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid #22303a}
+header.top nav{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#e6eef0}
+.brand span{font-size:18px;font-weight:700;letter-spacing:.18em}
+.links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;font-weight:600;letter-spacing:.06em}
+.links a{color:#b9c7cb;text-decoration:none;padding:10px 0}
+.links a[aria-current]{color:#e6eef0}
+.kicker{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.2em;color:#7fffff}
+h1{margin:0;font-size:52px;line-height:1.05;font-weight:700;color:#e6eef0}
+h2{margin:0 0 14px;font-size:32px;line-height:1.15;font-weight:700;color:#e6eef0}
+h3{margin:28px 0 8px;font-size:21px;font-weight:700;color:#e6eef0}
+p,ul,ol{margin:0 0 14px;color:#b9c7cb}
+li{margin:0 0 6px}
+b,strong{color:#e6eef0}
+.lead{font-size:20px;color:#b9c7cb;max-width:680px;margin-top:18px}
+section.part{padding:44px 0 8px;border-top:1px solid #22303a;scroll-margin-top:12px}
+.num{color:#7fffff;margin-right:8px}
+code,kbd,.ui{font-family:inherit;font-weight:700;letter-spacing:.04em;color:#e6eef0}
+kbd{padding:0 5px;border:1px solid #3a4a50;border-radius:3px;font-size:15px;background:#0a1014}
+figure{margin:20px 0 24px}
+figure a{display:inline-block;max-width:100%}
+figure img{display:block;border:1px solid #22303a;border-radius:6px;background:#05080a}
+figcaption{margin-top:8px;font-size:15px;color:#8a979b}
+.toc{margin:32px 0 8px;padding:20px 24px;border:1px solid #22303a;border-radius:6px;background:#0a1014}
+.toc ol{margin:0;padding-left:22px;columns:2 240px;column-gap:32px}
+.toc li{margin:0 0 4px;break-inside:avoid}
+.toc a{color:#b9c7cb;text-decoration:none}.toc a:hover{color:#e6eef0}
+.note{padding:14px 18px;border-left:3px solid #4fd08a;background:#0a1014;border-radius:0 6px 6px 0;margin:0 0 16px}
+.note p:last-child{margin:0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;color:#b9c7cb}
+.keys dt{font-weight:700;color:#05080a;background:#7fffff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px}
+.keys dd{margin:0}
+.trouble dt{margin-top:14px;font-weight:700;color:#e6eef0}
+.trouble dd{margin:4px 0 0;color:#b9c7cb}
+code{overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;margin:0;font-size:16px;color:#b9c7cb}
+th,td{text-align:left;vertical-align:top;padding:6px 12px 6px 0;border-bottom:1px solid #22303a}
+th{color:#e6eef0;font-weight:700}
+footer.bottom{border-top:1px solid #22303a;margin-top:56px}
+@media (max-width:600px){h1{font-size:38px}h2{font-size:27px}.lead{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main">
+<a class="brand" href="../">
+<svg width="30" height="30" viewBox="-4 -8 100 100" aria-hidden="true"><g transform="rotate(-90 46 42)"><g fill="none" stroke-width="6"><path d="M19.79 60.35A32 32 0 1 1 72.21 60.35" stroke="#ff5a5a"></path><path d="M25.52 56.34A25 25 0 1 1 66.48 56.34" stroke="#f2d14b"></path><path d="M31.26 52.32A18 18 0 1 1 60.74 52.32" stroke="#4fd08a"></path></g><circle cx="46" cy="42" r="12.5" fill="#ffffff"></circle><path d="M46 45 L19.22 63.75 A34.5 34.5 0 0 0 72.78 63.75 Z" fill="#ffffff"></path></g></svg>
+<span>VIGIL</span>
+</a>
+<div class="links">
+<a href="../">HOME</a>
+<a href="./" aria-current="page">GUIDE</a>
+<a href="https://discord.gg/Duzc7TpXwZ">DISCORD</a>
+<a href="https://github.com/vigil-eve/vigil">GITHUB</a>
+</div>
+</nav>
+</header>
+
+<main class="wrap" id="top">
+<div style="padding:56px 0 8px">
+<p class="kicker">SETUP GUIDE</p>
+<h1>Set up Vigil and use it every day.</h1>
+<p class="lead">From the download to your first trip. This guide follows Vigil 0.1.3. The pictures are Vigil's real windows, filled with made-up characters.</p>
+</div>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#before">Before you start</a></li>
+<li><a href="#download">Download</a></li>
+<li><a href="#install">Install</a></li>
+<li><a href="#first-start">First start</a></li>
+<li><a href="#overlay">The overlay</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#everyday">Everyday use</a></li>
+<li><a href="#updates">Updates</a></li>
+<li><a href="#privacy">Privacy and safety</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#uninstall">Uninstall</a></li>
+<li><a href="#help">Help</a></li>
+</ol>
+</nav>
+
+<!-- 1 -->
+<section class="part" id="before">
+<h2><span class="num">1</span>Before you start</h2>
+<ul>
+<li><b>Windows 10 or 11, 64-bit.</b> Vigil is Windows only for now.</li>
+<li><b>An English EVE client.</b> Vigil reads EVE's log lines in English. Other languages are not read.</li>
+<li><b>EVE in Windowed or Fixed Window mode,</b> not Fullscreen. Fullscreen hides the overlay.</li>
+<li><b>Chat logging on in EVE.</b> Vigil finds your system changes and local in the chat logs, and reads your intel channels there.</li>
+</ul>
+<h3>What Vigil reads</h3>
+<ul>
+<li>The log files EVE writes in <code>Documents\EVE\logs</code>: Gamelogs (combat, tackle, jumps) and Chatlogs (local, intel channels).</li>
+<li>What you copy in EVE while an EVE window is in front: d-scan, local, probe results and fits. Vigil keeps what it worked out, never the copied text.</li>
+<li>Public data from EVE's ESI, zKillboard and EVE-Scout, while Online features is on.</li>
+</ul>
+<h3>What Vigil never does</h3>
+<ul>
+<li>No input to EVE: no keystrokes, clicks or broadcasting. A click on a tile only brings that client to the front, like Alt-Tab.</li>
+<li>No reading of EVE's memory, cache, network traffic or settings files.</li>
+<li>No drawing inside the game. The overlay is a separate, see-through window.</li>
+</ul>
+</section>
+
+<!-- 2 -->
+<section class="part" id="download">
+<h2><span class="num">2</span>Download</h2>
+<ol>
+<li>Open <a href="https://github.com/vigil-eve/vigil/releases/latest">GitHub Releases › latest</a>.</li>
+<li>Under <b>Assets</b>, take <code>Vigil_X.Y.Z_x64-setup.exe</code> (X.Y.Z is the version). The other files are for checks and for Vigil's own updates.</li>
+</ol>
+<div class="note"><p><b>Download Vigil only from GitHub Releases.</b> Copies from anywhere else are not official.</p></div>
+<h3>Optional checks</h3>
+<ul>
+<li><b>SHA-256:</b> the file's hash must match its line in the release's <code>SHA256SUMS.txt</code>.</li>
+<li><b>Build attestation:</b> proves the file was built by GitHub from Vigil's published code.</li>
+<li><b>VirusTotal:</b> each release's notes link a scan of the installer.</li>
+</ul>
+<p>The commands are in the README: <a href="https://github.com/vigil-eve/vigil#download">Download</a>.</p>
+<h3>Browser and Windows warnings</h3>
+<p>Vigil's installer is not code-signed yet (see the <a href="https://github.com/vigil-eve/vigil/blob/main/CODE_SIGNING.md">code signing policy</a>). New, unsigned programs get warnings. They mean "Windows does not know this file yet", not "this file is harmful".</p>
+<p><b>Edge: "isn't commonly downloaded".</b> Open the download's <b>…</b> menu, choose <b>Keep</b>, then <b>Show more</b> and <b>Keep anyway</b>.</p>
+<p><b>SmartScreen: "Windows protected your PC".</b> Click <b>More info</b>, check that the file is <code>Vigil_X.Y.Z_x64-setup.exe</code>, then click <b>Run anyway</b>.</p>
+</section>
+
+<!-- 3 -->
+<section class="part" id="install">
+<h2><span class="num">3</span>Install</h2>
+<ul>
+<li><b>For your Windows user only.</b> No admin rights, no Windows (UAC) question.</li>
+<li><b>Privacy and licence page:</b> the installer shows a short privacy notice and the licence (AGPL-3.0). Read it, then accept to go on.</li>
+<li><b>Where it goes:</b> in your Windows user's own app folder.</li>
+<li>If your PC does not have Microsoft WebView2, the installer downloads it from Microsoft.</li>
+</ul>
+</section>
+
+<!-- 4 -->
+<section class="part" id="first-start">
+<h2><span class="num">4</span>First start</h2>
+<p>Vigil opens on its start-up screen. It checks that everything is in place, then starts the overlay.</p>
+<figure>
+<a href="img/startup-ready.webp"><img src="img/startup-ready.webp" width="560" height="590" alt="Vigil's start-up screen: every READY CHECK line has a green tick"></a>
+<figcaption>All good: every line has a ✓.</figcaption>
+</figure>
+<h3>READY CHECK</h3>
+<p>A <b>✓</b> means fine. A <b>!</b> is a warning: Vigil still starts, but something will be missing.</p>
+<div class="tablewrap"><table>
+<tr><th>Line</th><th>What it means</th><th>Fix for a !</th></tr>
+<tr><td>EVE log folder found</td><td>Vigil found EVE's logs (it shows the last part of the path).</td><td><b>EVE log folder not found:</b> in Settings › Files and data, use <b>CHANGE</b> on EVE log folder and pick the folder that holds Chatlogs and Gamelogs. It is used from the next start.</td></tr>
+<tr><td>N characters found</td><td>Characters with logs in the last 26 hours.</td><td><b>No characters in the last 26 hours:</b> log a character in. Its tile appears by itself.</td></tr>
+<tr><td>N EVE clients running</td><td>"windowed: the overlay can show on top".</td><td><b>…they fill the screen:</b> fine in Fixed Window mode, but Fullscreen hides the overlay. <b>No EVE client running:</b> start EVE; tiles appear as characters log in. "EVE running at character selection" is a ✓.</td></tr>
+<tr><td>Voice pack found</td><td>Artaius and Odette are there.</td><td><b>Voice pack missing:</b> nothing is spoken, every visual cue still works. Install Vigil again.</td></tr>
+<tr><td>Online features off (Settings › About)</td><td>Shown with a ✓ while you have switched online lookups off: your choice.</td><td>Turn it on in Settings › About if you want lookups.</td></tr>
+</table></div>
+<p>Three more lines show only if a data file that comes with Vigil is missing: <b>Wormhole group list missing</b>, <b>Site guide missing</b> and <b>Rykki's Guide data missing</b>. Vigil still works without them. Install Vigil again to get them back.</p>
+<figure>
+<a href="img/startup-warnings.webp"><img src="img/startup-warnings.webp" width="560" height="590" alt="The start-up screen with three warnings: EVE log folder not found, no characters in the last 26 hours, no EVE client running"></a>
+<figcaption>Typical warnings before EVE has run on this PC.</figcaption>
+</figure>
+<h3>The rest of the screen</h3>
+<ul>
+<li><b>WHAT'S NEW:</b> news from the author. After an update it also says "Updated to X.Y.Z", once.</li>
+<li><b>SUPPORT VIGIL:</b> Vigil is free. <b>COPY NAME FOR DONATION</b> copies the name for an in-game ISK donation.</li>
+<li><b>Discord:</b> <b>JOIN THE DISCORD</b> opens the invite in your browser.</li>
+<li><b>START</b> starts the overlay now. With no click, it starts by itself after 15 seconds ("starting in N s" at the top right). <b>QUIT</b> closes Vigil.</li>
+</ul>
+</section>
+
+<!-- 5 -->
+<section class="part" id="overlay">
+<h2><span class="num">5</span>The overlay</h2>
+<p>The overlay is a see-through window on top of EVE. It holds one <b>tile</b> per character whose EVE client is running. A tile appears when a character logs in and goes when its client closes. Before any character is found, one "Waiting for EVE" tile holds the buttons.</p>
+<figure>
+<a href="img/overlay-tiles.webp"><img src="img/overlay-tiles.webp" width="420" height="330" alt="Three character tiles stacked: Your main green and clear in a quiet system, with the buttons; Your hauler orange and pointed in an active system, with the scram light on; Your scout with a red INTEL 1J tag"></a>
+<figcaption>A main and two alts. The white outline marks the client in front.</figcaption>
+</figure>
+<h3>The main</h3>
+<p>One character is the <b>MAIN</b>; the others are <b>ALT</b>. Only the main tile has the buttons, and the travel window follows the main. To change it: Settings › Characters › <b>set main</b>, or unlock the tiles and click an <b>ALT</b> badge. While the tiles are locked, a click on ALT is a plain tile click, so the main never changes by accident.</p>
+<h3>What a tile shows</h3>
+<ul>
+<li><b>Colour:</b> green is calm. Orange is a warning: an effect light is on, or for 4 s after OUT OF AMMO, CLOAK DROPPED or DOCK DENIED. Red means damage landed in the last 10 s.</li>
+<li><b>Name line:</b> MAIN or ALT, the character, then tags. <b>INTEL 2J</b> (amber, red at 0–1 jump, "INTEL IN SYS" in your system) when an intel report is about this character. The <b>system mood</b> from zKillboard and local: SYSTEM QUIET (green), ACTIVE (amber) or DANGER (red). Nothing while it is unknown.</li>
+<li><b>Second line:</b> the ship type; until it is known, the system.</li>
+<li><b>Status line:</b> what is happening: UNDER FIRE, SCRAMMED, POINTED, TACKLED, JAMMED, NEUTED, BUBBLED, the DPS coming in, BREAKS ~N s; then activities such as SHOOTING, REPPING, MINING, RELOADING, AUTOPILOT. Otherwise <b>CLEAR</b>.</li>
+<li><b>Gauge</b> (left): shield, armor and hull. With your fit copied, the arcs drain during a fight. Hover it for the numbers.</li>
+<li><b>Effect lights:</b> warp scramble, ECM, energy neutralizer and warp bubble. Each stays lit 20 s after its last log line.</li>
+<li><b>Big word,</b> for 4 s: JUMPED (with the new system), NEW SYSTEM (wormhole, filament or clone jump), UNDOCKED, DOCKING, IN WARP, CLOAK DROPPED, OUT OF AMMO and more. <b>UPDATE FIT</b> asks you to copy your ship's fit; <b>FIT UPDATED</b> confirms it.</li>
+<li><b>Dimmed:</b> a signed-in character that is docked.</li>
+</ul>
+<h3>The main tile's buttons</h3>
+<figure>
+<a href="img/main-tile.webp"><img src="img/main-tile.webp" width="780" height="250" alt="The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip"></a>
+<figcaption>The main tile, unlocked, with a Mapper URL set.</figcaption>
+</figure>
+<dl class="keys">
+<dt>1</dt><dd><b>Settings:</b> opens or closes the Settings window.</dd>
+<dt>2</dt><dd><b>Layout:</b> horizontal, then vertical, then anywhere. Its icon shows the layout in use.</dd>
+<dt>3</dt><dd><b>Travel window:</b> opens or closes it. Lit while open.</dd>
+<dt>4</dt><dd><b>Context window:</b> opens or closes it. Lit while open.</dd>
+<dt>5</dt><dd><b>Lock:</b> locks or unlocks position and size. Amber while locked.</dd>
+<dt>6</dt><dd><b>Voice:</b> the quick mute for every spoken notice. Amber while off.</dd>
+<dt>7</dt><dd><b>Power:</b> asks "Quit Vigil? YES NO". <b>YES</b> quits.</dd>
+<dt>8</dt><dd><b>MAP</b> edge tab: opens or closes the External Mapper. It shows only when a Mapper URL is set.</dd>
+<dt>9</dt><dd><b>Resize grip:</b> drag to make this tile bigger or smaller (60% to 200%). It shows while unlocked.</dd>
+</dl>
+<h3>Layout, lock and size</h3>
+<ul>
+<li><b>Horizontal</b> and <b>vertical:</b> the main first, then the alts by name. Drag any tile to move the whole overlay.</li>
+<li><b>Anywhere:</b> each tile on its own. Drag a tile to place it; Vigil remembers the spot per character.</li>
+<li>Moving and resizing work only while unlocked (button 5). The lock also holds the travel, context and trip log windows in place.</li>
+<li>Settings › Overlay look › <b>RESET TILE SIZES</b> puts every tile back to 100%.</li>
+</ul>
+<h3>Click to switch</h3>
+<p>A click on a tile brings that character's client to the front, and restores it if it was minimized. It is a plain Windows focus change, like Alt-Tab. Nothing is sent to EVE.</p>
+<h3>When the overlay hides</h3>
+<ul>
+<li>While every EVE client is minimized.</li>
+<li>While neither EVE nor Vigil is in front, with "Hide when EVE is not in front" on (the default).</li>
+<li>With the show / hide hotkey, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> by default.</li>
+</ul>
+<p>Nothing is spoken while the overlay is hidden.</p>
+</section>
+
+<!-- 6 -->
+<section class="part" id="settings">
+<h2><span class="num">6</span>Settings</h2>
+<p>The gear on the main tile opens Settings. The sections are listed on the left; every change applies at once. Here they are in the window's order, with what to set first.</p>
+
+<h3 id="settings-sign-in">1 · EVE sign-in</h3>
+<p><b>Optional, per character.</b> Everything works without it. Signing a character in adds:</p>
+<ul>
+<li>where it is, whether it is docked and its ship, straight from EVE;</li>
+<li>routes from the travel window sent to its autopilot in EVE;</li>
+<li>your contacts, so blues are marked in local and never flagged as danger;</li>
+<li>structure names.</li>
+</ul>
+<p><b>SIGN IN</b> opens EVE's own login page in your browser. You type your password there, never in Vigil, so Vigil never sees it. Vigil keeps only a sign-in token, in Windows Credential Manager. <b>SIGN OUT</b> removes it.</p>
+<figure><a href="img/settings-sign-in.webp"><img src="img/settings-sign-in.webp" width="591" height="197" loading="lazy" alt="Settings, EVE sign-in: Your main is signed in, the two alts each have a SIGN IN button"></a></figure>
+
+<h3 id="settings-characters">2 · Characters</h3>
+<p>Every character found in the logs. Pick your main with <b>set main</b>. The <b>TILE</b> switch hides a character's tile; the main's tile always shows, because it holds the buttons.</p>
+<figure><a href="img/settings-characters.webp"><img src="img/settings-characters.webp" width="591" height="167" loading="lazy" alt="Settings, Characters: three characters, Your main marked MAIN, each with a tile switch"></a></figure>
+
+<h3 id="settings-look">3 · Overlay look</h3>
+<ul>
+<li><b>Tiles opacity</b>, <b>Travel window opacity</b>, <b>Context window opacity:</b> how dark the background behind each one is.</li>
+<li><b>No flashing:</b> stops every blink and pulse (photosensitivity).</li>
+<li><b>Show / hide overlay:</b> the hotkey. Pick a preset, <b>Off</b>, or "Your own keys…" (Ctrl or Alt with a key, or an F key alone).</li>
+<li><b>Hide when EVE is not in front:</b> on by default.</li>
+<li><b>RESET TILE SIZES</b> and <b>RESET TO 100%</b> (the context window's text size).</li>
+</ul>
+<figure><a href="img/settings-look.webp"><img src="img/settings-look.webp" width="591" height="382" loading="lazy" alt="Settings, Overlay look: opacity sliders, No flashing, the show and hide hotkey, Hide when EVE is not in front, tile and text size resets"></a></figure>
+
+<h3 id="settings-voice">4 · Voice</h3>
+<ul>
+<li><b>Voice:</b> ARTAIUS or ODETTE. Both say the same lines; ▶ plays a sample.</li>
+<li><b>Spoken alerts:</b> each alert has a <b>MAIN</b> switch and an <b>ALTS</b> switch. An alt's alert is said as "Alt" and then the alert. By default, the main hears everything but Hold full; alts are heard only for urgent things (attack, tackle, EWAR, decloak, dock denied, out of ammo, update your fit, hostiles).</li>
+<li><b>Output device</b>, <b>Volume</b> and <b>Ear</b> (LEFT, BOTH or RIGHT): keep Vigil apart from voice comms in your headset.</li>
+</ul>
+<p>The voice button on the main tile mutes everything at once, ▶ included.</p>
+<figure><a href="img/settings-voice.webp"><img src="img/settings-voice.webp" width="591" height="952" loading="lazy" alt="Settings, Voice: ARTAIUS chosen, and the spoken alerts table with a MAIN and an ALTS switch for each alert"></a></figure>
+
+<h3 id="settings-intel">5 · Intel</h3>
+<ul>
+<li><b>Intel channels:</b> <b>+ add channel</b> lists the chats in your logs from the last 30 days. Pick your intel channels.</li>
+<li><b>Danger zone:</b> reports farther than this from all your characters stay quiet. Default 5 jumps.</li>
+<li><b>Clear words</b> (clr, clear, nv) mark a report as clear. <b>Ignore words</b> (status, ?) drop a line. <b>Silenced systems</b> are left out of reports.</li>
+</ul>
+<figure><a href="img/settings-intel.webp"><img src="img/settings-intel.webp" width="591" height="262" loading="lazy" alt="Settings, Intel: one intel channel picked, danger zone 5 jumps, the default clear and ignore words"></a></figure>
+
+<h3 id="settings-dscan">6 · D-Scan</h3>
+<p><b>Friendly tags:</b> corporation or alliance names or tickers that are never flagged as danger in local. Useful for friends you have no contacts for.</p>
+<figure><a href="img/settings-dscan.webp"><img src="img/settings-dscan.webp" width="591" height="106" loading="lazy" alt="Settings, D-Scan: one friendly tag"></a></figure>
+
+<h3 id="settings-mapper">7 · External Mapper</h3>
+<p><b>Mapper URL:</b> click <b>SET</b>, paste your chain mapper's address (your map's link on Wanderer, or your group's Pathfinder or Tripwire), then press Enter. It must start with <code>https://</code>. The <b>MAP</b> edge tab then appears on the main tile. Vigil shows this page only; it reads nothing from it.</p>
+<figure><a href="img/settings-mapper.webp"><img src="img/settings-mapper.webp" width="591" height="156" loading="lazy" alt="Settings, External Mapper: a Mapper URL is set"></a></figure>
+
+<h3 id="settings-fits">8 · Fits</h3>
+<p><b>Assumed skill level</b> (III, IV or V, default IV): used for the shield, armor and hull worked out from a copied fit. It applies to the next fit you copy.</p>
+<figure><a href="img/settings-fits.webp"><img src="img/settings-fits.webp" width="591" height="106" loading="lazy" alt="Settings, Fits: assumed skill level IV"></a></figure>
+
+<h3 id="settings-files">9 · Files and data</h3>
+<ul>
+<li><b>EVE log folder:</b> found automatically. If not, <b>CHANGE</b> and pick the folder with Chatlogs and Gamelogs. Used from the next start.</li>
+<li><b>Trip log folder</b> and <b>Exports folder:</b> where trips and exported trip reports go. <b>DEFAULT</b> goes back to the standard folder.</li>
+<li><b>CLEAR TRIP LOG:</b> deletes every trip but the one in progress, after a confirmation. It cannot be undone.</li>
+</ul>
+<figure><a href="img/settings-files.webp"><img src="img/settings-files.webp" width="591" height="228" loading="lazy" alt="Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, and CLEAR TRIP LOG"></a></figure>
+
+<h3 id="settings-about">10 · About</h3>
+<ul>
+<li><b>Version.</b></li>
+<li><b>Online features:</b> on by default. It covers every lookup Vigil makes by itself: pilots and corporations in local (ESI), kills and danger ratings (zKillboard), Thera and Turnur connections (EVE-Scout), signed-in characters' data and routes sent to EVE, and update checks. Off, Vigil works only from your logs and copies, and nothing leaves your PC: no threat levels, kills or shortcuts, local without corporations or danger, and routes not sent to EVE.</li>
+<li><b>Privacy:</b> <b>VIEW</b> shows the full privacy policy in the window.</li>
+<li><b>Discord</b>, <b>Licences and acknowledgements</b> and the <b>Fenris Creations notice</b>.</li>
+</ul>
+<figure><a href="img/settings-about.webp"><img src="img/settings-about.webp" width="591" height="344" loading="lazy" alt="Settings, About: the version, the Online features switch, Privacy, Discord, Licences and the Fenris Creations notice"></a></figure>
+</section>
+
+<!-- 7 -->
+<section class="part" id="everyday">
+<h2><span class="num">7</span>Everyday use</h2>
+
+<h3 id="context">Copy in EVE: the context window</h3>
+<p>Open the context window with button 4 on the main tile. Then, in EVE, click into a list and copy it with <kbd>Ctrl</kbd> + <kbd>A</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd>. Vigil reads the copy, shows "✓ D-SCAN READ" (or LOCAL, PROBES) for a moment, and opens the matching tab. There is nothing to paste.</p>
+<ul>
+<li>Only copies made while an EVE window is in front are read. A copy belongs to the character whose client is in front.</li>
+<li>The window shows the character who made the newest copy (before any copy: the main). When that character jumps, the window goes back to HERE, and copies from the old system turn grey.</li>
+<li>A copy made while the window is closed is still kept: open the window to see it.</li>
+<li>Each tab shows its age. <b>−</b>, <b>%</b> and <b>+</b> in the header (or <kbd>Ctrl</kbd> + mouse wheel) change the text size.</li>
+</ul>
+
+<p><b>HERE</b>: the arrival briefing, filled on every system change from the logs. The system with its class and effect, or its security and region; the <b>THREAT</b> level (QUIET, ACTIVE, DANGER or UNKNOWN) with its reasons; the corporations that killed here in the last 2 hours and the last kills; kills (zKillboard in J-space, ESI's last hour in known space); then statics, the wormhole effect, planets, and your other characters here. A click on a corporation or a kill opens zKillboard.</p>
+<figure><a href="img/context-here.webp"><img src="img/context-here.webp" width="400" height="640" loading="lazy" alt="The context window's HERE tab in J114342: a C3 Black Hole, THREAT ACTIVE with its reasons, corporations seen and last kills, kills from zKillboard, the static, the effect and the system"></a></figure>
+
+<p><b>D-SCAN</b>: copy your d-scan results. Ships on scan and other objects, the share of combat, recon, logi and hauler hulls, the <b>signals of interest</b> (interdictors, recons, logistics…), <b>field conditions</b> such as combat probes or bubbles, and an <b>assessment</b> of what the fleet looks like. It is worked out on your PC, with no network.</p>
+<figure><a href="img/context-dscan.webp"><img src="img/context-dscan.webp" width="400" height="640" loading="lazy" alt="The D-SCAN tab: 9 ships on scan, roles, signals of interest (an interdictor, strategic cruisers, a covert hunter, logistics), combat probes, and the assessment: tackle gang, threat HIGH"></a></figure>
+
+<p><b>LOCAL</b>: click into the local member list and copy it. Vigil looks the names up (ESI for corporations and alliances, zKillboard for kills) and lists the pilots most dangerous first. <b>DANGER</b> means a zKillboard danger ratio of 50% or more with at least 10 kills: kill history only. <b>WH</b> marks known wormhole groups, <b>BLUE</b> your contacts and friendly tags, <b>YOU</b> your own characters. A click on a corporation highlights its pilots; a click on a pilot opens zKillboard. Kill stats come one pilot at a time, so a big local takes a while to fill.</p>
+<p>In a wormhole, local only lists pilots who have spoken.</p>
+<figure><a href="img/context-local.webp"><img src="img/context-local.webp" width="400" height="640" loading="lazy" alt="The LOCAL tab: 11 in local, 3 dangerous, 2 in wormhole groups, 1 blue; the corporations, then each pilot with kills and danger"></a></figure>
+
+<p><b>PROBES</b>: copy your probe scanner results (signatures and anomalies). Each scanned site shows a short line: its waves, peak DPS and EHP, or what a gas or ore site holds. Click a site for its card: every wave, the triggers and the EWAR. New signatures since your last scan are marked <b>NEW</b>. Wormhole sites come from Rykki's Guide, the rest from the EVE University wiki.</p>
+<figure><a href="img/context-probes.webp"><img src="img/context-probes.webp" width="400" height="640" loading="lazy" alt="The PROBES tab: six signatures by type, new ones marked, a relic site's card open with its waves, and two anomalies"></a></figure>
+
+<p><b>INTEL</b>: reports from your intel channels within your danger zone, for all your characters. Red at 0–1 jump, amber further, green for a clear. Each report shows for 10 minutes and fades. Vigil says "Hostiles, two jumps" (or "Alt, hostiles…") once per report. The INTEL tab never opens by itself.</p>
+<figure><a href="img/context-intel.webp"><img src="img/context-intel.webp" width="400" height="640" loading="lazy" alt="The INTEL tab: a report one jump away in red, a camp three jumps away in amber, and a clear in green"></a></figure>
+
+<h3 id="fits">A fit feeds the gauge</h3>
+<p>In EVE, open your ship's fitting window and copy the fit. The context window shows "✓ FIT → CHARACTER · SHIP", and the tile shows FIT UPDATED. From then on the tile's gauge knows your shield, armor and hull and drains during a fight. The fit stays with the character until the logs show another ship type. Without one, the tile asks with <b>UPDATE FIT</b>, every minute.</p>
+
+<h3 id="share">SHARE and COPY SUMMARY</h3>
+<figure><a href="img/share.webp"><img src="img/share.webp" width="400" height="120" loading="lazy" alt="The top of the D-SCAN tab after a click on SHARE: the header says LINK COPIED; markers on 1 SHARE, 2 hide system, 3 COPY SUMMARY"></a></figure>
+<dl class="keys">
+<dt>1</dt><dd><b>SHARE</b> copies a link to this d-scan or local analysis. Paste it in an EVE channel or on Discord; anyone can open it in a browser, without Vigil.</dd>
+<dt>2</dt><dd><b>hide system</b> leaves the system out of the link.</dd>
+<dt>3</dt><dd><b>COPY SUMMARY</b> copies one line of text for chat, without the system.</dd>
+</dl>
+<p>A link carries the analysis only: never your own characters, and never who is blue. Sharing makes no network call.</p>
+
+<h3 id="travel">The travel window</h3>
+<p>Open it with button 3 on the main tile. It follows your main.</p>
+<ul>
+<li><b>J-space:</b> the chain every character grew this session, with <b>START</b> on each one's first system. Each system shows its class and effect; statics not visited yet are dashed boxes. A red badge counts kills in the last hour.</li>
+<li><b>Known space:</b> the main's region on CCP's map, dots coloured by security. <b>NPC</b>, <b>DEATHS</b> or <b>JUMPS</b> in the header draws that number for the last hour as circles. Names hide when you zoom out far; <b>FIT</b> fits the map again.</li>
+<li>Every character's trail and name. A small map in the corner shows the space your main just left.</li>
+</ul>
+<figure><a href="img/travel-jspace.webp"><img src="img/travel-jspace.webp" width="560" height="400" loading="lazy" alt="The travel window in J-space: the chain from Amamake into J114342 and on to J135100, START on each character's first system, statics not visited yet as dashed boxes, and a kills badge"></a></figure>
+<p><b>Routes (known space):</b> type a destination in the route bar, or right-click a system › Set destination (then Add waypoint). <b>SHORTEST</b> switches to <b>SAFER</b> (high sec first). The route line shows jumps and low and null sec systems.</p>
+<ul>
+<li><b>⚠ camps and fights:</b> possible gate camps and big fights on or near the route. <b>AVOID</b> routes around the camps.</li>
+<li><b>Thera and Turnur shortcuts:</b> when one saves 5 jumps or more, a line offers it with the holes, their size and hours left. <b>USE</b> takes it.</li>
+<li><b>Sent to EVE:</b> with your main signed in, each route you set goes to its autopilot in EVE. Clearing the route in Vigil does not clear EVE's: clear it in EVE too.</li>
+</ul>
+<figure><a href="img/travel-kspace.webp"><img src="img/travel-kspace.webp" width="700" height="500" loading="lazy" alt="The travel window in known space: the Black Rise region map with NPC kills as circles, the route to Dodixie with a camp warning, and a Thera shortcut offered"></a></figure>
+
+<h3 id="trip-log">The trip log</h3>
+<p>The trip log button in the travel window's header opens it. Vigil writes one trip for all your characters, as you fly. A new trip starts after an hour with no jump.</p>
+<ul>
+<li>The list shows each trip's date, times (EVE time), jumps, systems and characters.</li>
+<li><b>TIMELINE:</b> each system visit with its badges: threat, local, d-scan, signatures, fights, kills, intel. Click a row for the details. <b>MAP</b> draws the trip.</li>
+<li><b>EXPORT</b> saves a trip as one HTML file in your exports folder. "Hide my characters" replaces their names with Pilot A, B…</li>
+<li>Trips stay until you delete them: <b>DELETE</b> in the list, or Settings › Files and data › CLEAR TRIP LOG.</li>
+</ul>
+<p>A trip never holds copied text, other pilots' names (only dangerous pilots from local), or what was said in intel channels.</p>
+
+<h3 id="mapper">The External Mapper</h3>
+<p>With a Mapper URL set (Settings › External Mapper), the <b>MAP</b> tab on the main tile opens your chain mapper's page in a Vigil window. Sign in to the mapper there, as in a browser. All its tools work: paste signatures, set hole types, add notes. The header has back, reload and close. Vigil only shows the page: it reads nothing from it and sends it nothing.</p>
+</section>
+
+<!-- 8 -->
+<section class="part" id="updates">
+<h2><span class="num">8</span>Updates</h2>
+<ul>
+<li>While <b>Online features</b> is on, Vigil checks for a new version at start and every 4 hours, and downloads it in the background.</li>
+<li>Each update is signed. Vigil checks the signature before it installs anything.</li>
+<li>It installs at the next start, with a small progress bar, then Vigil opens by itself. The start-up screen says "Updated to X.Y.Z" once.</li>
+<li><b>With Online features off:</b> no check and no download. An update already downloaded still installs at the next start. To update by hand, download the new installer from GitHub Releases and run it.</li>
+</ul>
+</section>
+
+<!-- 9 -->
+<section class="part" id="privacy">
+<h2><span class="num">9</span>Privacy and safety</h2>
+<ul>
+<li>Vigil collects nothing for its author: no analytics, no telemetry, no account.</li>
+<li>Your logs, settings and trip logs stay on your PC. Copied text is never stored or sent.</li>
+<li>Online lookups go to ESI, zKillboard, EVE-Scout and GitHub (updates). Settings › About › Online features turns them all off.</li>
+<li>EVE sign-in is optional. Vigil never sees your password; its token stays in Windows Credential Manager.</li>
+<li>Releases are built by GitHub from the published code.</li>
+</ul>
+<p>The details: <a href="https://github.com/vigil-eve/vigil/blob/main/PRIVACY.md">Privacy</a>, <a href="https://github.com/vigil-eve/vigil/blob/main/CODE_SIGNING.md">Code signing policy</a>, <a href="https://github.com/vigil-eve/vigil/blob/main/SECURITY.md">Security</a> (report security problems privately).</p>
+</section>
+
+<!-- 10 -->
+<section class="part" id="troubleshooting">
+<h2><span class="num">10</span>Troubleshooting</h2>
+<dl class="trouble">
+<dt>The overlay does not show over EVE.</dt>
+<dd>EVE is in Fullscreen: switch it to Fixed Window or Windowed. Or the overlay is hidden: every client is minimized, EVE is not in front (with "Hide when EVE is not in front" on), or the hotkey hid it. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>, or your own hotkey.</dd>
+<dt>No tiles, or only "Waiting for EVE".</dt>
+<dd>Tiles show only for running clients with a character logged in. If a character is logged in and still has no tile, Vigil is probably not reading the right log folder: see the next item.</dd>
+<dt>"EVE log folder not found", or the wrong folder.</dt>
+<dd>Settings › Files and data › EVE log folder › <b>CHANGE</b>: pick the folder that holds Chatlogs and Gamelogs. A warning there tells you what is missing: without Gamelogs there are no combat, tackle or jump lines; without Chatlogs, no local or system changes. Then restart Vigil.</dd>
+<dt>Tiles never change system, or local and intel stay empty.</dt>
+<dd>EVE's chat logging is off. Turn it on in EVE's settings, and pick your intel channels in Settings › Intel.</dd>
+<dt>Nothing is spoken.</dt>
+<dd>The voice button on the main tile is off (amber). Or that alert is switched off for MAIN or ALTS in Settings › Voice. Check Output device, Volume and Ear there too. Nothing is spoken while the overlay is hidden, and intel already in the logs when Vigil starts is shown but not spoken. If the start-up screen said "Voice pack missing", install Vigil again.</dd>
+<dt>Local fills slowly.</dt>
+<dd>Vigil asks zKillboard for one pilot at a time, about two a second, as zKillboard asks. A local of 40 takes about 20 seconds; "Kill stats for N of M" shows the progress. If zKillboard asks Vigil to wait, the pilots stay "…" and fill in afterwards.</dd>
+<dt>No threat levels, kills, corporations or shortcuts.</dt>
+<dd>Online features is off (Settings › About), or the services are not reachable. "UNKNOWN" means zKillboard has not answered yet. A new kill can take up to an hour to reach the threat level: that is how long zKillboard keeps its answers.</dd>
+<dt>A copy does nothing.</dt>
+<dd>An EVE window must be in front when you copy. Click into the list in EVE first, then <kbd>Ctrl</kbd> + <kbd>A</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd>. Open the context window to see the result.</dd>
+<dt>Windows or Edge warns about the download.</dt>
+<dd>Vigil is not code-signed yet. Check that the file came from Vigil's GitHub Releases, then follow <a href="#download">Download</a>.</dd>
+</dl>
+</section>
+
+<!-- 11 -->
+<section class="part" id="uninstall">
+<h2><span class="num">11</span>Uninstall</h2>
+<ol>
+<li>Sign your characters out first (Settings › EVE sign-in › <b>SIGN OUT</b>), so their tokens leave Windows Credential Manager.</li>
+<li>Windows Settings › Apps › Installed apps › <b>Vigil</b> › Uninstall.</li>
+</ol>
+<p>Vigil's own data stays unless you delete it:</p>
+<div class="tablewrap"><table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>Settings, fits, trip logs, the mapper page's sign-in</td><td><code>%APPDATA%\app.vigil.overlay</code></td></tr>
+<tr><td>Web view cache, a downloaded update</td><td><code>%LOCALAPPDATA%\app.vigil.overlay</code></td></tr>
+<tr><td>Exported trip reports</td><td><code>Documents\Vigil\exports</code></td></tr>
+<tr><td>Sign-in tokens, if you did not sign out</td><td>Windows Credential Manager, entries named "Vigil EVE sign-in"</td></tr>
+</table></div>
+<p>To remove everything, delete those folders (paste the path in File Explorer's address bar) and those Credential Manager entries. If you picked other folders in Settings › Files and data, delete those too.</p>
+</section>
+
+<!-- 12 -->
+<section class="part" id="help">
+<h2><span class="num">12</span>Help</h2>
+<ul>
+<li><b>Discord:</b> <a href="https://discord.gg/Duzc7TpXwZ">discord.gg/Duzc7TpXwZ</a>, for tips, updates, bug reports and ideas.</li>
+<li><b>Email:</b> <a href="mailto:FlailleEVE@gmail.com">FlailleEVE@gmail.com</a>.</li>
+<li><b>Security problems:</b> please report them privately, as <a href="https://github.com/vigil-eve/vigil/blob/main/SECURITY.md">SECURITY.md</a> explains.</li>
+</ul>
+<p><a href="#top">Back to the top</a></p>
+</section>
+</main>
+
+<footer class="bottom">
+<div style="max-width:1120px;margin:0 auto;padding:28px 24px 40px;font-size:14px;color:#8a979b">
+<nav aria-label="Policies" style="display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px;font-weight:600">
+<a href="https://github.com/vigil-eve/vigil/blob/main/CODE_SIGNING.md">Code signing policy</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/PRIVACY.md">Privacy</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/SECURITY.md">Security</a>
+<a href="https://github.com/vigil-eve/vigil/blob/main/THIRD_PARTY_NOTICES.md">Licences and acknowledgements</a>
+<a href="https://github.com/vigil-eve/vigil/releases">All releases</a>
+</nav>
+<p style="margin:0 0 8px;color:#8a979b">Download Vigil only from its GitHub Releases page. Copies from anywhere else are not official.</p>
+<p style="margin:0;color:#8a979b">© 2026 Fenris Creations (formerly CCP hf.). EVE Online and all related logos are trademarks of Fenris Creations. Vigil is an independent, fan-made tool, not affiliated with or endorsed by Fenris Creations.</p>
+</div>
+</footer>
+</body>
+</html>

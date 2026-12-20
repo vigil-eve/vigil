@@ -88,7 +88,8 @@ data/rykki/                             wormhole site details from Rykki's Guide
 data/voice/                             the voice clips, Artaius and Odette (AGPL-3.0)
 data/sites/                             site guide for PROBES (EVE University wiki, CC BY-SA 4.0)
 web/                                    static pages for GitHub Pages: the home page (docs/WEBSITE.md); web/share/ shows share links;
-                                        web/assets/vigil-tiles.gif is rebuilt by npm run demo:tiles (docs/TILES_GIF.md)
+                                        web/assets/vigil-tiles.gif is rebuilt by npm run demo:tiles (docs/TILES_GIF.md);
+                                        web/guide/ is the setup guide, its pictures rebuilt by npm run demo:guide (docs/GUIDE.md)
 tests/share/                            viewer tests (npm test) and the sample links Rust writes
 PRIVACY.md                              what is sent where (also in Settings and the installer)
 CODE_SIGNING.md                         code signing policy (SignPath Foundation)

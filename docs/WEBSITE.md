@@ -1,7 +1,9 @@
 # The Vigil website
 
 The home page lives at https://vigil-eve.github.io/vigil/. It is one static file, `web/index.html`,
-with its pictures in `web/assets/`.
+with its pictures in `web/assets/`. The setup guide is at https://vigil-eve.github.io/vigil/guide/:
+`web/guide/index.html`, with its pictures in `web/guide/img/` (made by `npm run demo:guide`, see
+`docs/GUIDE.md`). The home page's GUIDE link goes there.
 
 ## How it is deployed
 
@@ -18,13 +20,14 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
 
 - **No version number on the page.** It would go stale; the Download button always goes to
   `releases/latest`.
-- **No GUIDE link yet.** The user guide will come later at `/vigil/guide/`.
+- **The guide follows a version.** It says which (0.1.3 today). After a UI change, rebuild its
+  pictures and check its text (`docs/GUIDE.md`).
 - **The hero image has text baked in** (`assets/vigil-hero.jpg`). The owner will replace it.
 
 ## What to check when the page changes
 
-- **Relative paths only**, so the page works under `/vigil/`: `assets/…`, `share/favicon.svg`,
-  `share/fonts/…`. The one full address is `og:image`, which link previews need.
+- **Relative paths only**, so the pages work under `/vigil/`: `assets/…`, `share/favicon.svg`,
+  `share/fonts/…` (from the guide: `../share/…`, `img/…`). The one full address is `og:image`, which link previews need.
 - **No outside requests:** no web fonts from another site, analytics or outside scripts. The fonts are
   the Barlow Semi Condensed files in `web/share/fonts/` (OFL). Links the user clicks (GitHub,
   Discord) are fine.
@@ -37,6 +40,6 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
   channel names.
 - **Test locally:** run `python -m http.server` from `web/`. Look at the page at desktop width and
   at about 390 px: the heading shrinks on phones, the tiles GIF plays, the fonts load, and nothing
-  overflows sideways. Check that `/share/` still opens.
-- **After the push:** the Web pages run is green, the live page shows the change, and a share link
-  still opens under `/vigil/share/`.
+  overflows sideways. Check that `/share/` and `/guide/` still open.
+- **After the push:** the Web pages run is green, the live page shows the change, `/vigil/guide/`
+  opens, and a share link still opens under `/vigil/share/`.
