@@ -5,6 +5,13 @@
 #   updater key but its token can only read the repository.
 # publish (Linux): latest.json, SHA256SUMS.txt, a build attestation for each file, the draft.
 #   Only this job can write (the release) and attest.
+# virustotal (Linux): checks the draft's installer on VirusTotal (tools/virustotal.py) and puts the
+#   result in the job summary and the draft's notes. It never blocks or publishes: the owner reads
+#   the summary and publishes by hand. Only this job sees the VT_API_KEY secret; without it the job
+#   is skipped with a notice.
+#
+# Run by hand (Actions › Release › Run workflow): only a dry run of the VirusTotal check on a file
+#   in the repo. Nothing is built or released, and no notes change.
 #
 # Third-party actions are pinned to a full commit hash; the version is in the comment.
 name: Release
@@ -12,6 +19,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Dry run of the VirusTotal check only: a file in the repo (it is shared with VirusTotal)"
+        required: true
+        default: "LICENSE"
 
 permissions: {}
 
@@ -21,6 +34,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: windows-latest
     timeout-minutes: 90
     permissions:
@@ -66,6 +80,7 @@ jobs:
           python tools/test_fixtures.py data/fixtures data/patterns/vigil_log_patterns.json
           npm test
           npx --no-install tsc --noEmit
+          python -m unittest discover -s tests/tools
 
       # Stops if a shipped crate or npm package has a licence that can't ship with AGPL-3.0.
       - name: Licences file
@@ -124,3 +139,85 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* \
             --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "Vigil $version" --notes-file "$RUNNER_TEMP/release-notes.md"
+
+  virustotal:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Is the key there?
+        id: key
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          if [ -n "$VT_API_KEY" ]; then echo "have=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "have=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::No VT_API_KEY secret: VirusTotal check skipped. Upload the installer by hand."
+          printf '## VirusTotal\n\nSkipped: no `VT_API_KEY` secret. Upload the installer by hand and put the link in the notes.\n' >> "$GITHUB_STEP_SUMMARY"
+
+      # The files as they are on the draft, not the build's copies.
+      - name: The draft's installer and SHA256SUMS.txt
+        if: steps.key.outputs.have == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/vt"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/vt" \
+            --pattern "SHA256SUMS.txt" --pattern "Vigil_*_x64-setup.exe"
+
+      - name: VirusTotal
+        if: steps.key.outputs.have == 'true'
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          exe=$(ls "$RUNNER_TEMP"/vt/Vigil_*_x64-setup.exe)
+          python3 tools/virustotal.py check "$exe" --sums "$RUNNER_TEMP/vt/SHA256SUMS.txt" \
+            --report "$RUNNER_TEMP/vt-report.json" --summary "$GITHUB_STEP_SUMMARY"
+
+      # Only a draft's notes are changed, and only their VirusTotal line.
+      - name: The draft's notes
+        if: steps.key.outputs.have == 'true'
+        run: |
+          draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+          if [ "$draft" != "true" ]; then
+            echo "::warning::$TAG is not a draft any more: its notes are left as they are."
+            exit 0
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/notes-old.md"
+          python3 tools/virustotal.py notes "$RUNNER_TEMP/vt-report.json" "$RUNNER_TEMP/notes-old.md" "$RUNNER_TEMP/notes-new.md"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes-new.md"
+
+  virustotal-dry-run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dry run
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          INPUT_PATH: ${{ inputs.path }}
+        run: |
+          file=$(realpath -e -- "$INPUT_PATH") || { echo "::error::$INPUT_PATH is not in the repo"; exit 1; }
+          case "$file" in "$GITHUB_WORKSPACE"/.git/*) echo "::error::not a file in .git"; exit 1 ;; "$GITHUB_WORKSPACE"/*) ;; *)
+            echo "::error::$INPUT_PATH is not in the repo"; exit 1 ;; esac
+          [ -f "$file" ] || { echo "::error::$INPUT_PATH is not a file"; exit 1; }
+          if [ -z "$VT_API_KEY" ]; then
+            echo "::notice::No VT_API_KEY secret: VirusTotal check skipped."
+            printf '## VirusTotal (dry run)\n\nSkipped: no `VT_API_KEY` secret.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 tools/virustotal.py check "$file" --dry-run \
+            --report "$RUNNER_TEMP/vt-report.json" --summary "$GITHUB_STEP_SUMMARY"

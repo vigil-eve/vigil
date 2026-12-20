@@ -9,6 +9,8 @@ this Releases page.
   `SHA256SUMS.txt`.
 - Build attestation, with the GitHub CLI:
   `gh attestation verify .\Vigil_{version}_x64-setup.exe --repo {repo}`
+- VirusTotal: (Owner: the Release workflow puts the report here. If it didn't, upload the installer
+  by hand and put the link here.)
 
 Until code signing starts, Windows SmartScreen may warn about an unknown publisher.
 

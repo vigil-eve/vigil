@@ -120,6 +120,23 @@ Support ticket is closed.
       (1/69: only Trapmine's low-confidence machine-learning guess "Suspicious.low.ml.score").
       Microsoft's final determination on the installer: **Not malware** (submission 2026-12-18). Both
       are in the 0.1.0 release notes.
+- [x] **VirusTotal is automatic** from 0.1.5 (owner, 2026-12-20): the Release workflow's `virustotal`
+      job (`tools/virustotal.py`) checks the draft's installer against `SHA256SUMS.txt`, uploads it
+      unless VirusTotal already knows it, waits for the analysis, and puts the result in the job
+      summary and in the draft's notes (the VirusTotal line of "Check your download" only). It never
+      blocks or publishes. The key is the `VT_API_KEY` secret (free public API), set by the owner with
+      `gh secret set VT_API_KEY --repo vigil-eve/vigil`; without it the job is skipped with a notice.
+      A dry run on a file in the repo: Actions › Release › Run workflow.
+
+**Every release, before Publish:** open the Release run's **Summary** and read the VirusTotal part:
+the count, Microsoft's verdict and every engine that flags the file.
+- ⚠ **warning** (Microsoft flags it, more than 3 engines flag it, or an engine names a threat rather
+  than a machine-learning or heuristic guess): submit the installer to Microsoft
+  (microsoft.com/wdsi/filesubmission, Software developer) before publishing, and remove the ⚠ line
+  from the notes.
+- **The job failed** (no result: refused key, network, timeout) **or was skipped:** upload the
+  installer to VirusTotal by hand, as before, and put the link in the notes' VirusTotal line.
+
 - **Note for later releases:** VirusTotal's Sigma rule "BloodHound Collection Files" matches because
   `data/wormholes/wh_groups.json` ends in `_groups.json`. It is cosmetic; consider renaming the file
   in a later version.

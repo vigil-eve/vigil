@@ -96,7 +96,8 @@ CODE_SIGNING.md                         code signing policy (SignPath Foundation
 THIRD_PARTY_LICENSES.html               every shipped crate and npm package with its licence (built by
                                         tools/build_licences.py; rebuild it after a dependency change)
 .github/workflows/release.yml           a vX.Y.Z tag on main builds a DRAFT release (tools/release.py,
-                                        .github/release-notes.md); the owner publishes it
+                                        .github/release-notes.md) and checks it on VirusTotal
+                                        (tools/virustotal.py); the owner publishes it
 .github/workflows/data-check.yml        weekly: rebuilds the two site files from their sources (tools/data_check.py);
                                         a change opens one pull request from the branch data-update
 docs/GOING_PUBLIC.md                    GitHub security settings to turn on, now and at going public

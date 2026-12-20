@@ -1,0 +1,22 @@
+{
+  "data": {
+    "id": "ZXhhbXBsZS1hbmFseXNpcy1pZA==",
+    "type": "analysis",
+    "attributes": {
+      "status": "completed",
+      "date": 1797799200,
+      "stats": {
+        "malicious": 1,
+        "suspicious": 0,
+        "undetected": 67,
+        "harmless": 0
+      }
+    }
+  },
+  "meta": {
+    "file_info": {
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "size": 9568749
+    }
+  }
+}

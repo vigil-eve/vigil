@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "type": "file",
+    "attributes": {
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "last_analysis_stats": {},
+      "last_analysis_results": {}
+    }
+  }
+}
