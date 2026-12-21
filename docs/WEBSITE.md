@@ -30,12 +30,15 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
 - **The hero image** (`assets/vigil-hero.jpg`, 1440 x 810, replaced by the owner 2026-12-20) has the
   page's heading and intro baked in, and its travel window header reads "SING LARSON". Every pilot and
   corporation name in it is invented. A new image keeps the file name; change the `<img>` width, height
-  and aspect-ratio in `index.html` to its size.
+  and aspect-ratio in `index.html` to its size, and raise the `?v=` number on `og:image` (see below).
 
 ## What to check when the page changes
 
 - **Relative paths only**, so the pages work under `/vigil/`: `assets/…`, `share/favicon.svg`,
-  `share/fonts/…` (from the guide: `../share/…`, `img/…`). The one full address is `og:image`, which link previews need.
+  `share/fonts/…` (from the guide: `../share/…`, `img/…`). The full addresses are `og:url` and `og:image`
+  (`https://eve-vigil.com/…`), which link previews need. Discord and other sites keep a preview by the
+  image's address, so `og:image` ends in `?v=N` (2 since the 2026-12-20 hero): raise it whenever the hero
+  image changes, or old previews keep the old picture.
 - **No outside requests:** no web fonts from another site, analytics or outside scripts. The fonts are
   the Barlow Semi Condensed files in `web/share/fonts/` (OFL). Links the user clicks (GitHub,
   Discord) are fine.
