@@ -25,7 +25,7 @@ https://vigil-eve.github.io/vigil/share/. That address is fixed in every install
   name that never changes (every release since 0.1.5 has it; `tools/release.py` makes it). The small
   link under the button goes to `releases/latest` for the notes and the checks. The guide's Download
   section uses the same two links.
-- **The guide follows a version.** It says which (0.1.5 today). After a UI change, rebuild its
+- **The guide follows a version.** It says which (0.1.6 today). After a UI change, rebuild its
   pictures and check its text (`docs/GUIDE.md`).
 - **The hero image** (`assets/vigil-hero.jpg`, 1440 x 810, replaced by the owner 2026-12-20) has the
   page's heading and intro baked in, and its travel window header reads "SING LARSON". Every pilot and

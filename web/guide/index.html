@@ -79,7 +79,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <div style="padding:56px 0 8px">
 <p class="kicker">SETUP GUIDE</p>
 <h1>Set up Vigil and use it every day.</h1>
-<p class="lead">From the download to your first trip. This guide follows Vigil 0.1.5. The pictures are Vigil's real windows, filled with made-up characters.</p>
+<p class="lead">From the download to your first trip. This guide follows Vigil 0.1.6. The pictures are Vigil's real windows, filled with made-up characters.</p>
 </div>
 
 <nav class="toc" aria-label="Contents">
@@ -204,7 +204,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <li><b>Name line:</b> MAIN or ALT, the character, then tags. <b>INTEL 2J</b> (amber, red at 0–1 jump, "INTEL IN SYS" in your system) when an intel report is about this character. The <b>system mood</b> from zKillboard and local: SYSTEM QUIET (green), ACTIVE (amber) or DANGER (red). Nothing while it is unknown.</li>
 <li><b>Second line:</b> the ship type; until it is known, the system.</li>
 <li><b>Status line:</b> what is happening: UNDER FIRE, SCRAMMED, POINTED, TACKLED, JAMMED, NEUTED, BUBBLED, the DPS coming in, BREAKS ~N s; then activities such as SHOOTING, REPPING, MINING, RELOADING, AUTOPILOT. Otherwise <b>CLEAR</b>.</li>
-<li><b>Gauge</b> (left): shield, armor and hull. With your fit copied, the arcs drain during a fight. Hover it for the numbers.</li>
+<li><b>Gauge</b> (left): shield, armor and hull. With your fit copied, the arcs drain during a fight. If the fit has its own shield boosters or armor repairers, Vigil assumes they run from the first hit, and the arcs refill after the fight. Hover it for the numbers.</li>
 <li><b>Effect lights:</b> warp scramble, ECM, energy neutralizer and warp bubble. Each stays lit 20 s after its last log line.</li>
 <li><b>Big word,</b> for 4 s: JUMPED (with the new system), NEW SYSTEM (wormhole, filament or clone jump), UNDOCKED, DOCKING, IN WARP, CLOAK DROPPED, OUT OF AMMO and more. <b>UPDATE FIT</b> asks you to copy your ship's fit; <b>FIT UPDATED</b> confirms it.</li>
 <li><b>Dimmed:</b> a signed-in character that is docked.</li>
@@ -351,7 +351,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <figure><a href="img/context-intel.webp"><img src="img/context-intel.webp" width="400" height="640" loading="lazy" alt="The INTEL tab: a report one jump away in red, a camp three jumps away in amber, and a clear in green"></a></figure>
 
 <h3 id="fits">A fit feeds the gauge</h3>
-<p>In EVE, open your ship's fitting window and copy the fit. The context window shows "✓ FIT → CHARACTER · SHIP", and the tile shows FIT UPDATED. From then on the tile's gauge knows your shield, armor and hull and drains during a fight. The fit stays with the character until the logs show another ship type. Without one, the tile asks with <b>UPDATE FIT</b>, every minute.</p>
+<p>In EVE, open your ship's fitting window and copy the fit. The context window shows "✓ FIT → CHARACTER · SHIP", and the tile shows FIT UPDATED. From then on the tile's gauge knows your shield, armor and hull and drains during a fight. It also knows your own reps and capacitor: the hover shows your reps' HP/s, whether your capacitor holds under the neuts you take, and the charges left in an ancillary booster or repairer. A fit copied before Vigil 0.1.6 doesn't count your own reps: copy it again. The fit stays with the character until the logs show another ship type. Without one, the tile asks with <b>UPDATE FIT</b>, every minute.</p>
 
 <h3 id="share">SHARE and COPY SUMMARY</h3>
 <figure><a href="img/share.webp"><img src="img/share.webp" width="400" height="120" loading="lazy" alt="The top of the D-SCAN tab after a click on SHARE: the header says LINK COPIED; markers on 1 SHARE, 2 hide system, 3 COPY SUMMARY"></a></figure>
