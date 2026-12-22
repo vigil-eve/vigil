@@ -57,7 +57,7 @@ guide and other third-party material below keep their own terms.
 - [Haruspex](https://github.com/mogglemoss/haruspex) by mogglemoss (Cormorant Fell): D-scan and Local
   analysis.
 - [EVEShipFit dogma engine](https://github.com/EVEShipFit/dogma-engine) by the EVEShipFit Team:
-  shield, armor and hull from a copied fit.
+  shield, armor and hull, and the local reps and capacitor, from a copied fit.
 
 **Game data.** Ship, system and map data comes from CCP's
 [Static Data Export](https://developers.eveonline.com/static-data) and EVE's public

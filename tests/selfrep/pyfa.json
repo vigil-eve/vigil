@@ -1,0 +1,325 @@
+{
+ "pyfa": "v2.71.0",
+ "skills": 5,
+ "fits": {
+  "01-incursus-dual-armor.txt": {
+   "ship": "Incursus",
+   "shield": 500.0,
+   "armor": 562.5,
+   "hull": 625.0,
+   "capacitor": 462.5,
+   "cap_recharge_s": 138.75,
+   "shield_recharge_s": 468.75,
+   "passive_shield_peak": 2.6666666666666665,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 85.9818480423742,
+   "cap_stable": false,
+   "cap_state": 22.944,
+   "modules": [
+    {
+     "module": "Small Armor Repairer II",
+     "cycle_s": 3.8249999999999997,
+     "cap_per_cycle": 40.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 164.44028438104064
+    },
+    {
+     "module": "Small Armor Repairer II",
+     "cycle_s": 3.8249999999999997,
+     "cap_per_cycle": 40.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 164.44028438104064
+    }
+   ]
+  },
+  "02-merlin-shield-booster.txt": {
+   "ship": "Merlin",
+   "shield": 625.0,
+   "armor": 437.5,
+   "hull": 500.0,
+   "capacitor": 437.5,
+   "cap_recharge_s": 131.25,
+   "shield_recharge_s": 468.75,
+   "passive_shield_peak": 3.333333333333333,
+   "shield_rep_hp_s": 32.94117647058823,
+   "armor_rep_hp_s": 0,
+   "cap_stable": false,
+   "cap_state": 47.652,
+   "modules": [
+    {
+     "module": "Small Shield Booster II",
+     "cycle_s": 1.4449999999999998,
+     "cap_per_cycle": 18.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 47.599999999999994
+    }
+   ]
+  },
+  "03-myrmidon-dual-armor.txt": {
+   "ship": "Myrmidon",
+   "shield": 4375.0,
+   "armor": 5625.0,
+   "hull": 5937.5,
+   "capacitor": 4406.25,
+   "cap_recharge_s": 435.00000000000006,
+   "shield_recharge_s": 1050.0,
+   "passive_shield_peak": 10.416666666666668,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 197.98498068566667,
+   "cap_stable": false,
+   "cap_state": 151.2,
+   "modules": [
+    {
+     "module": "Medium Armor Repairer II",
+     "cycle_s": 7.200000000000001,
+     "cap_per_cycle": 160.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 712.7459304684002
+    },
+    {
+     "module": "Medium Armor Repairer II",
+     "cycle_s": 7.200000000000001,
+     "cap_per_cycle": 160.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 712.7459304684002
+    }
+   ]
+  },
+  "04-cyclone-shield-booster.txt": {
+   "ship": "Cyclone",
+   "shield": 6562.5,
+   "armor": 4687.5,
+   "hull": 4687.5,
+   "capacitor": 3625.0,
+   "cap_recharge_s": 435.00000000000006,
+   "shield_recharge_s": 1050.0,
+   "passive_shield_peak": 15.625000000000002,
+   "shield_rep_hp_s": 178.58823529411768,
+   "armor_rep_hp_s": 0,
+   "cap_stable": false,
+   "cap_state": 86.67,
+   "modules": [
+    {
+     "module": "Large Shield Booster II",
+     "cycle_s": 2.8899999999999997,
+     "cap_per_cycle": 144.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 516.12
+    }
+   ]
+  },
+  "05-hawk-asb.txt": {
+   "ship": "Hawk",
+   "shield": 1545.671875,
+   "armor": 483.75,
+   "hull": 632.5,
+   "capacitor": 406.3,
+   "cap_recharge_s": 140.625,
+   "shield_recharge_s": 468.75,
+   "passive_shield_peak": 8.243583333333333,
+   "shield_rep_hp_s": 66.91666666666667,
+   "armor_rep_hp_s": 0,
+   "cap_stable": true,
+   "cap_state": 26.710149025102602,
+   "modules": [
+    {
+     "module": "Medium Ancillary Shield Booster",
+     "cycle_s": 3.0,
+     "cap_per_cycle": 0.0,
+     "reload_s": 60.0,
+     "charges_per_load": 9,
+     "amount": 200.75
+    }
+   ]
+  },
+  "06-myrmidon-aar-cap-booster.txt": {
+   "ship": "Myrmidon",
+   "shield": 4375.0,
+   "armor": 5625.0,
+   "hull": 5937.5,
+   "capacitor": 4406.25,
+   "cap_recharge_s": 543.75,
+   "shield_recharge_s": 1050.0,
+   "passive_shield_peak": 10.416666666666668,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 266.0423177963646,
+   "cap_stable": false,
+   "cap_state": 640.8,
+   "modules": [
+    {
+     "module": "Medium Ancillary Armor Repairer",
+     "cycle_s": 7.200000000000001,
+     "cap_per_cycle": 160.0,
+     "reload_s": 60.0,
+     "charges_per_load": 32,
+     "amount": 400.9195858884751
+    },
+    {
+     "module": "Medium Armor Repairer II",
+     "cycle_s": 7.200000000000001,
+     "cap_per_cycle": 160.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 712.7459304684002
+    },
+    {
+     "module": "Medium Capacitor Booster II",
+     "cycle_s": 12.0,
+     "cap_per_cycle": -400.0,
+     "reload_s": 10.0,
+     "charges_per_load": 3,
+     "cap_per_charge": 400.0
+    }
+   ]
+  },
+  "07-hyperion-dual-armor.txt": {
+   "ship": "Hyperion",
+   "shield": 10312.5,
+   "armor": 11000.0,
+   "hull": 11687.5,
+   "capacitor": 9000.0,
+   "cap_recharge_s": 192.29921280000008,
+   "shield_recharge_s": 1875.0,
+   "passive_shield_peak": 13.75,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 258.6222222222222,
+   "cap_stable": true,
+   "cap_state": 66.07135723499313,
+   "modules": [
+    {
+     "module": "Large Armor Repairer II",
+     "cycle_s": 11.25,
+     "cap_per_cycle": 400.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 1454.75
+    },
+    {
+     "module": "Large Armor Repairer II",
+     "cycle_s": 11.25,
+     "cap_per_cycle": 400.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 1454.75
+    }
+   ]
+  },
+  "08-maelstrom-shield-booster.txt": {
+   "ship": "Maelstrom",
+   "shield": 11550.0,
+   "armor": 10312.5,
+   "hull": 9625.0,
+   "capacitor": 7875.0,
+   "cap_recharge_s": 317.3220000000001,
+   "shield_recharge_s": 1715.625,
+   "passive_shield_peak": 16.830601092896174,
+   "shield_rep_hp_s": 331.2,
+   "armor_rep_hp_s": 0,
+   "cap_stable": true,
+   "cap_state": 67.04635875672966,
+   "modules": [
+    {
+     "module": "X-Large Shield Booster II",
+     "cycle_s": 4.25,
+     "cap_per_cycle": 360.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 1407.6
+    },
+    {
+     "module": "Heavy Capacitor Booster II",
+     "cycle_s": 12.0,
+     "cap_per_cycle": -800.0,
+     "reload_s": 10.0,
+     "charges_per_load": 6,
+     "cap_per_charge": 800.0
+    }
+   ]
+  },
+  "09-kronos-no-bastion.txt": {
+   "ship": "Kronos",
+   "shield": 9125.0,
+   "armor": 10625.0,
+   "hull": 11125.0,
+   "capacitor": 12031.25,
+   "cap_recharge_s": 504.0000000000001,
+   "shield_recharge_s": 1704.0,
+   "passive_shield_peak": 13.387617370892018,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 292.3382833440723,
+   "cap_stable": false,
+   "cap_state": 281.25,
+   "modules": [
+    {
+     "module": "Large Armor Repairer II",
+     "cycle_s": 11.25,
+     "cap_per_cycle": 400.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 1644.4028438104067
+    },
+    {
+     "module": "Large Armor Repairer II",
+     "cycle_s": 11.25,
+     "cap_per_cycle": 400.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 1644.4028438104067
+    }
+   ]
+  },
+  "10-tristan-mixed.txt": {
+   "ship": "Tristan",
+   "shield": 437.5,
+   "armor": 562.5,
+   "hull": 687.5,
+   "capacitor": 437.5,
+   "cap_recharge_s": 131.25,
+   "shield_recharge_s": 468.75,
+   "passive_shield_peak": 2.333333333333333,
+   "shield_rep_hp_s": 17.5,
+   "armor_rep_hp_s": 23.51111111111111,
+   "cap_stable": false,
+   "cap_state": 31.5,
+   "modules": [
+    {
+     "module": "Small Armor Repairer II",
+     "cycle_s": 4.5,
+     "cap_per_cycle": 40.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 105.8
+    },
+    {
+     "module": "Small Shield Booster II",
+     "cycle_s": 2.0,
+     "cap_per_cycle": 18.0,
+     "reload_s": 10.0,
+     "charges_per_load": 0,
+     "amount": 35.0
+    }
+   ]
+  },
+  "11-rifter-no-reps.txt": {
+   "ship": "Rifter",
+   "shield": 562.5,
+   "armor": 1509.375,
+   "hull": 437.5,
+   "capacitor": 312.5,
+   "cap_recharge_s": 93.75,
+   "shield_recharge_s": 468.75,
+   "passive_shield_peak": 3.0,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 0,
+   "cap_stable": true,
+   "cap_state": 89.29695867032264,
+   "modules": []
+  }
+ }
+}

@@ -77,15 +77,39 @@ export function combatTip(s: TileState, f: FitStats | null): string {
     `Taken this fight: ${n(c.taken)}`,
   ];
   if (c.neut_in >= 0.5) {
-    const cap = f && f.capacitor > 0 ? ` · cap empty ~${Math.max(1, Math.round(f.capacitor / c.neut_in))} s from full` : "";
+    // With local reps the capacitor gets its own line below (the model's).
+    const cap = f && f.capacitor > 0 && !c.self_rep ? ` · cap empty ~${Math.max(1, Math.round(f.capacitor / c.neut_in))} s from full` : "";
     lines.push(`Neuted ${n(c.neut_in)} GJ/s${cap}`);
+  }
+  const own = c.self_rep;
+  if (own) {
+    lines.push(`Own reps: ${repsText(own.reps)}`);
+    const cap = `Cap ${Math.round(own.cap * 100)}%`;
+    lines.push(own.cap_empty_in != null ? `${cap} · empty in ~${Math.max(1, Math.round(own.cap_empty_in))} s at this rate` : `${cap} · stable at this rate`);
+    for (const ch of own.charges) {
+      const state = ch.reloading != null ? `reloading, ${Math.max(1, Math.round(ch.reloading))} s` : `${ch.loaded} cycles loaded`;
+      lines.push(`${ch.module}: ${state}, ${ch.cargo} in cargo${ch.assumed ? ` (assumed: a full load of ${ch.charge})` : ""}`);
+    }
   }
   if (c.hp) {
     lines.push(`Left (estimate): shield ${n(c.hp[0])} · armor ${n(c.hp[1])} · hull ${n(c.hp[2])}`);
     lines.push(c.breaks_in != null ? `Breaks in ~${Math.max(1, Math.round(c.breaks_in))} s at this rate` : "Not losing HP at this rate");
-    lines.push("Worst case: your own reps and shield regen are not in the logs.");
+    lines.push(estimateNote(f));
   }
   return lines.join("\n");
+}
+
+/** "shield 33 · armor 86 HP/s", leaving out a layer with no rep. */
+function repsText(r: [number, number]): string {
+  const parts = [r[0] > 0 ? `shield ${n(r[0])}` : "", r[1] > 0 ? `armor ${n(r[1])}` : ""].filter(Boolean);
+  return parts.length ? `${parts.join(" · ")} HP/s` : "none running now";
+}
+
+/** What the HP estimate assumes, for the fit the tile has. */
+export function estimateNote(f: FitStats | null): string {
+  if (f?.tank && f.tank.reps.length) return "Estimate: your reps are assumed running from the first hit; heat, implants and boosters not counted.";
+  if (f && !f.tank) return "Worst case: your own reps are not counted. Copy the fit again to count them.";
+  return "Estimate: no local reps in this fit; shield regen, heat, implants and boosters not counted.";
 }
 
 /** The gauge's hover text: the fit's numbers, or how to give it one. */
@@ -94,8 +118,18 @@ export function fitTip(f: FitStats | null): string {
   return (
     `${f.ship}: shield ${n(f.shield)} · armor ${n(f.armor)} · hull ${n(f.hull)} HP\n` +
     `EHP ${n(f.ehp)} (shield ${n(f.shield_ehp)} · armor ${n(f.armor_ehp)} · hull ${n(f.hull_ehp)}), even damage\n` +
+    ownRepsLine(f) +
     `Estimate at full health: all skills ${["0", "I", "II", "III", "IV", "V"][f.skills] ?? f.skills}, no implants, boosters or fleet bonuses (EVEShipFit)`
   );
+}
+
+/** The fit's own reps with all of them running, when it has any. */
+function ownRepsLine(f: FitStats): string {
+  const reps = f.tank?.reps ?? [];
+  if (!reps.length) return "";
+  const r: [number, number] = [0, 0];
+  for (const m of reps) r[Math.min(1, m.layer)] += m.amount / m.cycle;
+  return `Own reps: ${repsText(r)}, assumed running from the first hit\n`;
 }
 
 /** How long a fit word shows (as the logs' words), and how often UPDATE FIT comes back. */
@@ -265,8 +299,9 @@ export class TileView {
       el.style.zoom = String(m.scale);
     }
 
-    // The arcs drain during a fight when the fit is known (worst case: own reps not logged).
-    const left = s.combat?.hp;
+    // The arcs drain during a fight when the fit is known, and refill after it with the ship's
+    // own reps (crates/rules/src/selfrep.rs).
+    const left = s.hp ?? s.combat?.hp;
     const f = m.fit;
     const frac: [number, number, number] =
       left && f ? [left[0] / (f.shield || 1), left[1] / (f.armor || 1), left[2] / (f.hull || 1)] : [1, 1, 1];

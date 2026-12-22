@@ -4,11 +4,14 @@
 //!
 //! The logs give damage after resists, so it comes straight off the layers' raw HP: shield
 //! first, then armor, then hull. Remote reps go back on the layer the line names. The pilot's
-//! own reps, passive shield regen and overheating are not logged, so the estimate is the
-//! worst case. Everything resets when a fight ends or a new one starts.
+//! own reps and passive shield regen are not logged: when the fit has local reps they are
+//! assumed running from the first hit (selfrep.rs, owner 2026-12-21); a fit without them keeps
+//! the worst case. Everything resets when a fight ends and nothing is left to refill.
 
 use serde::Serialize;
 use std::collections::VecDeque;
+
+use crate::selfrep::{ChargesLeft, LocalTank, SelfRep};
 
 type Ms = i64;
 
@@ -21,6 +24,8 @@ pub enum Flow {
     DamageOut,
     RepsIn,
     NeutIn,
+    /// Remote capacitor received (only the self repair model uses it).
+    CapIn,
 }
 
 /// A ship layer, for remote reps.
@@ -29,6 +34,21 @@ pub enum Layer {
     Shield = 0,
     Armor = 1,
     Hull = 2,
+}
+
+/// The ship's own reps in the hover, when its fit has local reps.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SelfRepState {
+    /// Shield and armor HP/s the local reps give now.
+    pub reps: [f64; 2],
+    /// Shield and armor HP/s with every local rep running (the fit's numbers).
+    pub fitted: [f64; 2],
+    /// Capacitor left (0 to 1).
+    pub cap: f64,
+    /// Seconds until the capacitor is empty at the current neut; none: it holds.
+    pub cap_empty_in: Option<f64>,
+    /// Charges left in the modules that use them.
+    pub charges: Vec<ChargesLeft>,
 }
 
 /// What the tile shows during a fight.
@@ -46,9 +66,11 @@ pub struct CombatState {
     pub taken: f64,
     /// Shield, armor and hull left (HP), when the fit is known.
     pub hp: Option<[f64; 3]>,
-    /// Seconds until the hull is gone at the current rates (taken minus remote reps), when the
-    /// fit is known and the ship is losing HP.
+    /// Seconds until the hull is gone at the current rates (taken minus remote and own reps),
+    /// when the fit is known and the ship is losing HP.
     pub breaks_in: Option<f64>,
+    /// The ship's own reps, when its fit has any.
+    pub self_rep: Option<SelfRepState>,
 }
 
 #[derive(Debug, Default)]
@@ -60,25 +82,55 @@ pub struct Combat {
     /// Full shield, armor and hull, from the fit.
     max: Option<[f64; 3]>,
     left: [f64; 3],
+    /// The fit's own reps (none: no fit, or no local reps).
+    selfrep: Option<SelfRep>,
 }
 
 impl Combat {
     /// The ship's full shield, armor and hull (none: no fit known). A new fit fills them.
     pub fn set_max(&mut self, max: Option<[f64; 3]>) {
-        if max != self.max {
+        self.set_fit(max, None);
+    }
+
+    /// The ship's full shield, armor and hull and its local tank (none: no fit, or a fit
+    /// copied before Vigil kept it). A new fit fills the layers.
+    pub fn set_fit(&mut self, max: Option<[f64; 3]>, tank: Option<&LocalTank>) {
+        let tank = tank.filter(|t| max.is_some() && !t.reps.is_empty());
+        if max != self.max || tank != self.selfrep.as_ref().map(SelfRep::tank) {
             self.max = max;
             self.left = max.unwrap_or_default();
+            self.selfrep = tank.cloned().map(SelfRep::new);
         }
     }
 
-    /// Starts afresh when `fight` is not the fight these numbers belong to.
+    /// The model is running (in a fight, or refilling after one).
+    fn refilling(&self) -> bool {
+        self.selfrep.as_ref().is_some_and(SelfRep::active)
+    }
+
+    /// Starts afresh when `fight` is not the fight these numbers belong to. Layers still
+    /// refilling from the last fight carry over (owner, 2026-12-21).
     fn follow(&mut self, fight: Option<Ms>) {
         if fight != self.fight {
             self.fight = fight;
             self.flows.clear();
             self.taken = 0.0;
-            self.left = self.max.unwrap_or_default();
+            if !self.refilling() {
+                self.left = self.max.unwrap_or_default();
+            }
         }
+    }
+
+    /// Moves the self repair model to `t`.
+    fn catch_up(&mut self, t: Ms, in_fight: bool) {
+        if let (Some(s), Some(max)) = (&mut self.selfrep, self.max) {
+            s.advance(t, in_fight, &mut self.left, max);
+        }
+    }
+
+    /// The clock moved to `now` (every poll). `in_fight`: a fight is on.
+    pub fn tick(&mut self, now: Ms, in_fight: bool) {
+        self.catch_up(now, in_fight);
     }
 
     /// One line's amount. `fight` is the current fight's start (none: not in a fight).
@@ -87,7 +139,12 @@ impl Combat {
         if fight.is_none() || !(amount >= 0.0) {
             return;
         }
-        self.flows.push_back((t, flow, amount));
+        if self.refilling() {
+            self.catch_up(t, true);
+        }
+        if flow != Flow::CapIn {
+            self.flows.push_back((t, flow, amount));
+        }
         while self.flows.front().is_some_and(|f| t - f.0 >= WINDOW) {
             self.flows.pop_front();
         }
@@ -101,16 +158,73 @@ impl Combat {
                         *left -= off;
                         rest -= off;
                     }
+                    if let Some(s) = &mut self.selfrep {
+                        s.start(t);
+                        s.advance(t, true, &mut self.left, max);
+                    }
                 }
                 Flow::RepsIn => {
                     let i = layer.unwrap_or(Layer::Shield) as usize;
                     self.left[i] = (self.left[i] + amount).min(max[i]);
                 }
-                _ => {}
+                Flow::NeutIn => {
+                    if let Some(s) = self.selfrep.as_mut().filter(|s| s.active()) {
+                        s.neut(amount);
+                    }
+                }
+                Flow::CapIn => {
+                    if let Some(s) = self.selfrep.as_mut().filter(|s| s.active()) {
+                        s.cap_in(amount);
+                    }
+                }
+                Flow::DamageOut => {}
             }
         } else if flow == Flow::DamageIn {
             self.taken += amount;
         }
+    }
+
+    /// A module could not start: the log says the capacitor has `have` GJ.
+    pub fn cap_seen(&mut self, t: Ms, have: f64) {
+        if self.refilling() {
+            self.catch_up(t, true);
+            if let Some(s) = &mut self.selfrep {
+                s.cap_seen(have);
+            }
+        }
+    }
+
+    /// The log shows `module` reloading at `t` for `seconds`.
+    pub fn reloading(&mut self, t: Ms, module: &str, seconds: f64) {
+        if self.refilling() {
+            self.catch_up(t, true);
+            if let Some(s) = &mut self.selfrep {
+                s.reloading(module, t, seconds);
+            }
+        }
+    }
+
+    /// The log shows `module` out of charges.
+    pub fn out_of_charges(&mut self, module: &str) {
+        if let Some(s) = self.selfrep.as_mut().filter(|s| s.active()) {
+            s.out_of_charges(module);
+        }
+    }
+
+    /// Shield, armor and hull while the layers refill after a fight (none: at rest, full).
+    pub fn refill(&self) -> Option<[f64; 3]> {
+        self.refilling().then_some(self.left)
+    }
+
+    fn self_rep_state(&self, neut: f64) -> Option<SelfRepState> {
+        let s = self.selfrep.as_ref()?;
+        Some(SelfRepState {
+            reps: s.rates(),
+            fitted: s.tank().rep_rates(),
+            cap: if s.tank().capacitor > 0.0 { (s.cap() / s.tank().capacitor).clamp(0.0, 1.0) } else { 0.0 },
+            cap_empty_in: s.cap_empty_in(neut),
+            charges: s.charges(),
+        })
     }
 
     /// The numbers at `now`, for the fight that started at `fight` (none once it ended).
@@ -119,13 +233,9 @@ impl Combat {
         if self.fight != Some(start) {
             // Nothing logged with amounts in this fight yet (only tackle, say).
             return Some(CombatState {
-                dps_in: 0.0,
-                dps_out: 0.0,
-                reps_in: 0.0,
-                neut_in: 0.0,
-                taken: 0.0,
-                hp: self.max,
-                breaks_in: None,
+                hp: self.max.map(|m| if self.refilling() { self.left } else { m }),
+                self_rep: self.self_rep_state(0.0),
+                ..CombatState::default()
             });
         }
         // Log times are whole seconds: early in a fight, divide by the time it has lasted.
@@ -133,18 +243,21 @@ impl Combat {
         let rate = |flow: Flow| {
             self.flows.iter().filter(|f| f.1 == flow && now - f.0 < WINDOW).map(|f| f.2).sum::<f64>() / span
         };
-        let (dps_in, reps_in) = (rate(Flow::DamageIn), rate(Flow::RepsIn));
+        let (dps_in, reps_in, neut_in) = (rate(Flow::DamageIn), rate(Flow::RepsIn), rate(Flow::NeutIn));
         let hp = self.max.map(|_| self.left);
-        let losing = dps_in - reps_in;
+        let self_rep = self.self_rep_state(neut_in);
+        let own = self_rep.as_ref().map_or(0.0, |s| s.reps[0] + s.reps[1]);
+        let losing = dps_in - reps_in - own;
         let breaks_in = hp.filter(|_| losing > 0.0).map(|hp| hp.iter().sum::<f64>() / losing);
         Some(CombatState {
             dps_in,
             dps_out: rate(Flow::DamageOut),
             reps_in,
-            neut_in: rate(Flow::NeutIn),
+            neut_in,
             taken: self.taken,
             hp,
             breaks_in,
+            self_rep,
         })
     }
 }

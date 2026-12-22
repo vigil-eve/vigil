@@ -76,6 +76,7 @@ fn blank_tile(character: &str) -> TileState {
         word: None,
         ship: None,
         combat: None,
+        hp: None,
         activity: Vec::new(),
     }
 }
@@ -108,9 +109,10 @@ impl Engine {
 
     /// One poll: read new lines, apply the rules, and return a tile per running client (or
     /// per character in the logs) with what is new.
-    /// Each character's full shield, armor and hull from its fit, for the combat estimate.
+    /// Each character's full shield, armor and hull and its own tank from its fit, for the
+    /// combat estimate.
     pub fn set_fits(&mut self, fits: &Fits) {
-        self.rules.set_hp_all(|name| fits.by_character.get(name).map(|f| [f.shield, f.armor, f.hull]));
+        self.rules.set_fit_all(|name| fits.by_character.get(name).map(|f| ([f.shield, f.armor, f.hull], f.tank.as_ref())));
     }
 
     pub fn step(&mut self, now: SystemTime, clients: &Clients) -> Update {

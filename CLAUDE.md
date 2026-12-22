@@ -91,6 +91,7 @@ web/                                    static pages for GitHub Pages: the home 
                                         web/assets/vigil-tiles.gif is rebuilt by npm run demo:tiles (docs/TILES_GIF.md);
                                         web/guide/ is the setup guide, its pictures rebuilt by npm run demo:guide (docs/GUIDE.md)
 tests/share/                            viewer tests (npm test) and the sample links Rust writes
+tests/selfrep/                          self repair test fits and pyfa's numbers for them (tools/selfrep_pyfa.py)
 PRIVACY.md                              what is sent where (also in Settings and the installer)
 CODE_SIGNING.md                         code signing policy (SignPath Foundation)
 THIRD_PARTY_LICENSES.html               every shipped crate and npm package with its licence (built by

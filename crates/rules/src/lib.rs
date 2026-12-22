@@ -20,9 +20,11 @@
 mod activity;
 mod combat;
 mod dedupe;
+mod selfrep;
 
 pub use activity::{Act, ActivityState};
-pub use combat::CombatState;
+pub use combat::{CombatState, SelfRepState};
+pub use selfrep::{CapBooster, Charges, ChargesLeft, LocalRep, LocalTank};
 pub use dedupe::Deduper;
 use activity::Activity;
 use combat::{Combat, Flow, Layer};
@@ -230,6 +232,9 @@ pub struct TileState {
     pub ship: Option<String>,
     /// Damage, reps and neut rates during a fight, and the HP left when the fit is known.
     pub combat: Option<CombatState>,
+    /// Shield, armor and hull left when the fit is known: in a fight, and after one while the
+    /// ship's own reps and shield regen refill it (none: full).
+    pub hp: Option<[f64; 3]>,
     /// What the ship is doing (mining, shooting, ...), in status line order.
     pub activity: Vec<ActivityState>,
 }
@@ -395,6 +400,11 @@ impl Rules {
     pub fn tick(&mut self, now: SystemTime) {
         self.clock = self.clock.max(system_ms(now));
         let clock = self.clock;
+        let fight_end = self.fight_end;
+        for c in self.chars.values_mut() {
+            let in_fight = c.last_threat.is_some_and(|t| clock - t < fight_end);
+            c.combat.tick(clock, in_fight);
+        }
         let names: Vec<String> = self.chars.keys().cloned().collect();
         for name in names {
             let due = self.chars[&name].pending_local.as_ref().is_some_and(|p| clock >= p.decide_at);
@@ -489,7 +499,12 @@ impl Rules {
                 self.word(&name, live, Word::CloakDropped, object.clone(), true);
                 self.say_spaced(&name, t, live, CalloutKind::Decloaked, object);
             }
-            "no_ammo" => self.word(&name, live, Word::OutOfAmmo, group(m, &["module"]), true),
+            "no_ammo" => {
+                if let Some(module) = m.groups.get("module") {
+                    self.chars.get_mut(&name).unwrap().combat.out_of_charges(module);
+                }
+                self.word(&name, live, Word::OutOfAmmo, group(m, &["module"]), true)
+            }
             "dock_denied" => self.word(&name, live, Word::DockDenied, None, true),
             "docking" => self.word(&name, live, Word::Docking, None, false),
             "undock" => {
@@ -526,6 +541,13 @@ impl Rules {
                 c.last_clone = later(c.last_clone, t);
             }
             "fleet_boss" => self.word(&name, live, Word::FleetBoss, None, false),
+            // Remote capacitor received, and the lines that correct the self repair model.
+            "cap_chain" if m.groups.get("dir").is_some_and(|d| d == "by") => self.flow(&name, t, m, Flow::CapIn, None),
+            "cap_low" => {
+                if let Some(have) = m.groups.get("have").and_then(|x| combat::amount(x)) {
+                    self.chars.get_mut(&name).unwrap().combat.cap_seen(t, have);
+                }
+            }
             _ => {}
         }
     }
@@ -541,6 +563,22 @@ impl Rules {
     pub fn set_hp_all(&mut self, max: impl Fn(&str) -> Option<[f64; 3]>) {
         for (name, c) in &mut self.chars {
             c.combat.set_max(max(name));
+        }
+    }
+
+    /// A character's full shield, armor and hull and its fit's local tank (none: no fit; no
+    /// tank: a fit without local reps, or copied before Vigil kept them).
+    pub fn set_fit(&mut self, character: &str, max: Option<[f64; 3]>, tank: Option<&LocalTank>) {
+        if let Some(c) = self.chars.get_mut(character) {
+            c.combat.set_fit(max, tank);
+        }
+    }
+
+    /// [`Rules::set_fit`] for every character.
+    pub fn set_fit_all<'a>(&mut self, fit: impl Fn(&str) -> Option<([f64; 3], Option<&'a LocalTank>)>) {
+        for (name, c) in &mut self.chars {
+            let f = fit(name);
+            c.combat.set_fit(f.map(|f| f.0), f.and_then(|f| f.1));
         }
     }
 
@@ -592,6 +630,7 @@ impl Rules {
         let red = c.last_hit.is_some_and(|t| now - t < self.red_hold);
         let orange = lights.any() || c.orange_until.is_some_and(|t| now < t);
         let in_fight = c.last_threat.is_some_and(|t| now - t < self.fight_end);
+        let combat = if in_fight { c.combat.state(c.fight_start, now) } else { None };
         Some(TileState {
             character: character.to_owned(),
             character_id: c.character_id.clone(),
@@ -608,7 +647,8 @@ impl Rules {
             system: c.system.clone(),
             word: c.word.as_ref().filter(|w| now < w.2).map(|w| (w.0, w.1.clone())),
             ship: c.ship.as_ref().map(|(s, _)| s.clone()),
-            combat: if in_fight { c.combat.state(c.fight_start, now) } else { None },
+            combat: combat.clone(),
+            hp: combat.and_then(|x| x.hp).or_else(|| c.combat.refill()),
             activity: c.activity.state(now),
         })
     }
@@ -655,6 +695,9 @@ impl Rules {
             "reload" => {
                 if let Some(s) = m.groups.get("seconds").and_then(|x| combat::amount(x)) {
                     a.reload(t, s);
+                    if let Some(module) = m.groups.get("module") {
+                        c.combat.reloading(t, module, s);
+                    }
                 }
             }
             "autopilot" if m.groups.get("action").is_some_and(|x| x == "disabled") => a.stop(Act::Autopilot),

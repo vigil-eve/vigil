@@ -23,6 +23,9 @@ export interface TileState {
   ship: string | null;
   /** During a fight: rates over the last 10 s, and the HP left when the fit is known. */
   combat: CombatState | null;
+  /** Shield, armor and hull left when the fit is known: in a fight, and after it while the
+   *  ship's own reps refill it; null: full. */
+  hp: [number, number, number] | null;
   /** What the ship is doing, in status line order (crates/rules/src/activity.rs). */
   activity: ActivityState[];
 }
@@ -48,6 +51,37 @@ export interface CombatState {
   hp: [number, number, number] | null;
   /** Seconds until the hull is gone at the current rates. */
   breaks_in: number | null;
+  /** The ship's own reps (crates/rules/src/selfrep.rs), when its fit has any. */
+  self_rep: SelfRepState | null;
+}
+
+export interface SelfRepState {
+  /** Shield and armor HP/s the local reps give now, and with all of them running. */
+  reps: [number, number];
+  fitted: [number, number];
+  /** Capacitor left, 0 to 1. */
+  cap: number;
+  /** Seconds until the capacitor is empty at the current neut; null: it holds. */
+  cap_empty_in: number | null;
+  charges: ChargesLeft[];
+}
+
+export interface ChargesLeft {
+  module: string;
+  charge: string;
+  /** Cycles left in the module and in the cargo hold. */
+  loaded: number;
+  cargo: number;
+  /** Seconds left reloading. */
+  reloading: number | null;
+  /** The copied fit named no charge: a full load was assumed. */
+  assumed: boolean;
+}
+
+/** The fit's own tank, as saved (only what the overlay reads). */
+export interface LocalTank {
+  reps: { module: string; layer: number; amount: number; cycle: number }[];
+  capacitor: number;
 }
 
 /** A copied fit, worked out by EVEShipFit's dogma engine (src-tauri/src/fits.rs). */
@@ -66,6 +100,8 @@ export interface FitStats {
   capacitor: number;
   cap_recharge: number;
   skills: number;
+  /** null/missing: a fit saved before Vigil kept its own tank (copy it again). */
+  tank?: LocalTank | null;
   at: number;
 }
 

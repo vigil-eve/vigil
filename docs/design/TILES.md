@@ -134,13 +134,82 @@ Decided 2026-12-10. The gauge is open to the right, turned 90° CCW (owner, 2026
   drain counted). They reset when the fight ends.
 - **Drain** (only when a fit is known): the arcs drain shield, then armor, then hull. Remote reps
   refill the layer the log names. Each arc empties from the same end as before, just turned:
-  it now shrinks from its upper-right end, around the left, toward its lower-right end. A layer turns orange below 50% and red below 25%. It is the
-  worst case: the pilot's own reps and regen are not in the logs.
+  it now shrinks from its upper-right end, around the left, toward its lower-right end. A layer turns orange below 50% and red below 25%. A fit
+  with local shield or armor reps has them assumed running from the first hit (see "Self repair"
+  below); a fit without them is the worst case, as before.
 - **Hover**:
-  - in a fight: the rates, damage taken, cap empty time from full, HP left and time to break;
+  - in a fight: the rates, damage taken, cap empty time from full, HP left and time to break; with
+    local reps also their HP/s now, the capacitor and charges left (see "Self repair");
   - always: the fit's shield, armor and hull HP and EHP, at the assumed skill level
     (Settings › Fits, default IV).
 - There is **no voice callout** for the tank breaking.
+
+## Self repair
+Owner's rule (2026-12-21): a ship fitted with local shield or armor reps has them running from the
+first incoming damage, and the shield and armor arcs follow. Ships with no local reps keep the
+worst-case numbers exactly as before. Built in crates/rules/src/selfrep.rs.
+
+**What the logs give (checked against the fixtures, the patterns file and 2,309 real game logs,
+counts only):** no line ever shows the pilot's own rep cycles. Three lines Vigil already reads
+correct the model when they come:
+- "*module* requires N units of charge. The capacitor has only M units": the cap is at M now.
+- "Loading the *charge* into the *module*; this will take approximately N seconds": that module is
+  reloading (seen, not guessed).
+- "*module* has run out of charges".
+Remote capacitor received ("remote capacitor transmitted by") fills the capacitor.
+
+**From EVEShipFit's engine (15.3, at the assumed skills; src-tauri/src/fits.rs):** per module, the
+repair amount per cycle (an AAR's paste bonus included when paste is loaded, and worked out again
+without the charge for when it runs dry), cycle time, capacitor per cycle (0 for an ASB on
+charges), reload time, charges per load (module capacity / charge volume), charges a cycle (4 paste
+for an AAR), a cap booster's GJ per charge; for the ship, capacitor, cap and shield recharge times,
+and every other running module's capacitor use (EVE's fitting window and pyfa count them all:
+guns, propulsion, tackle, hardeners; owner, 2026-12-21). It is a stats engine: no time, no neuts,
+no charges running out, no reloads. Vigil models those. Saved in fits.json with the fit; a fit
+saved before has none and keeps the worst case (the hover says to copy it again).
+
+**The model (per tile, stepped only in a fight or while a layer refills):**
+- First incoming damage: every local rep and cap booster starts. Shield boosters and ASBs repair
+  at the start of each cycle, armor repairers and AARs at the end (the first armor rep lands one
+  cycle after the first hit). Whole cycles, capped at the layer's full HP.
+- Capacitor: full at the start, pays each cycle when it starts, recharges on EVE's curve (peak at
+  25%), loses the other modules' use (an average), the neuts and nosferatu the logs show, and gains
+  the remote cap they show. A rep the capacitor can't pay for waits, trying again every second.
+- ASB: its charges first (no capacitor), then a reload (60 s) while charges are in cargo, then on
+  capacitor. AAR: the paste bonus while paste lasts, reloads, then without the bonus. Cap boosters
+  inject when the charge fits or the capacitor is below half, reload from cargo, then stop. No
+  charge named in the fit: a full load of the usual one (nanite paste, or the largest Navy Cap
+  Booster of the module's size), said in the hover.
+- Passive shield regen (EVE's curve) runs while the model does, for ships with local reps.
+- Remote reps unchanged, added on top. Not assumed: hull repairers (their capacitor counts, their
+  repair does not), heat, bastion/siege, implants and boosters. Reactive Armor Hardener: its
+  starting profile, as the engine has it. Mutated modules: the numbers the EFT text gives.
+- In a fight reps keep cycling even on a full layer. After it, each rep stops once its layer is
+  full; when nothing is left to refill (reps stopped, shield full), every layer shows full again
+  (owner, 2026-12-21: Vigil can't see a station repair, so armor without an armor rep and hull
+  wait until then). A new fight during the refill starts from what is left, capacitor included.
+
+**Tile:** the arcs follow the model, during the refill too. Hover in a fight: "Own reps: shield N ·
+armor N HP/s" (running now), "Cap N% · stable" or "empty in ~N s at this rate" (current neut
+included), each ASB/AAR/cap booster's cycles loaded and in cargo or its reload time, and "Estimate:
+your reps are assumed running from the first hit; heat, implants and boosters not counted." The fit
+hover adds the reps' HP/s with all of them running. No status word (the status line only shows what
+the logs say), no voice.
+
+**Tests:** tests/selfrep/fits holds 11 invented fits (the owner's list: dual-rep and booster
+frigates, active armor and shield cruiser/battlecruiser, ASB with cap boosters in cargo, AAR with
+paste and a cap booster, cap-stable armor and shield battleships, a Kronos without bastion, a mixed
+shield + armor Tristan, a Rifter with no reps). tests/selfrep/pyfa.json holds pyfa's numbers for
+them (pyfa v2.71.0, all skills V; tools/selfrep_pyfa.py, pyfa run locally as a reference only).
+src-tauri/src/fits.rs checks the engine against it: within 0.5% for HP, capacitor, recharge, regen
+peak, rep HP/s, amount, cycle and capacitor per module, charges per load exactly; time to cap out
+within 3 s or 5% (pyfa staggers each module's cycles, Vigil averages the other modules and counts
+whole seconds); a fit pyfa calls stable, or that lasts past Vigil's 10 minute look-ahead, holds.
+crates/rules/tests/rules.rs replays invented fights: the layer holds below the rep rate and breaks
+above it, the armor first-cycle delay, neuts capping the ship out, the log correcting the
+capacitor, an ASB running out and reloading (and a reload line starting it), an AAR running out of
+paste, a cap booster keeping a rep going, local plus remote reps, the refill after the fight, a new
+fight during it, and a fit without local reps giving exactly the old numbers.
 
 ## Activities (status line)
 From the pilot's own log lines, shown while their lines keep coming, then dropped after a quiet

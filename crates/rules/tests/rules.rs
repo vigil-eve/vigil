@@ -244,7 +244,8 @@ fn json_for_the_overlay() {
             "tackle": "SCRAMMED", "in_fight": true, "system": "Perimeter",
             "word": ["JUMPED", "Perimeter"],
             "ship": null,
-            "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null },
+            "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null, "self_rep": null },
+            "hp": null,
             "activity": []
         })
     );
@@ -720,4 +721,291 @@ fn same_intel_from_two_characters_within_5_s_counts_once() {
     assert!(d.is_new(&intel(B, "18:00:06", "Hostile One Jita")), "more than 5 s later");
     assert!(d.is_new(&intel(A, "18:00:06", "something else")));
     assert!(d.is_new(&intel(A, "18:00:07", "something else")), "the same client repeating is a new report");
+}
+
+// ---- self repair (crates/rules/src/selfrep.rs, owner 2026-12-21) ----------------------------------
+
+use rules::{CapBooster, Charges, LocalRep, LocalTank};
+
+/// A rep with no charges: `hp` per `cycle` s on `layer` (0 shield, 1 armor), `cap` GJ a cycle.
+fn local(module: &str, layer: usize, hp: f64, cycle: f64, cap: f64) -> LocalRep {
+    LocalRep { module: module.into(), layer, amount: hp, amount_dry: hp, cap, cap_dry: cap, cycle, charges: None }
+}
+
+/// A tank with plenty of capacitor and no shield regen, unless a test says otherwise.
+fn tank(reps: Vec<LocalRep>) -> LocalTank {
+    LocalTank { reps, capacitor: 10_000.0, cap_recharge: 100.0, shield_recharge: 0.0, ..LocalTank::default() }
+}
+
+fn fitted(r: &mut Run, max: [f64; 3], t: &LocalTank) {
+    r.game(A, "17:59:00", "None", "Undocking from Jita IV to Jita solar system.");
+    r.rules.set_fit(A, Some(max), Some(t));
+}
+
+fn hp(r: &Run) -> [f64; 3] {
+    r.rules.tile(A).unwrap().hp.expect("HP shown")
+}
+
+/// A hit at every second from `from` to `to` (inclusive, both in seconds after 18:00:00).
+fn hits(r: &mut Run, from: u32, to: u32, n: u32) {
+    for s in from..=to {
+        let hms = format!("18:{:02}:{:02}", s / 60, s % 60);
+        r.tick(&hms);
+        r.game(A, &hms, "combat", &hit(n));
+    }
+}
+
+#[test]
+fn steady_damage_below_the_rep_rate_holds_and_the_same_ship_without_reps_breaks() {
+    // 50 HP every 2 s on shield (25 HP/s), 20 HP/s coming in.
+    let booster = tank(vec![local("Small Shield Booster II", 0, 50.0, 2.0, 10.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [500.0, 500.0, 500.0], &booster);
+    hits(&mut r, 0, 59, 20);
+    let left = hp(&r);
+    assert!(left[0] >= 450.0 && left[1] == 500.0, "holds: {left:?}");
+    let c = r.rules.tile(A).unwrap().combat.unwrap();
+    let own = c.self_rep.unwrap();
+    assert_eq!(own.reps, [25.0, 0.0]);
+    assert_eq!(c.breaks_in, None, "not losing HP");
+
+    let mut r = Run::new();
+    fitted(&mut r, [500.0, 500.0, 500.0], &tank(vec![]));
+    hits(&mut r, 0, 59, 20);
+    assert_eq!(hp(&r), [0.0, 0.0, 300.0], "no local reps: exactly today's worst case");
+    assert_eq!(r.rules.tile(A).unwrap().combat.unwrap().self_rep, None);
+}
+
+#[test]
+fn damage_above_the_rep_rate_breaks_the_layer_when_expected() {
+    // 75 HP/s in, 50 HP every 2 s back at the start of each cycle: -50 HP/s on average, with
+    // the shield capped at full on the first boost. Worked out by hand: shield 500 -> 0 at 10 s.
+    let booster = tank(vec![local("Small Shield Booster II", 0, 50.0, 2.0, 10.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [500.0, 500.0, 500.0], &booster);
+    hits(&mut r, 0, 9, 75);
+    assert_eq!(hp(&r)[1], 500.0, "armor untouched at 9 s: {:?}", hp(&r));
+    hits(&mut r, 10, 11, 75);
+    let left = hp(&r);
+    assert!(left[0] < 75.0 && left[1] < 500.0, "shield broke by 11 s: {left:?}");
+    assert!(r.rules.tile(A).unwrap().combat.unwrap().breaks_in.is_some());
+}
+
+#[test]
+fn an_armor_rep_lands_at_the_end_of_its_cycle() {
+    let rep = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 10.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 500.0], &rep);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(300));
+    assert_eq!(hp(&r)[1], 700.0, "nothing yet at the first hit");
+    r.tick("18:00:03");
+    assert_eq!(hp(&r)[1], 700.0, "still nothing at 3 s");
+    r.tick("18:00:04");
+    assert_eq!(hp(&r)[1], 800.0, "the first cycle lands at 4 s");
+    r.tick("18:00:08");
+    assert_eq!(hp(&r)[1], 900.0);
+}
+
+#[test]
+fn neuts_cap_the_ship_out_and_the_reps_stop() {
+    // 100 GJ, 40 a cycle, recharge so slow it hardly counts.
+    let mut t = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 40.0)]);
+    t.capacitor = 100.0;
+    t.cap_recharge = 100_000.0;
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 500.0], &t);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(500));
+    r.game(A, "18:00:01", "combat", "<color=0xffe57f7f>60 GJ energy neutralized Hostile One - Heavy Energy Neutralizer II");
+    r.tick("18:00:04");
+    // The first cycle (paid at 0 s) lands; the second can't be paid.
+    assert_eq!(hp(&r)[1], 600.0);
+    let own = r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap();
+    assert_eq!(own.reps, [0.0, 0.0], "waiting for capacitor");
+    assert!(own.cap < 0.01, "capped out: {}", own.cap);
+    r.tick("18:00:20");
+    r.game(A, "18:00:20", "combat", &hit(100));
+    assert_eq!(hp(&r)[1], 500.0, "no more reps: the layer falls");
+}
+
+#[test]
+fn the_logs_correct_the_capacitor() {
+    let t = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 40.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 500.0], &t);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(500));
+    r.game(A, "18:00:01", "notify", "Medium Armor Repairer II requires 40 units of charge. The capacitor has only 12 units.");
+    let own = r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap();
+    assert!((own.cap - 0.0012).abs() < 0.0001, "12 GJ of 10,000: {}", own.cap);
+}
+
+/// An ASB: 100 HP every 3 s from charges (no capacitor), 3 charges a load, 3 more in cargo,
+/// 60 s reload; empty, it would need more capacitor than the ship has.
+fn asb() -> LocalTank {
+    let mut t = tank(vec![LocalRep {
+        cap: 0.0,
+        cap_dry: 1e9,
+        charges: Some(Charges {
+            charge_type: 1,
+            charge: "Navy Cap Booster 50".into(),
+            per_load: 3,
+            per_cycle: 1,
+            reload: 60.0,
+            assumed: false,
+        }),
+        ..local("Medium Ancillary Shield Booster", 0, 100.0, 3.0, 0.0)
+    }]);
+    t.cargo.insert(1, 3);
+    t
+}
+
+#[test]
+fn an_asb_runs_out_reloads_for_60_seconds_and_carries_on() {
+    let mut r = Run::new();
+    fitted(&mut r, [1000.0, 1000.0, 1000.0], &asb());
+    hits(&mut r, 0, 8, 100);
+    // Cycles at 0, 3 and 6 s: 900 taken, 300 back.
+    assert_eq!(hp(&r)[0], 400.0);
+    hits(&mut r, 9, 10, 10);
+    let own = r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap();
+    assert_eq!(own.reps, [0.0, 0.0], "reloading");
+    let c = &own.charges[0];
+    assert_eq!((c.loaded, c.cargo), (0, 3));
+    assert!(c.reloading.is_some_and(|s| s > 55.0), "{c:?}");
+    hits(&mut r, 11, 68, 1);
+    assert_eq!(hp(&r)[0], 400.0 - 20.0 - 58.0, "nothing back during the reload");
+    hits(&mut r, 69, 69, 1);
+    assert_eq!(hp(&r)[0], 400.0 - 20.0 - 59.0 + 100.0, "the reload ends at 69 s: a cycle");
+    let c = &r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap().charges[0];
+    assert_eq!((c.loaded, c.cargo), (2, 0));
+}
+
+#[test]
+fn a_reload_line_in_the_log_starts_the_reload() {
+    let mut r = Run::new();
+    fitted(&mut r, [1000.0, 1000.0, 1000.0], &asb());
+    hits(&mut r, 0, 1, 100);
+    r.game(A, "18:00:01", "notify", "Loading the Navy Cap Booster 50 into the Medium Ancillary Shield Booster; this will take approximately 60 seconds.");
+    let own = r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap();
+    assert!(own.charges[0].reloading.is_some(), "the log says it reloads");
+    assert_eq!(own.reps, [0.0, 0.0]);
+}
+
+#[test]
+fn a_cap_booster_keeps_a_rep_going() {
+    // 40 GJ a 4 s cycle on a 100 GJ capacitor that barely recharges: without the booster the
+    // rep stops at the third cycle (8 s); 3 charges of 100 GJ, injected below half, keep it
+    // going well past 30 s.
+    let mut t = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 40.0)]);
+    t.capacitor = 100.0;
+    t.cap_recharge = 100_000.0;
+    t.cap_boosters = vec![CapBooster {
+        module: "Medium Capacitor Booster II".into(),
+        gj: 100.0,
+        cycle: 12.0,
+        charges: Charges { charge_type: 2, charge: "Navy Cap Booster 100".into(), per_load: 3, per_cycle: 1, reload: 10.0, assumed: false },
+    }];
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 5000.0, 500.0], &t);
+    hits(&mut r, 0, 30, 10);
+    // 10 HP/s in, 25 HP/s back while it runs (it waits a few seconds for the booster's next
+    // 12 s cycle now and then): armor stays near full.
+    assert!(hp(&r)[1] >= 4900.0, "{:?}", hp(&r));
+    let own = r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap();
+    assert_eq!(own.charges[0].module, "Medium Capacitor Booster II");
+
+    t.cap_boosters.clear();
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 5000.0, 500.0], &t);
+    hits(&mut r, 0, 30, 10);
+    // Two cycles (paid at 0 and 4 s, landing at 4 and 8 s) top armor up to full; the 23 hits
+    // from 8 s on come off with nothing back.
+    assert_eq!(hp(&r)[1], 5000.0 - 230.0);
+    assert_eq!(r.rules.tile(A).unwrap().combat.unwrap().self_rep.unwrap().reps, [0.0, 0.0]);
+}
+
+#[test]
+fn remote_and_local_reps_add_up() {
+    let rep = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 10.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 500.0], &rep);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(600));
+    r.game(A, "18:00:02", "combat", &rep_line(200));
+    r.tick("18:00:04");
+    assert_eq!(hp(&r)[1], 400.0 + 200.0 + 100.0);
+}
+
+fn rep_line(n: u32) -> String {
+    rep(n, "armor repaired")
+}
+
+#[test]
+fn after_the_fight_the_reps_refill_then_the_tile_rests_full() {
+    // 10 HP every 4 s: 15 cycles land by the fight's end at 60 s, the rest after it.
+    let rep = tank(vec![local("Medium Armor Repairer II", 1, 10.0, 4.0, 10.0)]);
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 1000.0], &rep);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(1200));
+    assert_eq!(hp(&r), [0.0, 0.0, 800.0]);
+    r.tick("18:01:01");
+    let t = r.rules.tile(A).unwrap();
+    assert!(!t.in_fight && t.combat.is_none(), "the fight ended at 60 s");
+    assert_eq!(t.hp, Some([0.0, 150.0, 800.0]), "armor refills, hull waits");
+    r.tick("18:05:00");
+    assert_eq!(r.rules.tile(A).unwrap().hp, Some([0.0, 750.0, 800.0]));
+    // Armor full at 400 s: nothing else refills, so every layer is full again.
+    r.tick("18:06:40");
+    assert_eq!(r.rules.tile(A).unwrap().hp, None);
+}
+
+#[test]
+fn a_new_fight_during_the_refill_starts_from_what_is_left() {
+    let mut t = tank(vec![local("Medium Armor Repairer II", 1, 100.0, 4.0, 10.0)]);
+    t.reps[0].amount = 10.0;
+    t.reps[0].amount_dry = 10.0;
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 1000.0, 500.0], &t);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(900));
+    r.tick("18:01:05");
+    let refill = r.rules.tile(A).unwrap().hp.expect("still refilling");
+    assert!(refill[1] < 1000.0 && refill[1] > 100.0, "{refill:?}");
+    r.game(A, "18:01:05", "combat", &hit(50));
+    let now = hp(&r);
+    assert!((now[1] - (refill[1] - 50.0)).abs() < 1e-9, "not back to full: {now:?} after {refill:?}");
+}
+
+#[test]
+fn an_aar_uses_its_paste_reloads_then_runs_without_it() {
+    // 300 HP a 4 s cycle with paste (100 without), 4 paste a cycle, 8 loaded, 4 in cargo.
+    let mut t = tank(vec![LocalRep {
+        amount: 300.0,
+        amount_dry: 100.0,
+        charges: Some(Charges {
+            charge_type: 3,
+            charge: "Nanite Repair Paste".into(),
+            per_load: 8,
+            per_cycle: 4,
+            reload: 60.0,
+            assumed: false,
+        }),
+        ..local("Medium Ancillary Armor Repairer", 1, 300.0, 4.0, 10.0)
+    }]);
+    t.cargo.insert(3, 4);
+    let mut r = Run::new();
+    fitted(&mut r, [0.0, 5000.0, 500.0], &t);
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "combat", &hit(3000));
+    r.tick("18:00:08");
+    assert_eq!(hp(&r)[1], 2600.0, "two pasted cycles land at 4 and 8 s");
+    r.tick("18:00:40");
+    assert_eq!(hp(&r)[1], 2600.0, "reloading from 8 to 68 s");
+    r.tick("18:01:12");
+    assert_eq!(hp(&r)[1], 2900.0, "the cargo's paste: one more pasted cycle (68 to 72 s)");
+    r.tick("18:01:20");
+    assert_eq!(hp(&r)[1], 3100.0, "no paste left: 100 a cycle");
 }

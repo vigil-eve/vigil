@@ -46,6 +46,7 @@ const waitingState = (): TileState => ({
   ship: null,
   activity: [],
   combat: null,
+  hp: null,
   in_fight: false,
   system: "Log in a character",
   word: null,

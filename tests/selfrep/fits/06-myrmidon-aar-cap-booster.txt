@@ -1,0 +1,21 @@
+[Myrmidon, Test AAR Myrmidon]
+Medium Ancillary Armor Repairer, Nanite Repair Paste
+Medium Armor Repairer II
+Damage Control II
+Reactive Armor Hardener
+Multispectrum Energized Membrane II
+
+Medium Cap Battery II
+10MN Afterburner II
+Medium Capacitor Booster II, Navy Cap Booster 400
+
+Drone Link Augmentor II
+
+Medium Auxiliary Nano Pump II
+Medium Auxiliary Nano Pump II
+Medium Nanobot Accelerator II
+
+
+
+Nanite Repair Paste x100
+Navy Cap Booster 400 x10
