@@ -79,7 +79,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <div style="padding:56px 0 8px">
 <p class="kicker">SETUP GUIDE</p>
 <h1>Set up Vigil and use it every day.</h1>
-<p class="lead">From the download to your first trip. This guide follows Vigil 0.1.6. The pictures are Vigil's real windows, filled with made-up characters.</p>
+<p class="lead">From the download to your first trip. This guide follows Vigil 0.1.7. The pictures are Vigil's real windows, filled with made-up characters.</p>
 </div>
 
 <nav class="toc" aria-label="Contents">
@@ -340,11 +340,11 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <p><b>D-SCAN</b>: copy your d-scan results. Ships on scan and other objects, the share of combat, recon, logi and hauler hulls, the <b>signals of interest</b> (interdictors, recons, logistics…), <b>field conditions</b> such as combat probes or bubbles, and an <b>assessment</b> of what the fleet looks like. It is worked out on your PC, with no network.</p>
 <figure><a href="img/context-dscan.webp"><img src="img/context-dscan.webp" width="400" height="640" loading="lazy" alt="The D-SCAN tab: 9 ships on scan, roles, signals of interest (an interdictor, strategic cruisers, a covert hunter, logistics), combat probes, and the assessment: tackle gang, threat HIGH"></a></figure>
 
-<p><b>LOCAL</b>: click into the local member list and copy it. Vigil looks the names up (ESI for corporations and alliances, zKillboard for kills) and lists the pilots most dangerous first. <b>DANGER</b> means a zKillboard danger ratio of 50% or more with at least 10 kills: kill history only. <b>WH</b> marks known wormhole groups, <b>BLUE</b> your contacts and friendly tags, <b>YOU</b> your own characters. A click on a corporation highlights its pilots; a click on a pilot opens zKillboard. Kill stats come one pilot at a time, so a big local takes a while to fill.</p>
+<p><b>LOCAL</b>: click into the local member list and copy it. Vigil looks the names up (ESI for corporations and alliances, zKillboard for kills) and lists the pilots most dangerous first. <b>DANGER</b> means a zKillboard danger ratio of 50% or more with at least 10 kills: kill history only. <b>WH</b> marks known wormhole groups, <b>BLUE</b> your contacts and friendly tags, <b>YOU</b> your own characters. A click on a corporation highlights its pilots; a click on a pilot opens their zKillboard page in Vigil's zKillboard window. Kill stats come one pilot at a time for the first 50 pilots. Your own characters, and pilots in your corporation or alliance, are not checked: their row says "same corp" or "same alliance".</p>
 <p>In a wormhole, local only lists pilots who have spoken.</p>
 <figure><a href="img/context-local.webp"><img src="img/context-local.webp" width="400" height="640" loading="lazy" alt="The LOCAL tab: 11 in local, 3 dangerous, 2 in wormhole groups, 1 blue; the corporations, then each pilot with kills and danger"></a></figure>
 
-<p><b>PROBES</b>: copy your probe scanner results (signatures and anomalies). Each scanned site shows a short line: its waves, peak DPS and EHP, or what a gas or ore site holds. Click a site for its card: every wave, the triggers and the EWAR. New signatures since your last scan are marked <b>NEW</b>. Wormhole sites come from Rykki's Guide, the rest from the EVE University wiki.</p>
+<p><b>PROBES</b>: copy your probe scanner results (signatures and anomalies). Each scanned site shows a short line: its waves, peak DPS and EHP, or what a gas or ore site holds. Click a site for its card: every wave, the triggers and the EWAR. New signatures since your last scan are marked <b>NEW</b>. Wormhole sites come from Rykki's Guide, the rest from the EVE University wiki. You can also copy site bookmarks from the <b>Locations</b> window (Alt+L): Vigil finds the site names and signature IDs in them, whatever columns you show, and lists those sites the same way. Other bookmarks are only counted.</p>
 <figure><a href="img/context-probes.webp"><img src="img/context-probes.webp" width="400" height="640" loading="lazy" alt="The PROBES tab: six signatures by type, new ones marked, a relic site's card open with its waves, and two anomalies"></a></figure>
 
 <p><b>INTEL</b>: reports from your intel channels within your danger zone, for all your characters. Red at 0–1 jump, amber further, green for a clear. Each report shows for 10 minutes and fades. Vigil says "Hostiles, two jumps" (or "Alt, hostiles…") once per report. The INTEL tab never opens by itself.</p>
@@ -431,7 +431,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <dt>Nothing is spoken.</dt>
 <dd>The voice button on the main tile is off (amber). Or that alert is switched off for MAIN or ALTS in Settings › Voice. Check Output device, Volume and Ear there too. Nothing is spoken while the overlay is hidden, and intel already in the logs when Vigil starts is shown but not spoken. If the start-up screen said "Voice pack missing", install Vigil again.</dd>
 <dt>Local fills slowly.</dt>
-<dd>Vigil asks zKillboard for one pilot at a time, about two a second, as zKillboard asks. A local of 40 takes about 20 seconds; "Kill stats for N of M" shows the progress. If zKillboard asks Vigil to wait, the pilots stay "…" and fill in afterwards.</dd>
+<dd>Vigil asks zKillboard for one pilot at a time, about two a second, as zKillboard asks. A local of 40 takes about 20 seconds; only the first 50 pilots are checked. "Kill stats for N of M" shows how many. If zKillboard asks Vigil to wait, the pilots stay "…" and fill in afterwards.</dd>
 <dt>No threat levels, kills, corporations or shortcuts.</dt>
 <dd>Online features is off (Settings › About), or the services are not reachable. "UNKNOWN" means zKillboard has not answered yet. A new kill can take up to an hour to reach the threat level: that is how long zKillboard keeps its answers.</dd>
 <dt>A copy does nothing.</dt>
