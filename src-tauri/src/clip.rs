@@ -70,7 +70,8 @@ impl Copies {
         self.positions.get(character).cloned()
     }
 
-    /// Keeps a copy (a probe scan learns which of its IDs are new) and gives it back.
+    /// Keeps a copy (a probe scan learns which of its IDs are new) and gives it back. A Locations
+    /// copy is saved bookmarks, not a scan: it marks nothing as seen.
     pub fn add(&mut self, mut c: Copied) -> Copied {
         if let (Copy::Probes { sigs }, Some(system)) = (&c.copy, &c.system) {
             let seen = self.seen.entry(system.clone()).or_default();
@@ -88,10 +89,13 @@ impl Copies {
 }
 
 /// Turns copied text into a kept copy: only with an EVE character in front, only if it is a
-/// copy Vigil reads. The text itself is not kept.
-pub fn take(text: &str, front: Option<&str>, system: Option<String>, at: i64) -> Option<Copied> {
+/// copy Vigil reads. The text itself is not kept. `names`: the site guides' names, to read a
+/// Locations copy (only the IDs, site names and systems it recognises are kept).
+pub fn take(text: &str, front: Option<&str>, system: Option<String>, at: i64, names: &crate::sites::Names) -> Option<Copied> {
     let character = front?;
-    let copy = copies::parse(text)?;
+    let site = |t: &str| names.find(t);
+    let solar = |t: &str| Map::get().system(t).map(|s| s.name.clone());
+    let copy = copies::parse_with(text, &site, &solar)?;
     let dscan = match &copy {
         Copy::Dscan { rows } => {
             let jspace = system.as_deref().and_then(|s| Map::get().system(s)).is_some_and(|s| s.space == Space::J);
@@ -238,7 +242,8 @@ mod win {
         let Some(text) = read_text(hwnd) else { return };
         let at = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
         let system = store.lock().ok().and_then(|s| s.position(&front));
-        let mut copied = take(&text, Some(&front), system, at);
+        let names = &tauri::Manager::state::<crate::AppState>(app).inner().site_names;
+        let mut copied = take(&text, Some(&front), system, at, names);
         // A fit is worked out while its text is still here; only the numbers are kept.
         if let Some(c) = copied.as_mut().filter(|c| matches!(c.copy, copies::Copy::Fit(_))) {
             fit_copied(app, c, &text);
@@ -350,14 +355,20 @@ mod win {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sites::Names;
+
+    /// `take` with no site guides (no Locations copies).
+    fn take4(text: &str, front: Option<&str>, system: Option<String>, at: i64) -> Option<Copied> {
+        take(text, front, system, at, &Names::default())
+    }
 
     const LOCAL: &str = "Test Pilot Alpha\r\nTest Pilot Bravo\r\n";
 
     #[test]
     fn only_eve_copies_are_kept() {
-        assert_eq!(take(LOCAL, None, None, 1), None, "nothing in front: not read");
-        assert_eq!(take("hello there, pilot", Some("Test Pilot Alpha"), None, 1), None, "not a copy Vigil reads");
-        let c = take(LOCAL, Some("Test Pilot Alpha"), Some("Perimeter".into()), 5).unwrap();
+        assert_eq!(take4(LOCAL, None, None, 1), None, "nothing in front: not read");
+        assert_eq!(take4("hello there, pilot", Some("Test Pilot Alpha"), None, 1), None, "not a copy Vigil reads");
+        let c = take4(LOCAL, Some("Test Pilot Alpha"), Some("Perimeter".into()), 5).unwrap();
         assert_eq!((c.character.as_str(), c.at, c.copy.label()), ("Test Pilot Alpha", 5, "LOCAL"));
         assert_eq!(c.system.as_deref(), Some("Perimeter"), "where it was copied");
     }
@@ -366,24 +377,80 @@ mod tests {
     fn probe_ids_are_new_only_the_first_time_in_a_system() {
         let scan = |ids: &[&str]| ids.iter().map(|id| format!("{id}\tCosmic Signature\t\t\t12.5%\t4.10 AU\r\n")).collect::<String>();
         let mut s = Copies::default();
-        let a = s.add(take(&scan(&["ABC-123", "DEF-456"]), Some("Test Pilot Alpha"), Some("J114342".into()), 1).unwrap());
+        let a = s.add(take4(&scan(&["ABC-123", "DEF-456"]), Some("Test Pilot Alpha"), Some("J114342".into()), 1).unwrap());
         assert_eq!(a.new_ids.unwrap(), ["ABC-123", "DEF-456"]);
-        let b = s.add(take(&scan(&["ABC-123", "GHI-789"]), Some("Test Pilot Bravo"), Some("J114342".into()), 2).unwrap());
+        let b = s.add(take4(&scan(&["ABC-123", "GHI-789"]), Some("Test Pilot Bravo"), Some("J114342".into()), 2).unwrap());
         assert_eq!(b.new_ids.unwrap(), ["GHI-789"], "seen by any character counts");
-        let c = s.add(take(&scan(&["ABC-123"]), Some("Test Pilot Alpha"), Some("Jita".into()), 3).unwrap());
+        let c = s.add(take4(&scan(&["ABC-123"]), Some("Test Pilot Alpha"), Some("Jita".into()), 3).unwrap());
         assert_eq!(c.new_ids.unwrap(), ["ABC-123"], "per system");
-        let d = s.add(take(&scan(&["ABC-123"]), Some("Test Pilot Alpha"), None, 4).unwrap());
+        let d = s.add(take4(&scan(&["ABC-123"]), Some("Test Pilot Alpha"), None, 4).unwrap());
         assert!(d.new_ids.is_none(), "system unknown: no NEW/SEEN");
     }
 
     #[test]
     fn a_dscan_comes_with_its_report_and_knows_wormholes() {
         let scan = "22456\tTest Item 1\tSabre\t1,200 km\r\n17738\tTest Item 2\tMachariel\t-\r\n";
-        let k = take(scan, Some("Test Pilot Alpha"), Some("Jita".into()), 1).unwrap();
+        let k = take4(scan, Some("Test Pilot Alpha"), Some("Jita".into()), 1).unwrap();
         assert_eq!(k.dscan.unwrap().fleet.as_deref(), Some("Gate camp"));
-        let j = take(scan, Some("Test Pilot Alpha"), Some("J114342".into()), 1).unwrap();
+        let j = take4(scan, Some("Test Pilot Alpha"), Some("J114342".into()), 1).unwrap();
         assert_eq!(j.dscan.unwrap().fleet.as_deref(), Some("Tackle gang"), "no gates in a wormhole");
-        assert!(take(LOCAL, Some("Test Pilot Alpha"), None, 1).unwrap().dscan.is_none());
+        assert!(take4(LOCAL, Some("Test Pilot Alpha"), None, 1).unwrap().dscan.is_none());
+    }
+
+    /// Both site guides as shipped.
+    fn shipped() -> (crate::sites::Sites, crate::sites::Guide) {
+        use crate::sites::{guide_path, rykki_path, Guide, Sites};
+        (Sites::load(&rykki_path(None)).unwrap(), Guide::load(&guide_path(None)).unwrap())
+    }
+
+    const LOCATIONS: &str = "LQB-260 Barren Perimeter Reservoir\tTest Pilot Alpha / Test Folder\t2026.12.23 16:20\r\n\
+MHU-126 Forgotten Frontier Evacuation Center\tTest Pilot Alpha / Test Folder\t2026.12.23 16:17\r\n";
+
+    #[test]
+    fn a_locations_copy_is_read_with_the_shipped_guides() {
+        let (rykki, guide) = shipped();
+        let names = Names::new(Some(&rykki), Some(&guide));
+        let c = take(LOCATIONS, Some("Test Pilot Alpha"), Some("J114342".into()), 1, &names).unwrap();
+        let Copy::Locations { sites, others } = &c.copy else { panic!("{:?}", c.copy) };
+        assert_eq!((sites.len(), *others), (2, 0));
+        assert_eq!((sites[0].id.as_deref(), sites[0].name.as_str(), sites[0].group.as_deref()), (Some("LQB-260"), "Barren Perimeter Reservoir", Some("Gas Site")));
+        assert_eq!(sites[1].group.as_deref(), Some("Relic Site"));
+        assert!(take4(LOCATIONS, Some("Test Pilot Alpha"), None, 1).is_none(), "without the guides: not read (and never as Local)");
+        // Punctuation in a name, any case.
+        assert_eq!(names.find("ABC-123 dread assault occupied industry").map(|m| m.name), Some("Dread Assault: Occupied Industry".into()));
+    }
+
+    /// J-space or not: from the line's own solar system column, else where the character is.
+    #[test]
+    fn the_guide_follows_the_lines_system_else_the_characters() {
+        let (rykki, guide) = shipped();
+        let names = Names::new(Some(&rykki), Some(&guide));
+        let jspace = |system: &str| Map::get().system(system).is_some_and(|s| s.space == Space::J);
+        let card = |system: &str| crate::sites::cards(Some(&rykki), Some(&guide), &["Barren Perimeter Reservoir".into()], jspace(system), None).cards.into_values().next();
+        let with_column = "LQB-260 Barren Perimeter Reservoir\tJ114342\r\n";
+        let c = take(with_column, Some("Test Pilot Alpha"), Some("Jita".into()), 1, &names).unwrap();
+        let Copy::Locations { sites, .. } = &c.copy else { panic!() };
+        let system = sites[0].system.clone().or(c.system.clone()).unwrap();
+        assert_eq!(system, "J114342", "the column wins over where the character is");
+        assert!(matches!(card(&system), Some(crate::sites::Card::Gas(_))), "J-space: Rykki's Guide");
+        let c = take("LQB-260 Barren Perimeter Reservoir\r\n", Some("Test Pilot Alpha"), Some("Jita".into()), 1, &names).unwrap();
+        let Copy::Locations { sites, .. } = &c.copy else { panic!() };
+        let system = sites[0].system.clone().or(c.system.clone()).unwrap();
+        assert_eq!(system, "Jita");
+        assert!(!matches!(card(&system), Some(crate::sites::Card::Gas(_))), "known space: the site guide");
+    }
+
+    #[test]
+    fn a_locations_copy_marks_nothing_as_seen() {
+        let (rykki, guide) = shipped();
+        let names = Names::new(Some(&rykki), Some(&guide));
+        let mut s = Copies::default();
+        let l = s.add(take(LOCATIONS, Some("Test Pilot Alpha"), Some("J114342".into()), 1, &names).unwrap());
+        assert!(l.new_ids.is_none(), "no NEW/SEEN on bookmarks");
+        let scan = "LQB-260\tCosmic Signature\t\t\t12.5%\t4.10 AU\r\n";
+        let p = s.add(take4(scan, Some("Test Pilot Alpha"), Some("J114342".into()), 2).unwrap());
+        assert_eq!(p.new_ids.unwrap(), ["LQB-260"], "still new to the scanner");
+        assert_eq!(s.all().len(), 2, "kept apart from the scanner copy");
     }
 
     #[test]
@@ -392,9 +459,9 @@ mod tests {
         s.set_positions([("Test Pilot Alpha".to_string(), "Jita".to_string())]);
         assert_eq!(s.position("Test Pilot Alpha").as_deref(), Some("Jita"));
         assert_eq!(s.position("Test Pilot Bravo"), None);
-        s.add(take(LOCAL, Some("Test Pilot Alpha"), None, 1).unwrap());
-        s.add(take("Test Pilot Charlie", Some("Test Pilot Alpha"), None, 2).unwrap());
-        s.add(take(LOCAL, Some("Test Pilot Bravo"), None, 3).unwrap());
+        s.add(take4(LOCAL, Some("Test Pilot Alpha"), None, 1).unwrap());
+        s.add(take4("Test Pilot Charlie", Some("Test Pilot Alpha"), None, 2).unwrap());
+        s.add(take4(LOCAL, Some("Test Pilot Bravo"), None, 3).unwrap());
         let all = s.all();
         assert_eq!(all.len(), 2);
         assert_eq!(all[0].at, 2, "the newer Local list replaced the older one");

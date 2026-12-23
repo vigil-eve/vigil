@@ -7,6 +7,13 @@
 //!   ("100.0%"), distance ("17.92 AU"); group and name are empty until scanned down.
 //! - Local member list: one pilot name per line.
 //! - fitting (EFT): "[Ship, Fit name]" then one module, drone or charge per line.
+//! - Locations window (saved bookmarks; owner, 2026-12-23): the columns the player chose, in their
+//!   order (label, folder, date, solar system, jumps, notes…), and labels the player wrote. Read by
+//!   content, not by position (`locations`): a signature ID at the start of a cell, a known site
+//!   name inside a cell, a solar system name in a cell of its own. The site and system names come
+//!   from the app (the site guides and the map); this crate knows none. Only the ID, the matched
+//!   site name and group, and the matched system are kept, with a count of the other bookmarks:
+//!   never the rest of the label, folders, creators, notes or dates.
 //!
 //! Anything else is not a copy Vigil reads.
 
@@ -21,16 +28,42 @@ pub enum Copy {
     Probes { sigs: Vec<Sig> },
     Local { pilots: Vec<String> },
     Fit(Fit),
+    /// Sites from the Locations window; `others`: bookmarks with no known site (stations, safe
+    /// spots, wormholes…), counted only.
+    Locations { sites: Vec<Bookmark>, others: u32 },
+}
+
+/// A site bookmark from the Locations window: only what Vigil recognised in it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Bookmark {
+    /// The signature ID at the start of the label, if it has one.
+    pub id: Option<String>,
+    /// The site's name as the guides write it.
+    pub name: String,
+    /// The site's group from the guides ("Gas Site", "Relic Site", "Combat Anomaly"…).
+    pub group: Option<String>,
+    /// The solar system from the line's own solar system column, if shown.
+    pub system: Option<String>,
+}
+
+/// A known site found in some text (the app's site guides): its name, group, and how many words
+/// the name has.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SiteMatch {
+    pub name: String,
+    pub group: Option<String>,
+    pub words: usize,
 }
 
 impl Copy {
-    /// "D-SCAN", "PROBES", "LOCAL", "FIT".
+    /// "D-SCAN", "PROBES", "LOCAL", "FIT", "LOCATIONS".
     pub fn label(&self) -> &'static str {
         match self {
             Copy::Dscan { .. } => "D-SCAN",
             Copy::Probes { .. } => "PROBES",
             Copy::Local { .. } => "LOCAL",
             Copy::Fit(_) => "FIT",
+            Copy::Locations { .. } => "LOCATIONS",
         }
     }
 }
@@ -81,13 +114,60 @@ pub struct FitItem {
     pub offline: bool,
 }
 
-/// What `text` is, or None if it is none of the copies Vigil reads.
+/// What `text` is, or None if it is none of the copies Vigil reads. A Locations copy needs the
+/// site and system names: see `parse_with`.
 pub fn parse(text: &str) -> Option<Copy> {
-    let lines: Vec<&str> = text.lines().map(|l| l.trim_end_matches('\r')).filter(|l| !l.trim().is_empty()).collect();
-    if lines.is_empty() || lines.len() > 5000 {
-        return None;
-    }
+    let lines = lines(text)?;
     probes(&lines).or_else(|| dscan(&lines)).or_else(|| fit(&lines)).or_else(|| local(&lines))
+}
+
+/// Like `parse`, and reads Locations copies too. `site` finds the longest known site name in a
+/// text (whole words, any case); `system` says whether a whole cell is a solar system's name (and
+/// gives it as the map writes it). The probe scanner, d-scan and fits come first; then Locations,
+/// before Local, so bookmark labels are never read as pilot names.
+pub fn parse_with(text: &str, site: &dyn Fn(&str) -> Option<SiteMatch>, system: &dyn Fn(&str) -> Option<String>) -> Option<Copy> {
+    let lines = lines(text)?;
+    probes(&lines)
+        .or_else(|| dscan(&lines))
+        .or_else(|| fit(&lines))
+        .or_else(|| locations(&lines, site, system))
+        .or_else(|| local(&lines))
+}
+
+fn lines(text: &str) -> Option<Vec<&str>> {
+    let lines: Vec<&str> = text.lines().map(|l| l.trim_end_matches('\r')).filter(|l| !l.trim().is_empty()).collect();
+    (!lines.is_empty() && lines.len() <= 5000).then_some(lines)
+}
+
+/// A Locations copy (owner, 2026-12-23, LOCATIONS_COPY_PROMPT.md). A line is a site line when a
+/// cell starts with a signature ID and the rest of that cell holds a known site name, or a cell
+/// holds a known site name of two words or more (one-word names such as "Ruins" count only after
+/// an ID). The copy is Locations when it has columns and at least one site line (a Local list has
+/// no columns), or, without columns, when a line has an ID and a site, or more than half the lines
+/// are site lines.
+fn locations(lines: &[&str], site: &dyn Fn(&str) -> Option<SiteMatch>, system: &dyn Fn(&str) -> Option<String>) -> Option<Copy> {
+    let mut sites = Vec::new();
+    let (mut with_id, mut has_columns) = (0, false);
+    for line in lines {
+        let cells: Vec<&str> = columns(line).into_iter().filter(|c| !c.is_empty()).collect();
+        has_columns |= cells.len() > 1;
+        // An ID at the start of a cell, and what follows it in that cell.
+        let id = cells.iter().find_map(|c| {
+            let (first, rest) = c.split_once(char::is_whitespace).unwrap_or((c, ""));
+            is_sig_id(first).then_some((first, rest, *c))
+        });
+        let after_id = id.and_then(|(_, rest, _)| site(rest));
+        let found = after_id.clone().or_else(|| {
+            cells.iter().filter_map(|c| site(c)).filter(|m| m.words >= 2).max_by_key(|m| m.name.len())
+        });
+        let Some(found) = found else { continue };
+        with_id += usize::from(after_id.is_some());
+        let site_cell = id.filter(|_| after_id.is_some()).map(|(_, _, c)| c);
+        let system = cells.iter().filter(|c| Some(**c) != site_cell).find_map(|c| system(c));
+        sites.push(Bookmark { id: id.map(|(i, _, _)| i.to_owned()), name: found.name, group: found.group, system });
+    }
+    let is = if has_columns { !sites.is_empty() } else { with_id > 0 || sites.len() * 2 > lines.len() };
+    is.then(|| Copy::Locations { others: (lines.len() - sites.len()) as u32, sites })
 }
 
 /// A line's columns. EVE separates them with tabs; a copy passed through something that

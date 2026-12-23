@@ -59,6 +59,9 @@ pub enum Event {
     },
     /// A probe scan: signatures by type, and how many are new on this trip.
     Probes { at: Ms, character: String, system: Option<String>, total: usize, by_type: BTreeMap<String, u32>, new: usize },
+    /// A Locations copy (saved bookmarks, not a scan; owner, 2026-12-23): its sites by group and
+    /// the other bookmarks, counted only. No "new": bookmarks say nothing about what is there now.
+    Locations { at: Ms, character: String, system: Option<String>, sites: usize, others: u32, by_type: BTreeMap<String, u32> },
     /// A fit copied.
     Fit { at: Ms, character: String, ship: String },
     /// A fight that ended: from its start, how long, damage taken, peak rates, least HP left.
@@ -98,6 +101,7 @@ impl Event {
             | Event::Local { at, .. }
             | Event::Dscan { at, .. }
             | Event::Probes { at, .. }
+            | Event::Locations { at, .. }
             | Event::Fit { at, .. }
             | Event::Fight { at, .. }
             | Event::Kill { at, .. }
@@ -282,6 +286,20 @@ impl Recorder {
                         total: sigs.len(),
                         by_type,
                         new,
+                    });
+                }
+                Copy::Locations { sites, others } => {
+                    let mut by_type = BTreeMap::new();
+                    for site in sites {
+                        *by_type.entry(site.group.clone().unwrap_or_else(|| "Unknown".into())).or_insert(0) += 1;
+                    }
+                    out.push(Event::Locations {
+                        at: c.at,
+                        character: c.character.clone(),
+                        system: c.system.clone(),
+                        sites: sites.len(),
+                        others: *others,
+                        by_type,
                     });
                 }
                 Copy::Fit(f) => out.push(Event::Fit { at: c.at, character: c.character.clone(), ship: f.ship.clone() }),
@@ -632,6 +650,7 @@ pub fn report(id: String, events: &[Event], current: bool) -> Report {
             Event::Local { character, .. }
             | Event::Dscan { character, .. }
             | Event::Probes { character, .. }
+            | Event::Locations { character, .. }
             | Event::Fit { character, .. }
             | Event::Fight { character, .. }
             | Event::Intel { character, .. } => pick(&|c, _| c == character),
@@ -806,6 +825,19 @@ mod tests {
         s.now = T0 + 80_000;
         let e = r.observe(&s);
         assert!(matches!(&e[..], [Event::Probes { new: 0, .. }]));
+
+        // A Locations copy: its own event, counts only, and it is not a scan.
+        let mark = |id: Option<&str>, group: &str| copies::Bookmark { id: id.map(Into::into), name: "Test Site".into(), group: Some(group.into()), system: None };
+        let sites = vec![mark(Some("GHI-789"), "Gas Site"), mark(None, "Gas Site"), mark(Some("JKL-012"), "Relic Site")];
+        s.copies.push(copied("Test Pilot Alpha", "Perimeter", T0 + 90_000, Copy::Locations { sites, others: 2 }));
+        s.now = T0 + 95_000;
+        let e = r.observe(&s);
+        let [Event::Locations { sites, others, by_type, .. }] = &e[..] else { panic!("{e:?}") };
+        assert_eq!((*sites, *others, by_type.get("Gas Site"), by_type.get("Relic Site")), (3, 2, Some(&2), Some(&1)));
+        // Its IDs are still new to the next scan.
+        s.copies[1] = copied("Test Pilot Alpha", "Perimeter", T0 + 100_000, Copy::Probes { sigs: vec![sig("GHI-789", None)] });
+        s.now = T0 + 105_000;
+        assert!(matches!(&r.observe(&s)[..], [Event::Probes { new: 1, .. }]));
     }
 
     #[test]

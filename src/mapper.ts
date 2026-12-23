@@ -1,7 +1,10 @@
-// External Mapper window header (docs/design/EXTERNAL_MAPPER.md): Vigil's own page around the
-// remote mapper page. Moves by the header and resizes by the frame while unlocked, folds to the
-// header on a double click, remembers its place and size, back / reload / close. It never touches
-// the mapper page: the Rust side lays it out, hides it while folded and sends it back and reload.
+// The site windows' header (site.rs): the External Mapper (mapper.html,
+// docs/design/EXTERNAL_MAPPER.md) and the zKillboard window (zkill.html,
+// docs/design/ZKILL_WINDOW.md), Vigil's own page around the remote page. Moves by the header and
+// resizes by the frame while unlocked, folds to the header on a double click, remembers its place
+// and size, back / reload / close (and, for zKillboard, open in the browser). It never touches the
+// remote page: the Rust side lays it out, hides it while folded and sends it back and reload. The
+// Rust commands know which window from this page's web view label.
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -14,11 +17,12 @@ type Direction = "North" | "South" | "East" | "West" | "NorthEast" | "NorthWest"
 let settings: Settings = await invoke<Settings>("load_settings");
 const win = getCurrentWindow();
 const el = (id: string) => document.getElementById(id)!;
+const zkill = document.body.dataset.site === "zkill";
 
 function show(): void {
   document.body.classList.toggle("locked", settings.locked);
   applyLook(settings);
-  void invoke<string>("mapper_host").then((h) => (el("host").textContent = h));
+  void invoke<string>("site_host").then((h) => (el("host").textContent = h));
 }
 show();
 void listen<Settings>("vigil-settings", ({ payload }) => {
@@ -35,8 +39,13 @@ const fold = async () => {
   const folding = foldedFrom === null;
   foldedFrom = folding ? size.height : null;
   document.body.classList.toggle("folded", folding);
-  await invoke("mapper_fold", { folded: folding });
+  await invoke("site_fold", { folded: folding });
 };
+// A click on a zKillboard link unfolds the window (zkill.rs).
+void listen("vigil-site-unfolded", () => {
+  foldedFrom = null;
+  document.body.classList.remove("folded");
+});
 
 // A double click on the header (not its buttons) folds the window to it, or unfolds it, locked or
 // not, as in the other windows (panel.ts). Detected by hand: a press that starts a window drag
@@ -61,9 +70,10 @@ for (const edge of document.querySelectorAll<HTMLElement>(".edge")) {
   });
 }
 
-el("back").addEventListener("click", () => void invoke("mapper_back"));
-el("reload").addEventListener("click", () => void invoke("mapper_reload"));
-el("close").addEventListener("click", () => patch({ mapper_open: false }));
+el("back").addEventListener("click", () => void invoke("site_back"));
+el("reload").addEventListener("click", () => void invoke("site_reload"));
+el("close").addEventListener("click", () => (zkill ? void invoke("zkill_close") : patch({ mapper_open: false })));
+document.getElementById("browser")?.addEventListener("click", () => void invoke("zkill_in_browser"));
 
 // Remember the place and size (physical pixels), a moment after the last move or resize.
 let rectTimer: number | undefined;
@@ -73,7 +83,8 @@ const saveRect = () => {
     if (!(await win.isVisible())) return;
     const at = await win.outerPosition();
     const size = await win.outerSize();
-    patch({ mapper_rect: [at.x, at.y, size.width, foldedFrom ?? size.height] });
+    const rect: [number, number, number, number] = [at.x, at.y, size.width, foldedFrom ?? size.height];
+    patch(zkill ? { zkill_rect: rect } : { mapper_rect: rect });
   }, 400);
 };
 void win.onMoved(saveRect);

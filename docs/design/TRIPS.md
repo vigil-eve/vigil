@@ -20,6 +20,8 @@ it).
   - Local copies: counts, blues, and the **names of dangerous pilots only**;
   - d-scan copies, summed up: ships, roles, fleet type, structures, threat;
   - probe scans: signatures by type, and how many are new on this trip;
+  - Locations copies (saved bookmarks): sites by group and the other bookmarks, counts only; not a
+    scan, so no "new" (owner, 2026-12-23);
   - fits copied: the ship type;
   - fights that ended: length, damage taken, peak rates in and out, lowest shield / armor / hull
     left;
@@ -62,7 +64,8 @@ it).
     - N KILLS;
     - INTEL n (amber).
   - A click opens the stay's **card**: region and effect, then each event with its time. A kill
-    has a zKillboard link.
+    has a zKillboard link, which opens in the zKillboard window (ZKILL_WINDOW.md). In an exported
+    file it stays a normal link.
 - **MAP**: the trip drawn as the travel window draws it, one space at a time.
   - **Chips** pick the space: each region and J-space, in first-visit order. The one with the most
     stays shows first.

@@ -91,7 +91,7 @@ pub fn text(copied: &Copied, view: Option<&LocalView>, own: &Own, groups: Option
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::local::{Pilot, Stats, StatsState};
+    use crate::local::{Pilot, Skip, Stats, StatsState};
     use crate::wh_groups::{mark, Marking};
     use share::Body;
 
@@ -111,6 +111,7 @@ mod tests {
             alliance: alliance.and_then(|a| org(a, "Test Alliance", "TSTA")),
             stats: (!own).then_some(Stats { kills: 40, losses: 3, danger, dangerous: danger >= 50 }),
             state: StatsState::Done,
+            skip: None,
             wh: false,
         }
     }
@@ -180,6 +181,27 @@ mod tests {
         assert!(plain != by_tag && plain != by_contact, "the window does show them differently");
         assert_eq!(share_of(&plain), share_of(&by_tag));
         assert_eq!(share_of(&plain), share_of(&by_contact));
+    }
+
+    /// Pilots in the sharer's corporation or alliance get no zKillboard stats (local.rs). In a
+    /// link they are "not checked", exactly like pilots past the first 50: the link is the same,
+    /// byte for byte, whichever reason the window had (CLAUDE.md rule 12).
+    #[test]
+    fn a_corp_or_alliance_mate_is_shared_like_a_pilot_past_fifty() {
+        let groups = WhGroups::parse(GROUPS).unwrap();
+        let share_of = |v: &LocalView| [false, true].map(|summary| text(&copied(), Some(v), &own(), Some(&groups), false, summary).unwrap());
+        let unchecked = |skip: Skip| {
+            let mut v = view();
+            for p in v.pilots.iter_mut().filter(|p| p.name == "Test Quiet") {
+                (p.stats, p.state, p.skip) = (None, StatsState::Skipped, Some(skip));
+            }
+            v
+        };
+        let past_fifty = share_of(&unchecked(Skip::Limit));
+        assert_eq!(share_of(&unchecked(Skip::Corp)), past_fifty);
+        assert_eq!(share_of(&unchecked(Skip::Alliance)), past_fifty);
+        let Some((_, Body::Local(l))) = share::decode(&past_fifty[0]) else { panic!() };
+        assert_eq!(l.with_stats, 2, "\"Kill stats for 2 of 3\": no reason given");
     }
 
     #[test]

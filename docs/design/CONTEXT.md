@@ -51,10 +51,10 @@ Footer: "Arrival briefing · from the logs on every system change".
    - A Local copy counts when it is from this system and under 15 min old.
 3. **CORPS SEEN HERE · LAST 2 H**: corporations with counted kills here (ticker, name, alliance,
    kills here, danger %, total kills, "IN LOCAL n"); **LAST KILLS**: newest counted kills. A click
-   opens zKillboard.
+   opens it in the zKillboard window.
 4. Kills:
    - **J-space:** zKillboard 1H / 6H, with a red "HOT · KILLS IN LAST HOUR" chip when the last
-     hour has kills. A click opens the system on zKillboard.
+     hour has kills. A click opens the system in the zKillboard window.
    - **Known space:** ESI's last hour: deaths, NPC kills, jumps.
 5. "CHARACTER is docked in STATION" for a signed-in character that ESI shows docked.
 6. **STATICS** (J-space): "code → destination" chips.
@@ -102,10 +102,17 @@ Footer: "Copied by … · names checked through public ESI and zKillboard". Look
 2026-12-10):
 - ESI `/universe/ids/`, `/characters/affiliation/`, `/universe/names/`, and
   `/corporations/{id}/` and `/alliances/{id}/` for tickers;
-- zKillboard stats for the first 100 pilots, one at a time through Vigil's shared zKillboard
-  queue, 0.5 s apart (owner, 2026-12-20; a new 100-pilot Local takes a little over a minute), kept 1 hour (zKillboard's
-  max-age). While zKillboard asks Vigil to wait, the pilots stay "Waiting". Tickers are kept
-  until ESI's Expires; names, IDs and affiliations 10 min. See NETWORK.md.
+- zKillboard stats for the first 50 pilots in the copied order (owner, 2026-12-23, down from 100),
+  one at a time through Vigil's shared zKillboard queue, their starts 0.5 s apart (a new 50-pilot
+  Local takes about 25 s), kept 1 hour (zKillboard's max-age). While zKillboard asks Vigil to
+  wait, the pilots stay "Waiting". Tickers are kept until ESI's Expires; names, IDs and
+  affiliations 10 min. See NETWORK.md.
+- **Not asked on zKillboard** (owner, 2026-12-23): the pilot's own characters, and pilots in the
+  same corporation or alliance as one of them. Their corporations and alliances come from the same
+  ESI requests (the own characters' names go with the Local's, even those not in this Local). An
+  NPC corporation (starter and faction corps) does not count as the same corporation: its other
+  members are still asked.
+- The tickers are asked alongside zKillboard, not before it, and fill in as they arrive.
 
 What the tab shows:
 1. "N in Local", then "· n dangerous", "· n in wormhole groups", "· n blue".
@@ -113,11 +120,20 @@ What the tab shows:
    - in J-space, "Local only lists pilots who have spoken";
    - "Looking up N names…";
    - ESI or zKillboard not reachable;
-   - "Kill stats for 100 of N" (zKillboard stats for the first 100 pilots only).
+   - "Kill stats for 50 of N" (zKillboard stats for the first 50 pilots only), with "· your corp
+     and alliance not checked" when some were left out for that.
 3. **BY CORPORATION**: chips, biggest first, NPC corps together, past 8 as "Others". A chip with
    a known wormhole group has a cyan outline; a click highlights its pilots.
 4. **PILOTS · MOST DANGEROUS FIRST**: name [ticker], kills, danger %, and chips. Blues come after
-   the others, and the pilot's own characters last. A click opens zKillboard.
+   the others, and the pilot's own characters last. A click opens the pilot in the zKillboard
+   window (ZKILL_WINDOW.md), also for a pilot without stats.
+   - Without stats, the kills column says why, dim, with a hover:
+     - **same corp**: "Not checked: in the same corporation as one of your characters.";
+     - **same alliance**: "Not checked: in the same alliance as one of your characters.";
+     - **not checked**: "Not checked: Vigil asks zKillboard for the first 50 pilots only. Click to
+       open their zKillboard page."
+   - In a share link, same corp and same alliance pilots are "not checked" like those past 50: the
+     link never says why (SHARE.md).
    - **WH** (cyan): a known wormhole group (`WH_GROUPS.md`).
    - **YOU**: one of the pilot's own characters.
    - **BLUE**: contacts, own corporation or alliance, or a friendly tag.
@@ -180,6 +196,39 @@ wiki, via expo-catalog, CC BY-SA 4.0.
   sentences out when it loads the file (the file itself is never edited by hand).
 - Loaded once at start-up. Missing or invalid: logged, "Site guide missing" on the start-up
   screen, and Vigil carries on without it.
+
+### From Locations (owner, 2026-12-23)
+A copy from EVE's **Locations** window (saved bookmarks) is read like a probe scanner copy: the
+sites it names get the same group, line and card. Header cue: "✓ LOCATIONS READ".
+- **Read by content, not by column** (players pick the columns and their order, and write their
+  own labels): a signature ID at the start of a cell, a known site name inside a cell (both
+  guides, whole words, any case, the longest name wins; punctuation at the edges of words left
+  out), a solar system name in a cell of its own.
+  - A **site line**: a cell starts with an ID and the rest of it holds a known site, or a cell holds
+    a known site name of **two words or more**. One-word names ("Ruins", "Labyrinth") count only
+    after an ID.
+  - The copy is **Locations** when it has columns and at least one site line, or, without
+    columns, when a line has an ID and a site, or more than half the lines are site lines.
+  - The probe scanner, d-scan and fits are tried first; Locations comes **before Local**, so
+    bookmark labels are never looked up as pilot names (a label-only copy such as
+    "LQB-260 Barren Perimeter Reservoir" passes as a pilot name otherwise).
+- **Kept:** the ID, the matched site name and its group from the guides, the matched system, and a
+  count of the other bookmarks. Never the rest of the label, folders, creators, notes or dates.
+  No network.
+- **The tab:** PROBES shows the newer of the last scanner copy and the last Locations copy.
+  1. "N sites from Locations", then " · + n other bookmarks" (stations, safe spots, wormholes…,
+     counted only) and " · n systems" when the rows name more than one;
+  2. group chips as for scans;
+  3. **SITES**: ID (or "—"), group, name, then the line and the card on a click. No signal %, no
+     distance. A row in another system than the character's gets that system's name, dimmed, after
+     the site name.
+- **Which guide:** each row's own solar system column, else where the character is (as for scans).
+- **No NEW / SEEN:** bookmarks are not a scan. A Locations copy marks nothing as seen, and a
+  signature missing from it says nothing.
+- **Trip log:** "Locations: 5 sites (4 Gas Site, 1 Relic Site) · + 2 other bookmarks", counts
+  only, no "new", no SIGS badge (TRIPS.md).
+- Footer: "Copied by … · from Locations, read on this PC, no network", then the site details
+  credit as above.
 
 ## INTEL
 Footer: "From CHANNELS · within N jumps · each report shows 10 min".

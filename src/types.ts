@@ -208,6 +208,8 @@ export interface Settings {
   mapper_url: string;
   mapper_open: boolean;
   mapper_rect: [number, number, number, number] | null;
+  /** The zKillboard window's place and size (it opens only with a click). */
+  zkill_rect: [number, number, number, number] | null;
   /** Every network call Vigil makes by itself. */
   online_features: boolean;
   /** Travel window x, y, width, height (physical pixels). */
@@ -461,7 +463,21 @@ export type Copy =
   | { kind: "dscan"; rows: DscanRow[] }
   | { kind: "probes"; sigs: Sig[] }
   | { kind: "local"; pilots: string[] }
-  | { kind: "fit"; ship: string; items: FitItem[] };
+  | { kind: "fit"; ship: string; items: FitItem[] }
+  | { kind: "locations"; sites: Bookmark[]; others: number };
+
+/** A site bookmark from EVE's Locations window: only what Vigil recognised in it
+ *  (crates/copies, `Bookmark`). */
+export interface Bookmark {
+  /** The signature ID at the start of the label, if any. */
+  id: string | null;
+  /** The site's name as the guides write it. */
+  name: string;
+  /** Its group from the guides ("Gas Site", "Relic Site"…). */
+  group: string | null;
+  /** From the line's own solar system column, if shown. */
+  system: string | null;
+}
 
 export interface Copied {
   character: string;
@@ -530,6 +546,9 @@ export interface LocalView {
     alliance: Org | null;
     stats: { kills: number; losses: number; danger: number; dangerous: boolean } | null;
     state: "waiting" | "done" | "skipped" | "failed";
+    /** Why zKillboard was not asked (own characters: `own`): the same corporation or alliance
+     *  as one of the pilot's characters, or past the first 50. */
+    skip: "corp" | "alliance" | "limit" | null;
     /** A known wormhole group (built-in list or the pilot's own entries; never a friendly,
      *  blue or own pilot). */
     wh: boolean;

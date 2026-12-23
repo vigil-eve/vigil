@@ -19,6 +19,7 @@ export default defineConfig({
         trips: resolve(import.meta.dirname, "src/trips.html"),
         settings: resolve(import.meta.dirname, "src/settings.html"),
         mapper: resolve(import.meta.dirname, "src/mapper.html"),
+        zkill: resolve(import.meta.dirname, "src/zkill.html"),
       },
     },
   },

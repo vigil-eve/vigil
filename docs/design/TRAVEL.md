@@ -50,7 +50,7 @@ Decided 2026-12-10. ESI and zKillboard may be asked at any time, window open or 
 - **Known space**: one number at a time on the map, NPC kills (default), DEATHS (ships and pods)
   or JUMPS, all for the last hour (ESI), as circles that grow with the number.
 - **J-space**: a red kills badge on a system with kills in the last hour (zKillboard). A click
-  opens zKillboard.
+  opens the system in the zKillboard window (ZKILL_WINDOW.md).
 
 ## Intel (milestone 6)
 - A ring around each system with an intel report from the pilot's intel channels (`INTEL.md`):

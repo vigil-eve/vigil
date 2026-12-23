@@ -66,6 +66,15 @@ see-through overlay and speaks short callouts. It never touches the game.
     https://vigil-eve.github.io/vigil/share/ (share links). The updater private key never enters the
     repo, the chat or any file Claude Code writes.
 
+15. **zKillboard window** (docs/design/ZKILL_WINDOW.md, owner's OK 2026-12-23): every zKillboard link
+    in Vigil opens its page in this window, built like the External Mapper's (site.rs). It may only
+    *show* zkillboard.com pages whose address Vigil builds from an ID, with the page's cookies in its
+    own web data folder. Like the mapper: it may not read anything from the page, give the page any
+    Tauri IPC (no capability may name its window or the `zkill-page` web view), or take an address
+    from a page. Navigation stays on `zkillboard.com` and `login.eveonline.com`; other links open in
+    the default browser. No downloads; camera, mic, location and notification requests are denied.
+    It opens only with a click, never by itself.
+
 If a request would break one of these, stop and say so.
 
 ## Stack

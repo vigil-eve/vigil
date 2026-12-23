@@ -1,6 +1,7 @@
 //! The links in Settings › About: the setup guide, and Licences and acknowledgements
 //! (SETTINGS.md, section 10).
 //! The window sends a name; only the addresses listed here can open, in the default browser.
+//! zKillboard's opens in the zKillboard window instead (zkill.rs).
 
 use tauri::AppHandle;
 
@@ -36,6 +37,10 @@ fn url(name: &str) -> Option<&'static str> {
 #[tauri::command]
 pub fn open_credit(app: AppHandle, name: &str) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
+    if name == "zkillboard" {
+        crate::zkill::open(&app, crate::zkill::Page::Home);
+        return Ok(());
+    }
     app.opener().open_url(url(name).ok_or("unknown link")?, None::<&str>).map_err(|e| e.to_string())
 }
 

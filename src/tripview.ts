@@ -153,6 +153,13 @@ export function cardHtml(s: Stay, look: Look): string {
         lines.push(`<div>${t}Probes ${plural(Number(e.total), "signature")} (${types.join(", ")}) · ${e.new} new</div>`);
         break;
       }
+      case "locations": {
+        // Saved bookmarks, not a scan: no "new".
+        const types = Object.entries((e.by_type as Record<string, number>) ?? {}).map(([k, n]) => `${n} ${esc(k)}`);
+        const others = Number(e.others) ? ` · + ${plural(Number(e.others), "other bookmark")}` : "";
+        lines.push(`<div>${t}Locations: ${plural(Number(e.sites), "site")}${types.length ? ` (${types.join(", ")})` : ""}${others}</div>`);
+        break;
+      }
       case "fit":
         lines.push(`<div>${t}Fit copied: ${esc(e.ship)}</div>`);
         break;

@@ -27,12 +27,14 @@ mod safety;
 mod threat_view;
 mod settings;
 mod share;
+mod site;
 mod sites;
 mod sso;
 mod trip;
 mod updater;
 mod voice;
 mod wh_groups;
+mod zkill;
 
 use clients::WindowMode;
 use engine::Engine;
@@ -56,6 +58,9 @@ struct AppState {
     aside: AtomicBool,
     /// The address the External Mapper window was opened on.
     mapper_url_shown: Mutex<String>,
+    /// The zKillboard window's page (zkill.rs): set by a click on a zKillboard link, none while
+    /// it is closed. It is not saved: the window opens only with a click.
+    zkill_page: Mutex<Option<tauri::Url>>,
     /// Tiles for every character in the logs instead of running clients only.
     tiles_from_logs: bool,
     settings_path: PathBuf,
@@ -79,6 +84,8 @@ struct AppState {
     rykki: Result<sites::Sites, String>,
     /// The site guide shipped with Vigil (read once at start), or why it could not be read.
     site_guide: Result<sites::Guide, String>,
+    /// Every site name of both guides, to read Locations copies (clip.rs).
+    pub site_names: sites::Names,
     /// The latest copied fit per character, worked out (fits.json).
     fits: Arc<Mutex<fits::Fits>>,
     /// Optional EVE sign-in (tokens in the credential store).
@@ -321,41 +328,70 @@ fn show_panels(app: &AppHandle) -> Result<(), String> {
         }
     }
     mapper::sync(app);
+    zkill::sync(app);
     Ok(())
 }
 
-// ---- External Mapper (EXTERNAL_MAPPER.md) ---------------------------------------------------------
+// ---- The site windows: External Mapper (EXTERNAL_MAPPER.md) and zKillboard (ZKILL_WINDOW.md) ------
+// Called only by a window's own header page (mapper-bar, zkill-bar), which says which window: the
+// remote pages have no IPC at all. Checked in each command, not by a capability: giving Tauri an
+// app command list would put all of Vigil's commands under it.
 
-/// The header's host name ("wanderer.ltd"), from the Mapper URL setting.
+fn site_of(webview: &tauri::Webview) -> Result<&'static site::Site, String> {
+    site::by_bar(webview.label()).ok_or_else(|| "only a site window's header".to_string())
+}
+
+/// The header's host name ("wanderer.ltd", "zkillboard.com").
 #[tauri::command]
-fn mapper_host(state: State<'_, AppState>) -> String {
-    state.settings.lock().ok().and_then(|s| mapper::valid_url(&s.mapper_url)).and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default()
+fn site_host(state: State<'_, AppState>, webview: tauri::Webview) -> Result<String, String> {
+    if site_of(&webview)?.window == zkill::WINDOW {
+        return Ok(zkill::HOST.into());
+    }
+    Ok(state.settings.lock().ok().and_then(|s| mapper::valid_url(&s.mapper_url)).and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default())
 }
 
 /// The header's ← button.
 #[tauri::command]
-fn mapper_back(app: AppHandle) {
-    if let Some(page) = app.get_webview(mapper::PAGE) {
+fn site_back(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
+    if let Some(page) = app.get_webview(site_of(&webview)?.page) {
         let _ = page.eval("history.back()");
     }
+    Ok(())
 }
 
 /// The header's ⟳ button.
 #[tauri::command]
-fn mapper_reload(app: AppHandle) {
-    if let Some(page) = app.get_webview(mapper::PAGE) {
+fn site_reload(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
+    if let Some(page) = app.get_webview(site_of(&webview)?.page) {
         let _ = page.reload();
     }
+    Ok(())
 }
 
-/// A double click on the header: fold the window to it, or unfold it. Only from the header page
-/// (mapper-bar); the remote mapper page has no IPC at all.
+/// A double click on the header: fold the window to it, or unfold it.
 #[tauri::command]
-fn mapper_fold(app: AppHandle, webview: tauri::Webview, folded: bool) -> Result<(), String> {
-    if !mapper::may_fold(webview.label()) {
-        return Err("only the mapper window's header can fold it".into());
+fn site_fold(app: AppHandle, webview: tauri::Webview, folded: bool) -> Result<(), String> {
+    site_of(&webview)?.fold(&app, folded).map_err(|e| e.to_string())
+}
+
+/// The zKillboard window's × (the mapper's closes through its setting, mapper_open).
+#[tauri::command]
+fn zkill_close(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
+    if site_of(&webview)?.window != zkill::WINDOW {
+        return Err("only the zKillboard window's header".into());
     }
-    mapper::fold(&app, folded).map_err(|e| e.to_string())
+    zkill::close(&app);
+    Ok(())
+}
+
+/// The zKillboard window's "Open in browser".
+#[tauri::command]
+fn zkill_in_browser(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
+    if site_of(&webview)?.window != zkill::WINDOW {
+        return Err("only the zKillboard window's header".into());
+    }
+    zkill::open_in_browser(&app);
+    Ok(())
 }
 
 /// The latest parsed copies (the context window asks when it opens).
@@ -448,11 +484,11 @@ fn fits_now(state: State<'_, AppState>) -> Result<std::collections::BTreeMap<Str
     Ok(state.fits.lock().map_err(|e| e.to_string())?.by_character.clone())
 }
 
-/// Opens a pilot's zKillboard page in the browser (the URL is built here, from the ID).
+/// Opens a pilot's zKillboard page in the zKillboard window (zkill.rs; the URL is built there,
+/// from the ID).
 #[tauri::command]
-fn open_zkill_pilot(app: AppHandle, character_id: u64) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener().open_url(format!("https://zkillboard.com/character/{character_id}/"), None::<&str>).map_err(|e| e.to_string())
+fn open_zkill_pilot(app: AppHandle, character_id: u64) {
+    zkill::open(&app, zkill::Page::Pilot(character_id));
 }
 
 /// The travel window's route: by stargates or a Thera/Turnur shortcut (`evescout`), with
@@ -599,18 +635,16 @@ fn set_in_eve(app: AppHandle, state: State<'_, AppState>, character_id: String, 
     Ok(())
 }
 
-/// Opens a corporation's zKillboard page in the browser (the URL is built here, from the ID).
+/// Opens a corporation's zKillboard page in the zKillboard window (built from the ID).
 #[tauri::command]
-fn open_zkill_corp(app: AppHandle, corp_id: u64) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener().open_url(format!("https://zkillboard.com/corporation/{corp_id}/"), None::<&str>).map_err(|e| e.to_string())
+fn open_zkill_corp(app: AppHandle, corp_id: u64) {
+    zkill::open(&app, zkill::Page::Corp(corp_id));
 }
 
-/// Opens a kill on zKillboard in the browser (the URL is built here, from the ID).
+/// Opens a kill on zKillboard in the zKillboard window (built from the ID).
 #[tauri::command]
-fn open_zkill_kill(app: AppHandle, kill_id: u64) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener().open_url(format!("https://zkillboard.com/kill/{kill_id}/"), None::<&str>).map_err(|e| e.to_string())
+fn open_zkill_kill(app: AppHandle, kill_id: u64) {
+    zkill::open(&app, zkill::Page::Kill(kill_id));
 }
 
 /// The live numbers now (the travel window asks once when it opens; then "vigil-live").
@@ -620,12 +654,12 @@ fn live_now(state: State<'_, AppState>) -> Result<live::LiveView, String> {
     Ok(state.live.lock().map_err(|e| e.to_string())?.view(map::Map::get(), now))
 }
 
-/// Opens a system's zKillboard page in the browser (the only page Vigil opens).
+/// Opens a system's zKillboard page in the zKillboard window (built from the ID).
 #[tauri::command]
 fn open_zkill(app: AppHandle, system_id: u32) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
     map::Map::get().by_id(system_id).ok_or("unknown system")?;
-    app.opener().open_url(format!("https://zkillboard.com/system/{system_id}/"), None::<&str>).map_err(|e| e.to_string())
+    zkill::open(&app, zkill::Page::System(system_id));
+    Ok(())
 }
 
 /// The context window's arrival briefing details for one system (None if unknown).
@@ -1347,12 +1381,15 @@ fn main() {
             if let Err(e) = &rykki {
                 eprintln!("vigil: Rykki's Guide data not loaded: {e}");
             }
+            let site_names = sites::Names::new(rykki.as_ref().ok(), site_guide.as_ref().ok());
             app.manage(AppState {
+                site_names,
                 logs_dir,
                 trips_folder,
                 hidden: AtomicBool::new(false),
                 aside: AtomicBool::new(false),
                 mapper_url_shown: Mutex::new(String::new()),
+                zkill_page: Mutex::new(None),
                 tiles_from_logs,
                 settings_path,
                 settings,
@@ -1416,10 +1453,12 @@ fn main() {
             voice_say,
             voice_preview,
             voice_info,
-            mapper_host,
-            mapper_back,
-            mapper_reload,
-            mapper_fold,
+            site_host,
+            site_back,
+            site_reload,
+            site_fold,
+            zkill_close,
+            zkill_in_browser,
             chat_channels,
             intel_now,
             pick_folder,

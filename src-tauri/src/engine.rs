@@ -248,13 +248,16 @@ pub fn run(
                     let _ = app.emit_to("overlay", "vigil-fits", &fits.by_character);
                 }
             }
-            // The External Mapper window steps aside with the overlay (it is not drawn by Vigil's
-            // pages, so the Rust side hides it).
+            // The External Mapper and zKillboard windows step aside with the overlay (they are not
+            // drawn by Vigil's pages, so the Rust side hides them).
             {
                 let state = app.state::<crate::AppState>();
                 if state.aside.swap(update.step_aside, std::sync::atomic::Ordering::SeqCst) != update.step_aside {
                     let handle = app.clone();
-                    let _ = app.run_on_main_thread(move || crate::mapper::sync(&handle));
+                    let _ = app.run_on_main_thread(move || {
+                        crate::mapper::sync(&handle);
+                        crate::zkill::sync(&handle);
+                    });
                 }
             }
             // Intel for the voice; quiet while the overlay steps aside, like every callout.

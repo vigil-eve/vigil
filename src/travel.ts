@@ -671,7 +671,7 @@ void listen<LiveView>("vigil-live", ({ payload }) => takeLive(payload));
 for (const b of stats.querySelectorAll<HTMLButtonElement>("button")) {
   b.addEventListener("click", () => patch({ travel_stat: b.dataset.stat as Stat }));
 }
-// A red kill badge on a J-space tile: that system on zKillboard, in the browser.
+// A red kill badge on a J-space tile: that system on zKillboard, in the zKillboard window.
 view.addEventListener("click", (e) => {
   const badge = (e.target as Element).closest<SVGElement>("[data-zk]");
   if (badge) void invoke("open_zkill", { systemId: Number(badge.dataset.zk) });

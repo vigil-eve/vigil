@@ -14,9 +14,10 @@ export type Tab = "here" | "dscan" | "local" | "probes" | "intel";
 export const TABS: Tab[] = ["here", "dscan", "local", "probes", "intel"];
 export const TAB_NAME: Record<Tab, string> = { here: "HERE", dscan: "D-SCAN", local: "LOCAL", probes: "PROBES", intel: "INTEL" };
 
-/** The tab a copy goes to (none for a fit). */
+/** The tab a copy goes to (none for a fit; a Locations copy goes to PROBES). */
 export function tabOf(c: Copied): Exclude<Tab, "intel"> | null {
-  return c.copy.kind === "fit" ? null : c.copy.kind;
+  if (c.copy.kind === "fit") return null;
+  return c.copy.kind === "locations" ? "probes" : c.copy.kind;
 }
 
 export interface View {
@@ -65,7 +66,8 @@ export function tabStates(v: View, copies: Copied[], here: Record<string, string
   return TABS.map((tab) => {
     if (tab === "here") return { tab, at: now ? arrived : null, grey: false, copy: null };
     if (tab === "intel") return { tab, at: null, grey: false, copy: null };
-    const copy = copies.find((c) => c.character === v.character && tabOf(c) === tab) ?? null;
+    // PROBES shows the newer of the scanner copy and the Locations copy.
+    const copy = copies.filter((c) => c.character === v.character && tabOf(c) === tab).reduce<Copied | null>((a, c) => (!a || c.at > a.at ? c : a), null);
     return { tab, at: copy?.at ?? null, grey: !!copy && !!copy.system && !!now && copy.system !== now, copy };
   });
 }

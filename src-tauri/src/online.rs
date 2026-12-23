@@ -128,7 +128,7 @@ impl Client {
 pub struct Request<'a> {
     client: &'a Client,
     builder: RequestBuilder,
-    /// zKillboard: least time since the last zKillboard request ended (ms).
+    /// zKillboard: least time since the last zKillboard request started (ms).
     gap: i64,
 }
 
@@ -168,7 +168,8 @@ impl Request<'_> {
         Request { builder: self.builder.body(body), ..self }
     }
 
-    /// zKillboard: wait at least this long (ms) after the last zKillboard request.
+    /// zKillboard: wait at least this long (ms) after the last zKillboard request started (and
+    /// until it has ended).
     pub fn spaced(self, gap: i64) -> Self {
         Request { gap, ..self }
     }
@@ -457,8 +458,9 @@ mod tests {
             for word in [".check()", ".download(", "download_and_install"] {
                 assert!(!code.contains(word), "{word} in {}: the updater plugin's own requests", p.display());
             }
-            // An outside page in a window: the External Mapper only (opened by the pilot).
-            assert!(!code.contains("WebviewUrl::External") || p.ends_with("src/mapper.rs"), "{}", p.display());
+            // An outside page in a window: the site windows only (site.rs: the External Mapper and
+            // the zKillboard window, opened by the pilot).
+            assert!(!code.contains("WebviewUrl::External") || p.ends_with("src/site.rs"), "{}", p.display());
         }
         // The windows' own pages: no request from them, and the CSP would refuse one (a link that
         // waits for a click is fine).

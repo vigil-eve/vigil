@@ -118,8 +118,9 @@ Sign out row (the pilot signs out on the mapper page itself).
   the security rules require.
 
 ## How it is built
-- **The window** (`src-tauri/src/mapper.rs`) is made when opened and closed when closed, so
-  nothing loads while it is shut. It has two web views:
+- **The window** (`src-tauri/src/mapper.rs`, built by `site.rs` like the zKillboard window,
+  ZKILL_WINDOW.md) is made when opened and closed when closed, so nothing loads while it is shut.
+  It has two web views:
   - `mapper-bar`: Vigil's own `mapper.html`, the header and a 4 px frame, the whole window;
   - `mapper-page`: the remote page, laid over the inside (30 px down, 4 px in).
 - **Moving and resizing**: the header moves the window; the frame's edges and corners resize
@@ -140,10 +141,14 @@ Sign out row (the pilot signs out on the mapper page itself).
   window hides and shows with it. The hotkey hides it too.
 - **A new address**: the window closes and opens again on it, so the navigation rule always
   uses the current host.
-- **Tests** (`mapper.rs`):
+- **The header's commands** (`site_host`, `site_back`, `site_reload`, `site_fold`) are shared with
+  the zKillboard window: each finds its window from the calling web view's label, and refuses any
+  web view that is not a site window's header.
+- **Tests** (`mapper.rs`, `site.rs`):
   - the URL must be https with a host;
   - the navigation rule;
   - the page's place inside the window;
-  - the folded height, and that only the header page may fold;
-  - **no capability reaches the mapper page**: no capability names the window or the page, none
-    uses a wildcard, none allows a remote URL, and the header has its own, by web view label.
+  - the folded height, and that only a header page may fold its window;
+  - **no capability reaches the mapper page** (nor the zKillboard page): no capability names a
+    site window or page, none uses a wildcard, none allows a remote URL, and each header has its
+    own, by web view label.

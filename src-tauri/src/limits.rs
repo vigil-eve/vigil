@@ -1,9 +1,11 @@
 //! The limits Vigil keeps with the services it asks, shared by every part of the app
 //! (docs/design/NETWORK.md). `online::Request::send` applies them, so no caller can go around
 //! them:
-//! - zKillboard: one request at a time, never in parallel; a gap since the last request ends
-//!   (each caller says how long); one shared pause after a 429, as long as its Retry-After
-//!   (60 s when absent).
+//! - zKillboard: one request at a time, never in parallel. A request starts only when the last
+//!   one has ended and at least the gap has passed since it started (each caller says how long;
+//!   owner, 2026-12-23: from start to start, so a request costs the gap or the answer time,
+//!   whichever is longer). One shared pause after a 429, as long as its Retry-After (60 s when
+//!   absent).
 //! - ESI: one shared state. ESI counts errors per IP and rate limits per IP (public routes) or per
 //!   application and character (signed-in routes). The error limit nearly used up, or a 420,
 //!   pauses all of ESI until the error window resets. A 429 pauses its rate-limit group for its
@@ -35,7 +37,7 @@ fn retry_after(s: Option<&str>) -> i64 {
 pub struct Zkill {
     /// A request is on its way.
     busy: bool,
-    /// When the last request ended (ms).
+    /// When the last request started (ms).
     last: i64,
     /// Nothing before this time (a 429).
     pause: i64,
@@ -58,6 +60,7 @@ impl Zkill {
         let free = self.wait(now, gap) == 0;
         if free {
             self.busy = true;
+            self.last = now;
         }
         free
     }
@@ -65,7 +68,6 @@ impl Zkill {
     /// The request ended: `status` 0 when there was no answer.
     pub fn done(&mut self, now: i64, status: u16, retry: Option<&str>) {
         self.busy = false;
-        self.last = now;
         if status == 429 {
             self.pause = self.pause.max(now + retry_after(retry) * 1000);
         }
@@ -244,16 +246,28 @@ mod tests {
     const T0: i64 = 1_796_151_600_000;
 
     #[test]
-    fn zkillboard_one_at_a_time_and_spaced_out() {
+    fn zkillboard_one_at_a_time_and_spaced_from_start_to_start() {
         let mut z = Zkill::default();
-        assert!(z.start(T0, 1000));
+        assert!(z.start(T0, 500));
         assert!(!z.start(T0 + 5000, 0), "one request at a time, whatever the gap");
         z.done(T0 + 300, 200, None);
-        assert_eq!(z.wait(T0 + 300, 1000), 1000, "the gap counts from the end of the last one");
-        assert!(!z.start(T0 + 1299, 1000));
-        assert!(z.start(T0 + 1300, 1000), "Local's 1 s");
-        z.done(T0 + 1500, 200, None);
-        assert_eq!(z.wait(T0 + 2500, ZKILL_GAP), 1000, "the travel window's 2 s");
+        assert_eq!(z.wait(T0 + 300, 500), 200, "the gap counts from the start of the last one");
+        assert!(!z.start(T0 + 499, 500));
+        assert!(z.start(T0 + 500, 500), "Local's 0.5 s, start to start");
+        z.done(T0 + 700, 200, None);
+        assert_eq!(z.wait(T0 + 1500, ZKILL_GAP), 1000, "the travel window's 2 s, from that start");
+        assert!(z.start(T0 + 2500, ZKILL_GAP));
+    }
+
+    #[test]
+    fn a_slow_answer_delays_the_next_start() {
+        let mut z = Zkill::default();
+        assert!(z.start(T0, 500));
+        assert_eq!(z.wait(T0 + 900, 500), 1, "the gap has passed, but the answer has not come");
+        assert!(!z.start(T0 + 900, 500));
+        z.done(T0 + 1200, 200, None);
+        assert_eq!(z.wait(T0 + 1200, 500), 0, "free as soon as it ends: no gap added after a slow answer");
+        assert!(z.start(T0 + 1200, 500));
     }
 
     #[test]

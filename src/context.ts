@@ -9,7 +9,7 @@ import { detail, mainName } from "./common";
 import { destLabel } from "./jspace";
 import { applyLook, panel, patch } from "./panel";
 import { age, FIRST, next, TAB_NAME, tabStates, type Tab, type TabState, type View } from "./tabs";
-import type { Assessment, Brief, Copied, DscanReport, Friends, GuideSite, IntelReport, LiveView, LocalView, Presence, Role, Settings, Sig, SiteCard, SiteCards, ThreatReason, ThreatView, Update, Wave } from "./types";
+import type { Assessment, Bookmark, Brief, Copied, DscanReport, Friends, GuideSite, IntelReport, LiveView, LocalView, Presence, Role, Settings, Sig, SiteCard, SiteCards, ThreatReason, ThreatView, Update, Wave } from "./types";
 
 let settings: Settings = await invoke<Settings>("load_settings");
 let update: Update | null = null;
@@ -144,7 +144,7 @@ void listen<Copied>("vigil-copy", ({ payload }) => {
   const k = payload.copy.kind;
   const f = payload.fit;
   showCue(
-    k !== "fit" ? `✓ ${TAB_NAME[k]} READ` : f ? `✓ FIT → ${payload.character.toUpperCase()} · ${f.ship.toUpperCase()}` : "FIT NOT RECOGNISED",
+    k === "locations" ? "✓ LOCATIONS READ" : k !== "fit" ? `✓ ${TAB_NAME[k]} READ` : f ? `✓ FIT → ${payload.character.toUpperCase()} · ${f.ship.toUpperCase()}` : "FIT NOT RECOGNISED",
     k === "fit" && !f,
     k === "fit" ? 3000 : 4000,
   );
@@ -176,7 +176,7 @@ function brief(system: string): Brief | null | undefined {
   return briefs.get(system);
 }
 
-// A click on the kills line: the system on zKillboard, in the browser. On a corporation or a
+// A click on the kills line: the system on zKillboard, in the zKillboard window. On a corporation or a
 // kill under THREAT: its zKillboard page.
 body.addEventListener("click", (e) => {
   const link = (e.target as Element).closest<HTMLElement>("[data-zk]");
@@ -315,7 +315,7 @@ function dockedText(characterId: string | null): string | null {
   return p?.docked ? `docked in ${p.place ?? "a station"}` : null;
 }
 
-// A click on a pilot: their zKillboard page, in the browser.
+// A click on a pilot: their zKillboard page, in the zKillboard window.
 body.addEventListener("click", (e) => {
   const row = (e.target as Element).closest<HTMLElement>("[data-pilot]");
   if (row) void invoke("open_zkill_pilot", { characterId: Number(row.dataset.pilot) });
@@ -439,7 +439,7 @@ body.addEventListener("click", (e) => {
 });
 
 /** Group as EVE writes it → short name and colour class. */
-function groupOf(s: Sig): { name: string; cls: string } {
+function groupOf(s: { group: string | null }): { name: string; cls: string } {
   const g = (s.group ?? "").toLowerCase();
   for (const [word, name] of [["combat", "Combat"], ["relic", "Relic"], ["data", "Data"], ["gas", "Gas"], ["ore", "Ore"], ["wormhole", "Wormhole"]] as const)
     if (g.includes(word)) return { name, cls: word };
@@ -588,6 +588,56 @@ function probesHtml(copy: Copied, all: Sig[]): string {
   return parts.join("");
 }
 
+/** The systems a Locations copy's rows are in: each row's own, else where it was copied. */
+function locationsSpaces(c: Copied): (string | null)[] {
+  return c.copy.kind === "locations" ? [...new Set(c.copy.sites.map((b) => b.system ?? c.system))] : [];
+}
+
+/** PROBES from a Locations copy (saved bookmarks, LOCATIONS_COPY_PROMPT.md): the sites it names,
+ *  with their group, line and card as for a scanner copy, from each row's own system's guide. No
+ *  signal, distance or NEW/SEEN: bookmarks are not a scan. */
+function locationsHtml(copy: Copied, sites: Bookmark[], others: number): string {
+  const key = `${copy.character}|${copy.at}`;
+  const systems = locationsSpaces(copy);
+  for (const system of systems) {
+    const k = `${key}|${system ?? ""}`;
+    if (siteCards.has(k)) continue;
+    siteCards.set(k, null);
+    const names = [...new Set(sites.filter((b) => (b.system ?? copy.system) === system).map((b) => b.name))];
+    void invoke<SiteCards>("site_cards", { names, system }).then((c) => {
+      siteCards.set(k, c);
+      draw();
+    });
+  }
+  const named = systems.filter((s) => s !== null).length;
+  const parts = [
+    `<div class="big"><b>${sites.length}</b><span>${sites.length === 1 ? "site" : "sites"} from Locations</span><span class="dim">${others ? ` · + ${plural(others, "other bookmark")}` : ""}${named > 1 ? ` · ${named} systems` : ""}</span></div>`,
+  ];
+  const counts = new Map<string, { name: string; n: number }>();
+  for (const b of sites) {
+    const g = groupOf(b);
+    const c = counts.get(g.cls) ?? { name: g.name, n: 0 };
+    c.n += 1;
+    counts.set(g.cls, c);
+  }
+  if (counts.size) {
+    parts.push(`<div class="chips groups">${[...counts.entries()].map(([cls, c]) => `<span class="chip g-${cls}">${esc((cls === "unknown" ? "UNKNOWN" : c.name).toUpperCase())} ${c.n}</span>`).join("")}</div>`);
+  }
+  const row = (b: Bookmark, i: number) => {
+    const g = groupOf(b);
+    const system = b.system ?? copy.system;
+    const found = siteCards.get(`${key}|${system ?? ""}`);
+    const card = found?.cards[b.name];
+    const id = `${key}|loc${i}`;
+    const elsewhere = b.system && b.system !== copy.system ? ` <span class="dim">${esc(b.system)}</span>` : "";
+    const head = `<div class="sig"><span class="sid">${b.id ? esc(b.id) : `<span class="faint">—</span>`}</span><span class="g-${g.cls} gname">${esc(g.name)}</span><span class="sname">${esc(b.name)}${elsewhere}</span><span></span><span></span></div>`;
+    if (!card) return `<div class="sigrow">${head}</div>`;
+    return `<div class="sigrow link" data-site="${esc(id)}" title="Show the site card">${head}<div class="sline">↳ ${siteLine(card)}</div>${openSite === id ? cardHtml(card, found?.prices_as_of ?? null) : ""}</div>`;
+  };
+  if (sites.length) parts.push(section("SITES"), sites.map(row).join(""));
+  return parts.join("");
+}
+
 /** The corporation chip a click highlights in the pilot list (null: none); for which copy. */
 let corpPick: { copy: string; key: string } | null = null;
 
@@ -600,13 +650,20 @@ body.addEventListener("click", (e) => {
   draw();
 });
 
+/** Why a pilot has no kill stats (local.rs `Skip`): the row's text, and its hover. */
+const SKIP = {
+  corp: ["same corp", "Not checked: in the same corporation as one of your characters."],
+  alliance: ["same alliance", "Not checked: in the same alliance as one of your characters."],
+  limit: ["not checked", "Not checked: Vigil asks zKillboard for the first 50 pilots only. Click to open their zKillboard page."],
+} as const;
+
 /** LOCAL (canvas board "Context window — draft", 3; danger rule from Haruspex). */
 function localHtml(copy: Copied, names: string[]): string {
   const v = locals.get(copy.character);
   const off = !settings.online_features;
   // A lookup from before the switch changed is not shown.
   const look = v && v.at === copy.at && v.offline === off ? v : null;
-  const pilots = look?.pilots ?? names.map((name) => ({ name, id: null, own: false, corp: null, alliance: null, stats: null, state: "waiting" as const, wh: false }));
+  const pilots = look?.pilots ?? names.map((name) => ({ name, id: null, own: false, corp: null, alliance: null, stats: null, state: "waiting" as const, skip: null, wh: false }));
   // Known wormhole groups: marked on the Rust side (wh_groups.rs).
   const isWh = (p: (typeof pilots)[number]) => p.wh;
   const friendly = friendTest(copy.character);
@@ -629,7 +686,9 @@ function localHtml(copy: Copied, names: string[]): string {
   if (look?.esi_failed) parts.push(`<div class="moved">ESI not reachable: some names were not looked up.</div>`);
   if (look?.zkill_failed) parts.push(`<div class="moved">zKillboard not reachable for some pilots; corporations still shown.</div>`);
   const others = pilots.filter((p) => !p.own && p.id !== null).length;
-  if (look && look.stats_for < others) parts.push(`<div class="also">Kill stats for ${look.stats_for} of ${others}.</div>`);
+  const mates = pilots.some((p) => p.skip === "corp" || p.skip === "alliance");
+  if (look && look.stats_for < others)
+    parts.push(`<div class="also">Kill stats for ${look.stats_for} of ${others}${mates ? " · your corp and alliance not checked" : ""}.</div>`);
 
   // By corporation: NPC corps together, the biggest first, small ones as Others. A click on
   // a chip highlights its pilots below.
@@ -673,7 +732,7 @@ function localHtml(copy: Copied, names: string[]): string {
   const rows = sorted.map((p) => {
     const tag = p.alliance?.ticker ?? p.corp?.ticker ?? (p.corp?.npc ? "NPC" : "");
     const s = p.stats;
-    const kills = s ? `${s.kills} kills` : p.state === "waiting" && !off ? "…" : p.state === "failed" ? "—" : "";
+    const kills = s ? `${s.kills} kills` : p.state === "waiting" && !off ? "…" : p.state === "failed" ? "—" : p.skip && !off ? SKIP[p.skip][0] : "";
     const danger = s ? `<span class="${s.dangerous ? "danger" : s.danger >= 30 ? "warn" : ""}">${s.danger}%</span>` : "";
     const blue = isBlue(p);
     const chips = [
@@ -682,7 +741,7 @@ function localHtml(copy: Copied, names: string[]): string {
       blue ? `<span class="chip bluechip" title="In your contacts, or your corporation or alliance">BLUE</span>` : "",
       s?.dangerous && !p.own && !blue ? `<span class="chip hot">DANGER</span>` : "",
     ].join("");
-    return `<div class="pilot${p.id !== null && !p.own ? " link" : ""}${pick ? (picked(p) ? " hl" : " faded") : ""}"${p.id !== null && !p.own ? ` data-pilot="${p.id}" title="Open on zKillboard"` : ""}><span class="pname${s?.dangerous && !p.own && !blue ? " danger" : ""}">${esc(p.name)}${tag ? ` <span class="dim">[${esc(tag)}]</span>` : ""}</span><span class="pk dim">${kills}</span><span class="pd">${danger}</span><span class="pc">${chips}</span></div>`;
+    return `<div class="pilot${p.id !== null && !p.own ? " link" : ""}${pick ? (picked(p) ? " hl" : " faded") : ""}"${p.id !== null && !p.own ? ` data-pilot="${p.id}" title="Open on zKillboard"` : ""}><span class="pname${s?.dangerous && !p.own && !blue ? " danger" : ""}">${esc(p.name)}${tag ? ` <span class="dim">[${esc(tag)}]</span>` : ""}</span><span class="pk dim"${!s && p.skip && !off ? ` title="${SKIP[p.skip][1]}"` : ""}>${kills}</span><span class="pd">${danger}</span><span class="pc">${chips}</span></div>`;
   });
   parts.push(section(off ? "PILOTS" : "PILOTS · MOST DANGEROUS FIRST"), `<div class="pilots">${rows.join("")}</div>`);
   if (!off) parts.push(`<div class="note">Danger = zKillboard danger ratio of 50% or more and at least 10 kills. Kill history only: Vigil does not guess what anyone intends.</div>`);
@@ -699,6 +758,8 @@ function summary(t: TabState): string {
       return localHtml(t.copy!, c.pilots);
     case "probes":
       return probesHtml(t.copy!, c.sigs);
+    case "locations":
+      return locationsHtml(t.copy!, c.sites, c.others);
     default:
       return "";
   }
@@ -833,7 +894,7 @@ function draw(): void {
     if (c) {
       if (c.copy.kind === "dscan" || c.copy.kind === "local") bodyHtml = shareHtml(c) + bodyHtml;
       if (active.grey) bodyHtml += `<p class="moved">Copied in ${esc(c.system ?? "another system")}: ${esc(character)} has jumped since.</p>`;
-      footText = `Copied by ${c.character} ${age(now - c.at)} ago${c.system ? ` in ${c.system}` : ""}${c.copy.kind === "dscan" ? " · parsed on this PC, no network" : c.copy.kind === "local" ? (settings.online_features ? " · names checked through public ESI and zKillboard" : " · names not looked up") : c.copy.kind === "probes" ? (rykkiSpace(c.system) ? " · J-space sites from Rykki's Guide and the EVE University wiki" : " · Site details from the EVE University wiki (CC BY-SA 4.0)") : ""}`;
+      footText = `Copied by ${c.character} ${age(now - c.at)} ago${c.system ? ` in ${c.system}` : ""}${c.copy.kind === "dscan" ? " · parsed on this PC, no network" : c.copy.kind === "local" ? (settings.online_features ? " · names checked through public ESI and zKillboard" : " · names not looked up") : c.copy.kind === "probes" ? (rykkiSpace(c.system) ? " · J-space sites from Rykki's Guide and the EVE University wiki" : " · Site details from the EVE University wiki (CC BY-SA 4.0)") : c.copy.kind === "locations" ? ` · from Locations, read on this PC, no network${locationsSpaces(c).some(rykkiSpace) ? " · J-space sites from Rykki's Guide and the EVE University wiki" : " · Site details from the EVE University wiki (CC BY-SA 4.0)"}` : ""}`;
     }
   }
 

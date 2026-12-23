@@ -113,6 +113,9 @@ pub struct Settings {
     pub mapper_url: String,
     pub mapper_open: bool,
     pub mapper_rect: Option<(i32, i32, u32, u32)>,
+    /// The zKillboard window's place and size (ZKILL_WINDOW.md). Whether it is open is not saved:
+    /// it opens only with a click on a zKillboard link.
+    pub zkill_rect: Option<(i32, i32, u32, u32)>,
     /// 10 About: every network call Vigil makes by itself (online.rs).
     pub online_features: bool,
     /// The version that ran last ("Updated to …" on the start-up screen). Set by the Rust side.
@@ -189,6 +192,7 @@ impl Default for Settings {
             mapper_url: String::new(),
             mapper_open: false,
             mapper_rect: None,
+            zkill_rect: None,
             online_features: true,
             last_version: None,
         }

@@ -2,18 +2,24 @@
 //! and zKillboard, as the owner approved (2026-12-10):
 //! - ESI /universe/ids/ (names to IDs), /characters/affiliation/ (corporation and alliance),
 //!   /universe/names/ (their names), /corporations/{id}/ and /alliances/{id}/ (tickers);
-//! - zKillboard /api/stats/characterID/{id}/ for the first 100 pilots, one at a time through
-//!   Vigil's shared zKillboard queue (limits.rs), 0.5 s apart. While zKillboard has asked Vigil to
-//!   wait (429), the pilots stay "Waiting" and the lookup waits with them.
+//! - zKillboard /api/stats/characterID/{id}/ for the first 50 pilots in the copied order, one at a
+//!   time through Vigil's shared zKillboard queue (limits.rs), their starts 0.5 s apart. Never for
+//!   the pilot's own characters, nor for pilots in the same corporation (NPC corps aside) or
+//!   alliance as one of them (owner, 2026-12-23). While zKillboard has asked Vigil to wait (429),
+//!   the pilots stay "Waiting" and the lookup waits with them.
+//! - The tickers are asked on a second thread, so zKillboard does not wait for them; the window
+//!   gets them as they arrive.
 //!
 //! Answers are kept in memory only, nothing is written to disk: zKillboard stats for their
 //! `max-age` (1 hour when absent, at least 10 minutes), tickers until ESI's `Expires` (asked
-//! again with the ETag), names, IDs and affiliations 10 minutes. The pilot's own characters
-//! are never looked up on zKillboard. "Dangerous" follows Haruspex (MIT, see
+//! again with the ETag), names, IDs and affiliations 10 minutes. The pilot's own characters are
+//! looked up on ESI too (names to IDs, affiliation), only to know their corporations and
+//! alliances. "Dangerous" follows Haruspex (MIT, see
 //! THIRD_PARTY_NOTICES.md): danger ratio of at least 50% and at least 10 kills.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -30,10 +36,12 @@ const KEEP: i64 = 10 * 60 * 1000;
 const HOUR: i64 = 60 * 60 * 1000;
 /// zKillboard answers: kept for their max-age, at least this long.
 const ZKILL_MIN: i64 = 10 * 60 * 1000;
-/// zKillboard stats for at most this many pilots of one copy.
-pub const STATS_FOR: usize = 100;
-/// Least time between two zKillboard requests for a Local copy (owner, 2026-12-20: 0.5 s, down
-/// from 1 s; a 100-pilot Local fills in in a little over a minute). The travel window's own
+/// zKillboard stats for at most this many pilots of one copy (owner, 2026-12-23: 50, down from
+/// 100).
+pub const STATS_FOR: usize = 50;
+/// Least time between the starts of two zKillboard requests for a Local copy (owner, 2026-12-20:
+/// 0.5 s, down from 1 s; 2026-12-23: from start to start). A pilot costs 0.5 s or zKillboard's
+/// answer time, whichever is longer: 50 new pilots in about 25 s. The travel window's own
 /// requests keep 2 s.
 pub const ZKILL_GAP: i64 = 500;
 
@@ -70,7 +78,8 @@ pub enum StatsState {
     /// Still to ask.
     Waiting,
     Done,
-    /// Not asked: one of the pilot's own characters, or past the first 100, or no ID.
+    /// Not asked: one of the pilot's own characters, the same corporation or alliance, past the
+    /// first 50, or no ID (`Pilot::skip` says which, when it is known).
     Skipped,
     Failed,
 }
@@ -84,8 +93,22 @@ pub struct Pilot {
     pub alliance: Option<Org>,
     pub stats: Option<Stats>,
     pub state: StatsState,
+    /// Why zKillboard was not asked, once the lookup has chosen (own characters: `own`).
+    pub skip: Option<Skip>,
     /// A known wormhole group (wh_groups.rs): set when the view is sent to the window.
     pub wh: bool,
+}
+
+/// Why a pilot gets no zKillboard stats.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Skip {
+    /// In the same corporation as one of the pilot's own characters (not an NPC corp).
+    Corp,
+    /// In the same alliance as one of the pilot's own characters.
+    Alliance,
+    /// Past the first STATS_FOR pilots.
+    Limit,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -100,7 +123,8 @@ pub struct LocalView {
     pub zkill_failed: bool,
     /// Online features are off: nothing was looked up.
     pub offline: bool,
-    /// How many pilots get zKillboard stats (at most STATS_FOR, own characters left out).
+    /// How many pilots get zKillboard stats (at most STATS_FOR; own characters and their
+    /// corporation and alliance left out).
     pub stats_for: usize,
 }
 
@@ -139,7 +163,8 @@ pub struct Resp {
 
 pub trait Http: Sync {
     fn send(&self, req: &Req) -> Resp;
-    /// Waits a little while zKillboard has asked Vigil to wait.
+    /// Waits while zKillboard has asked Vigil to wait, until the queue says the next request may
+    /// start (at most a second, so a newer copy is noticed).
     fn pause(&self) {}
 }
 
@@ -147,6 +172,17 @@ struct Web(Client);
 
 impl Http for Web {
     fn send(&self, req: &Req) -> Resp {
+        self.send_now(req)
+    }
+
+    fn pause(&self) {
+        let wait = crate::limits::zkill_wait(ZKILL_GAP).clamp(10, 1000);
+        std::thread::sleep(Duration::from_millis(wait as u64));
+    }
+}
+
+impl Web {
+    fn send_now(&self, req: &Req) -> Resp {
         let mut r = match &req.body {
             Some(body) => self.0.post(&req.url).header("Content-Type", "application/json").body(body.clone()),
             None => self.0.get(&req.url),
@@ -166,10 +202,6 @@ impl Http for Web {
             Err(NoAnswer::Busy) => Resp { busy: true, ..Resp::default() },
             Err(_) => Resp::default(),
         }
-    }
-
-    fn pause(&self) {
-        std::thread::sleep(Duration::from_millis(500));
     }
 }
 
@@ -225,11 +257,12 @@ pub struct Job {
     pub character: String,
     pub at: i64,
     pub pilots: Vec<String>,
-    /// The pilot's own characters (never looked up on zKillboard).
+    /// The pilot's own characters (never looked up on zKillboard; their corporations and
+    /// alliances aren't either).
     pub own: HashSet<String>,
 }
 
-fn view(job: &Job, book: &Book, state: &HashMap<u64, StatsState>, now: i64) -> LocalView {
+fn view(job: &Job, book: &Book, state: &HashMap<u64, StatsState>, skip: &HashMap<u64, Skip>, now: i64) -> LocalView {
     let mut stats_for = 0;
     let pilots = job
         .pilots
@@ -254,6 +287,7 @@ fn view(job: &Job, book: &Book, state: &HashMap<u64, StatsState>, now: i64) -> L
                 alliance: aff.and_then(|(_, a)| a).map(|a| book.org(a, now)),
                 stats,
                 state,
+                skip: id.filter(|_| state == StatsState::Skipped && !job.own.contains(name)).and_then(|id| skip.get(&id).copied()),
                 wh: false,
             }
         })
@@ -263,7 +297,7 @@ fn view(job: &Job, book: &Book, state: &HashMap<u64, StatsState>, now: i64) -> L
 
 /// Online features off: the names of the copy and which are the pilot's own, nothing more.
 fn offline_view(job: &Job) -> LocalView {
-    LocalView { busy: false, offline: true, ..view(job, &Book::default(), &HashMap::new(), 0) }
+    LocalView { busy: false, offline: true, ..view(job, &Book::default(), &HashMap::new(), &HashMap::new(), 0) }
 }
 
 #[derive(Deserialize)]
@@ -335,22 +369,26 @@ pub fn lookup(
     let mut esi_failed = false;
     let mut zkill_failed = false;
     let mut state: HashMap<u64, StatsState> = HashMap::new();
-    let mut send = |state: &HashMap<u64, StatsState>, busy: bool, esi_failed: bool, zkill_failed: bool| {
-        let mut v = view(job, &lock(), state, now());
+    let mut skip: HashMap<u64, Skip> = HashMap::new();
+    let mut send = |state: &HashMap<u64, StatsState>, skip: &HashMap<u64, Skip>, busy: bool, esi_failed: bool, zkill_failed: bool| {
+        let mut v = view(job, &lock(), state, skip, now());
         v.busy = busy;
         v.esi_failed = esi_failed;
         v.zkill_failed = zkill_failed;
         emit(&v);
         v
     };
-    send(&state, true, false, false);
+    send(&state, &skip, true, false, false);
 
-    // 1. Names to IDs, 500 a request.
+    // 1. Names to IDs, 500 a request: the pilots, and the pilot's own characters (for their
+    // corporations and alliances).
     let t = now();
+    let mut own: Vec<&String> = job.own.iter().collect();
+    own.sort();
     let unknown: Vec<String> = {
         let b = lock();
         let mut seen = HashSet::new();
-        job.pilots.iter().filter(|n| fresh(b.ids.get(*n), t).is_none() && n.len() <= 100 && seen.insert(*n)).cloned().collect()
+        job.pilots.iter().chain(own.iter().copied()).filter(|n| fresh(b.ids.get(*n), t).is_none() && n.len() <= 100 && seen.insert(*n)).cloned().collect()
     };
     for chunk in unknown.chunks(500) {
         let r = http.send(&Req::post(format!("{ESI}/universe/ids/"), json(&chunk)));
@@ -369,9 +407,9 @@ pub fn lookup(
             b.ids.insert(name.clone(), (found.get(name).copied(), now() + KEEP));
         }
     }
-    send(&state, true, esi_failed, false);
+    send(&state, &skip, true, esi_failed, false);
     if stop() {
-        return send(&state, false, esi_failed, false);
+        return send(&state, &skip, false, esi_failed, false);
     }
 
     // 2. Corporation and alliance, 1000 a request.
@@ -380,10 +418,14 @@ pub fn lookup(
         let b = lock();
         job.pilots.iter().filter_map(|n| fresh(b.ids.get(n), t).copied().flatten()).collect()
     };
+    let own_ids: Vec<u64> = {
+        let b = lock();
+        own.iter().filter_map(|n| fresh(b.ids.get(*n), t).copied().flatten()).collect()
+    };
     let need: Vec<u64> = {
         let b = lock();
         let mut seen = HashSet::new();
-        ids.iter().copied().filter(|id| fresh(b.affiliation.get(id), t).is_none() && seen.insert(*id)).collect()
+        ids.iter().chain(&own_ids).copied().filter(|id| fresh(b.affiliation.get(id), t).is_none() && seen.insert(*id)).collect()
     };
     for chunk in need.chunks(1000) {
         let r = http.send(&Req::post(format!("{ESI}/characters/affiliation/"), json(&chunk)));
@@ -429,26 +471,44 @@ pub fn lookup(
             _ => esi_failed = true,
         }
     }
-    send(&state, true, esi_failed, false);
+    send(&state, &skip, true, esi_failed, false);
     if stop() {
-        return send(&state, false, esi_failed, false);
+        return send(&state, &skip, false, esi_failed, false);
     }
 
-    // The pilots who get zKillboard stats: the first 100 that are not the pilot's own.
+    // The pilots who get zKillboard stats: the first 50 in the copied order that are not the
+    // pilot's own, nor in the same corporation (NPC corps aside) or alliance as one of them.
     let t = now();
+    let (own_corps, own_alliances): (HashSet<u64>, HashSet<u64>) = {
+        let b = lock();
+        let affs: Vec<(u64, Option<u64>)> = own_ids.iter().filter_map(|id| fresh(b.affiliation.get(id), t).copied()).collect();
+        (affs.iter().map(|a| a.0).filter(|c| !npc_corp(*c)).collect(), affs.iter().filter_map(|a| a.1).collect())
+    };
     let chosen: Vec<u64> = {
         let b = lock();
         let mut seen = HashSet::new();
-        job.pilots
-            .iter()
-            .filter(|n| !job.own.contains(*n))
-            .filter_map(|n| fresh(b.ids.get(n), t).copied().flatten())
-            .filter(|id| seen.insert(*id))
-            .take(STATS_FOR)
-            .collect()
+        let mut chosen = Vec::new();
+        for name in job.pilots.iter().filter(|n| !job.own.contains(*n)) {
+            let Some(id) = fresh(b.ids.get(name), t).copied().flatten() else { continue };
+            if !seen.insert(id) {
+                continue;
+            }
+            let aff = fresh(b.affiliation.get(&id), t).copied();
+            if aff.is_some_and(|(c, _)| own_corps.contains(&c)) {
+                skip.insert(id, Skip::Corp);
+            } else if aff.and_then(|(_, a)| a).is_some_and(|a| own_alliances.contains(&a)) {
+                skip.insert(id, Skip::Alliance);
+            } else if chosen.len() < STATS_FOR {
+                chosen.push(id);
+            } else {
+                skip.insert(id, Skip::Limit);
+            }
+        }
+        chosen
     };
 
-    // 4. Tickers, for the corporations and alliances of those pilots (NPC corps left out).
+    // 4. Tickers, for the corporations and alliances of those pilots (NPC corps left out), on a
+    // second thread: zKillboard does not wait for them.
     let orgs: Vec<(u64, bool)> = {
         let b = lock();
         let mut seen = HashSet::new();
@@ -459,7 +519,101 @@ pub fn lookup(
             .filter(|(id, _)| !npc_corp(*id) && fresh(b.orgs.get(id), t).and_then(|o| o.ticker.as_ref()).is_none() && seen.insert(*id))
             .collect()
     };
+    let halt = AtomicBool::new(false);
+    let (got, tickers_in) = mpsc::channel::<()>();
+
+    // 5. zKillboard stats, one at a time through the shared queue (limits.rs).
+    let ask: Vec<u64> = {
+        let b = lock();
+        chosen.iter().copied().filter(|id| fresh(b.stats.get(id), t).is_none()).collect()
+    };
+    for id in &ask {
+        state.insert(*id, StatsState::Waiting);
+    }
+    for id in &chosen {
+        state.entry(*id).or_insert(StatsState::Done);
+    }
+    let mut last = now();
+    send(&state, &skip, true, esi_failed, false);
+    let mut stopped = false;
+    let ticker_failed = std::thread::scope(|scope| {
+        let asking = scope.spawn(|| tickers(orgs, book, http, now, &halt, got));
+        // Sends the view at most every 0.7 s while something new came in (stats or tickers).
+        let mut fresh_news = false;
+        let mut tick = |state: &HashMap<u64, StatsState>, news: bool, zkill_failed: bool, last: &mut i64| {
+            fresh_news |= news | (tickers_in.try_iter().count() > 0);
+            if fresh_news && now() - *last >= 700 {
+                *last = now();
+                fresh_news = false;
+                send(state, &skip, true, esi_failed, zkill_failed);
+            }
+        };
+        for &id in &ask {
+            let r = loop {
+                if stop() {
+                    stopped = true;
+                    break None;
+                }
+                let r = http.send(&Req::get(format!("{ZKILL}/{id}/")));
+                // zKillboard asked Vigil to wait (429): the pilot stays "Waiting" until it is over.
+                if r.busy || r.status == 429 {
+                    tick(&state, true, zkill_failed, &mut last);
+                    http.pause();
+                    continue;
+                }
+                break Some(r);
+            };
+            let Some(r) = r else { break };
+            // zKillboard can answer 200 with an error: a failure for this pilot.
+            match (r.status == 200 && !zkill_error(&r.body)).then(|| zstats(&r.body)).flatten() {
+                Some(s) => {
+                    lock().stats.insert(id, (s, zkill_until(&r, now())));
+                    state.insert(id, StatsState::Done);
+                }
+                None => {
+                    zkill_failed = true;
+                    state.insert(id, StatsState::Failed);
+                }
+            }
+            tick(&state, true, zkill_failed, &mut last);
+        }
+        if stopped {
+            halt.store(true, Ordering::SeqCst);
+        }
+        // zKillboard is done: the tickers still to come are shown as they arrive.
+        loop {
+            match tickers_in.recv_timeout(Duration::from_millis(200)) {
+                Ok(()) => tick(&state, true, zkill_failed, &mut last),
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    if !stopped && stop() {
+                        stopped = true;
+                        halt.store(true, Ordering::SeqCst);
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        asking.join().unwrap_or(true)
+    });
+    esi_failed |= ticker_failed;
+    // Stopped for a newer copy: the rest were not asked.
+    if stopped {
+        for s in state.values_mut().filter(|s| **s == StatsState::Waiting) {
+            *s = StatsState::Skipped;
+        }
+    }
+    send(&state, &skip, false, esi_failed, zkill_failed)
+}
+
+/// Step 4: the tickers of these organisations, one ESI request at a time, until `halt`. Says
+/// `got` after each; true when one failed.
+fn tickers(orgs: Vec<(u64, bool)>, book: &Mutex<Book>, http: &dyn Http, now: &(dyn Fn() -> i64 + Sync), halt: &AtomicBool, got: Sender<()>) -> bool {
+    let lock = || book.lock().unwrap_or_else(|e| e.into_inner());
+    let mut failed = false;
     for (id, alliance) in orgs {
+        if halt.load(Ordering::SeqCst) {
+            break;
+        }
         let kind = if alliance { "alliances" } else { "corporations" };
         // Known before (stale now): ESI answers 304 if it is unchanged.
         let etag = {
@@ -484,69 +638,12 @@ pub fn lookup(
                     entry.1 = until;
                 }
             }
-            _ => esi_failed = true,
+            _ => failed = true,
         }
+        drop(b);
+        let _ = got.send(());
     }
-    let mut last = now();
-    send(&state, true, esi_failed, false);
-    if stop() {
-        return send(&state, false, esi_failed, false);
-    }
-
-    // 5. zKillboard stats, one at a time through the shared queue (limits.rs).
-    let ask: Vec<u64> = {
-        let b = lock();
-        chosen.iter().copied().filter(|id| fresh(b.stats.get(id), t).is_none()).collect()
-    };
-    for id in &ask {
-        state.insert(*id, StatsState::Waiting);
-    }
-    for id in &chosen {
-        state.entry(*id).or_insert(StatsState::Done);
-    }
-    let mut stopped = false;
-    for &id in &ask {
-        let r = loop {
-            if stop() {
-                stopped = true;
-                break None;
-            }
-            let r = http.send(&Req::get(format!("{ZKILL}/{id}/")));
-            // zKillboard asked Vigil to wait (429): the pilot stays "Waiting" until it is over.
-            if r.busy || r.status == 429 {
-                if now() - last >= 700 {
-                    last = now();
-                    send(&state, true, esi_failed, zkill_failed);
-                }
-                http.pause();
-                continue;
-            }
-            break Some(r);
-        };
-        let Some(r) = r else { break };
-        // zKillboard can answer 200 with an error: a failure for this pilot.
-        match (r.status == 200 && !zkill_error(&r.body)).then(|| zstats(&r.body)).flatten() {
-            Some(s) => {
-                lock().stats.insert(id, (s, zkill_until(&r, now())));
-                state.insert(id, StatsState::Done);
-            }
-            None => {
-                zkill_failed = true;
-                state.insert(id, StatsState::Failed);
-            }
-        }
-        if now() - last >= 700 {
-            last = now();
-            send(&state, true, esi_failed, zkill_failed);
-        }
-    }
-    // Stopped for a newer copy: the rest were not asked.
-    if stopped {
-        for s in state.values_mut().filter(|s| **s == StatsState::Waiting) {
-            *s = StatsState::Skipped;
-        }
-    }
-    send(&state, false, esi_failed, zkill_failed)
+    failed
 }
 
 // ---- the thread ------------------------------------------------------------------------------------
@@ -653,12 +750,14 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    /// Canned answers; invented names and IDs. Counts how many requests run at once.
+    /// Canned answers; invented names and IDs. Counts how many zKillboard requests run at once.
     #[derive(Default)]
     struct Fake {
         log: Mutex<Vec<Req>>,
         now: AtomicUsize,
         most: AtomicUsize,
+        /// Each ticker answer takes this long (ms).
+        org_delay: u64,
         zkill_status: u16,
         /// zKillboard answers "wait" (busy) this many times first.
         zkill_busy: AtomicUsize,
@@ -668,14 +767,26 @@ mod tests {
 
     impl Http for Fake {
         fn send(&self, req: &Req) -> Resp {
-            let n = self.now.fetch_add(1, Ordering::SeqCst) + 1;
-            self.most.fetch_max(n, Ordering::SeqCst);
-            std::thread::sleep(Duration::from_millis(5));
-            self.log.lock().unwrap().push(req.clone());
+            struct Out<'a>(&'a AtomicUsize, bool);
+            impl Drop for Out<'_> {
+                fn drop(&mut self) {
+                    if self.1 {
+                        self.0.fetch_sub(1, Ordering::SeqCst);
+                    }
+                }
+            }
             let url = req.url.as_str();
-            if url.contains("zkillboard") && self.zkill_busy.load(Ordering::SeqCst) > 0 {
+            let zk = url.contains("zkillboard");
+            if zk {
+                let n = self.now.fetch_add(1, Ordering::SeqCst) + 1;
+                self.most.fetch_max(n, Ordering::SeqCst);
+            }
+            let _out = Out(&self.now, zk);
+            let org = url.contains("/corporations/") || url.contains("/alliances/");
+            std::thread::sleep(Duration::from_millis(if org { 5 + self.org_delay } else { 5 }));
+            self.log.lock().unwrap().push(req.clone());
+            if zk && self.zkill_busy.load(Ordering::SeqCst) > 0 {
                 self.zkill_busy.fetch_sub(1, Ordering::SeqCst);
-                self.now.fetch_sub(1, Ordering::SeqCst);
                 return Resp { busy: true, ..Resp::default() };
             }
             let (status, body) = if url.ends_with("/universe/ids/") {
@@ -687,7 +798,6 @@ mod tests {
             } else if url.contains("/corporations/") || url.contains("/alliances/") {
                 let id = url.trim_end_matches('/').rsplit('/').next().unwrap();
                 if req.etag.as_deref() == Some("\"same\"") {
-                    self.now.fetch_sub(1, Ordering::SeqCst);
                     return Resp { status: 304, expires: Some("Tue, 01 Dec 2026 21:00:00 GMT".into()), ..Resp::default() };
                 }
                 let r = Resp {
@@ -697,7 +807,6 @@ mod tests {
                     etag: Some("\"same\"".into()),
                     ..Resp::default()
                 };
-                self.now.fetch_sub(1, Ordering::SeqCst);
                 return r;
             } else if url.contains("zkillboard") {
                 let id: u64 = url.trim_end_matches('/').rsplit('/').next().unwrap().parse().unwrap();
@@ -710,7 +819,6 @@ mod tests {
             } else {
                 (404, String::new())
             };
-            self.now.fetch_sub(1, Ordering::SeqCst);
             Resp { status, body, ..Resp::default() }
         }
     }
@@ -754,7 +862,78 @@ mod tests {
         let log = http.log.lock().unwrap();
         assert!(!log.iter().any(|r| r.url.ends_with("/90000004/")), "own character never sent to zKillboard");
         assert!(!log.iter().any(|r| r.url.contains("/corporations/1000167/")));
-        assert_eq!(http.most.load(Ordering::SeqCst), 1, "one request at a time");
+        assert_eq!(http.most.load(Ordering::SeqCst), 1, "one zKillboard request at a time");
+    }
+
+    #[test]
+    fn zkillboard_starts_before_the_tickers_are_done() {
+        let http = Fake { org_delay: 60, ..Fake::default() };
+        let book = Mutex::new(Book::default());
+        let mut views = Vec::new();
+        let j = job(&["Test Pilot Alpha", "Test Pilot Bravo", "Test Pilot Charlie", "Test Pilot Delta"], &[]);
+        // A clock 20 times faster than real time, so the window gets views in between.
+        let started = std::time::Instant::now();
+        let clock = || T0 + started.elapsed().as_millis() as i64 * 20;
+        let v = lookup(&j, &book, &http, &clock, &|| false, &mut |v| views.push(v.clone()));
+        let log = http.log.lock().unwrap();
+        let first_zk = log.iter().position(|r| r.url.contains("zkillboard")).unwrap();
+        let last_org = log.iter().rposition(|r| r.url.contains("/corporations/") || r.url.contains("/alliances/")).unwrap();
+        assert!(first_zk < last_org, "zKillboard answered while tickers were still being asked");
+        assert!(views.iter().any(|v| v.pilots.iter().any(|p| p.stats.is_some()) && v.pilots.iter().any(|p| p.corp.as_ref().is_some_and(|c| !c.npc && c.ticker.is_none()))), "stats shown before every ticker");
+        assert_eq!(v.pilots[0].corp.as_ref().unwrap().ticker.as_deref(), Some("T01"), "tickers shown when they arrive");
+        assert!(!v.busy && !v.esi_failed);
+        assert_eq!(http.most.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn own_characters_corp_and_alliance_are_skipped_but_not_npc_corps() {
+        let book = Mutex::new(Book::default());
+        let t = T0;
+        {
+            let mut b = book.lock().unwrap();
+            let mut add = |name: &str, id: u64, corp: u64, alliance: Option<u64>| {
+                b.ids.insert(name.into(), (Some(id), t + KEEP));
+                b.affiliation.insert(id, ((corp, alliance), t + KEEP));
+            };
+            // Own characters: one in this Local, one elsewhere in an alliance, one in a starter corp.
+            add("Test Own One", 92000001, 98000010, None);
+            add("Test Own Two", 92000002, 98000020, Some(99000020));
+            add("Test Own Three", 92000003, 1000167, None);
+            add("Test Pilot Corpmate", 91000001, 98000010, None);
+            add("Test Pilot Alliancemate", 91000002, 98000030, Some(99000020));
+            add("Test Pilot Starter", 91000003, 1000167, None);
+            add("Test Pilot Stranger", 91000004, 98000040, Some(99000040));
+            for id in [98000010, 98000020, 98000030, 98000040, 99000020, 99000040] {
+                b.orgs.insert(id, (Org { id, name: Some(format!("Test Org {id}")), ticker: Some("TST".into()), npc: false }, t + KEEP));
+            }
+            b.orgs.insert(1000167, (Org { id: 1000167, name: Some("Test Starter Corp".into()), ticker: None, npc: true }, t + KEEP));
+        }
+        let http = Fake::default();
+        let pilots = ["Test Own One", "Test Pilot Corpmate", "Test Pilot Alliancemate", "Test Pilot Starter", "Test Pilot Stranger"];
+        let v = lookup(&job(&pilots, &["Test Own One", "Test Own Two", "Test Own Three"]), &book, &http, &|| t, &|| false, &mut |_| {});
+        let p = |name: &str| v.pilots.iter().find(|p| p.name == name).unwrap();
+        assert!(p("Test Own One").own && p("Test Own One").skip.is_none(), "own: shown as YOU, no reason needed");
+        assert_eq!((p("Test Pilot Corpmate").state, p("Test Pilot Corpmate").skip), (StatsState::Skipped, Some(Skip::Corp)));
+        assert_eq!(p("Test Pilot Alliancemate").skip, Some(Skip::Alliance), "an own character not in this Local counts too");
+        assert!(p("Test Pilot Starter").stats.is_some(), "a starter corp is not 'the same corp'");
+        assert!(p("Test Pilot Stranger").stats.is_some());
+        assert_eq!(v.stats_for, 2);
+        let asked: Vec<String> = http.log.lock().unwrap().iter().map(|r| r.url.clone()).collect();
+        assert_eq!(asked.len(), 2, "only zKillboard, for the starter and the stranger: {asked:?}");
+        assert!(asked.iter().all(|u| u.ends_with("/91000003/") || u.ends_with("/91000004/")));
+    }
+
+    #[test]
+    fn own_characters_outside_local_go_to_esi_for_their_affiliation() {
+        let http = Fake::default();
+        let book = Mutex::new(Book::default());
+        lookup(&job(&["Test Pilot Alpha", "Test Pilot Bravo"], &["Test Pilot Delta"]), &book, &http, &|| T0, &|| false, &mut |_| {});
+        let log = http.log.lock().unwrap();
+        let body = |part: &str| log.iter().find(|r| r.url.ends_with(part)).and_then(|r| r.body.clone()).unwrap();
+        assert!(body("/universe/ids/").contains("Test Pilot Delta"), "names to IDs, in the same request");
+        assert!(body("/characters/affiliation/").contains("90000004"), "affiliation, in the same request");
+        assert_eq!(log.iter().filter(|r| r.url.ends_with("/universe/ids/")).count(), 1, "no extra request");
+        assert!(!log.iter().any(|r| r.url.contains("zkillboard") && r.url.ends_with("/90000004/")));
     }
 
     #[test]
@@ -841,7 +1020,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_first_hundred_get_stats() {
+    fn only_the_first_fifty_get_stats() {
         let book = Mutex::new(Book::default());
         let t = T0;
         let names: Vec<String> = (0..150).map(|i| format!("Test Pilot {i:03}")).collect();
@@ -859,6 +1038,10 @@ mod tests {
         assert_eq!(v.stats_for, STATS_FOR);
         assert_eq!(v.pilots.iter().filter(|p| p.stats.is_some()).count(), STATS_FOR);
         assert_eq!(http.log.lock().unwrap().len(), STATS_FOR, "only zKillboard asked, once per pilot");
+        assert_eq!(STATS_FOR, 50);
+        let first: Vec<&Pilot> = v.pilots.iter().take(STATS_FOR).collect();
+        assert!(first.iter().all(|p| p.stats.is_some() && p.skip.is_none()), "the first 50 in the copied order");
+        assert!(v.pilots[STATS_FOR..].iter().all(|p| p.state == StatsState::Skipped && p.skip == Some(Skip::Limit)), "the rest: not checked");
     }
 
     #[test]

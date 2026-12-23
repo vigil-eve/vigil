@@ -89,7 +89,8 @@ fn read(text: &str) -> Value {
         Some(Copy::Local { pilots }) => json!({ "kind": "local", "n": pilots.len(), "names": pilots }),
         Some(Copy::Probes { .. }) => json!({ "kind": "probes" }),
         Some(Copy::Fit(_)) => json!({ "kind": "fit" }),
-        None => json!({ "kind": null }),
+        // `parse` never gives one (it needs the site guides, which this page doesn't have).
+        Some(Copy::Locations { .. }) | None => json!({ "kind": null }),
     }
 }
 

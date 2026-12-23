@@ -120,7 +120,7 @@ mod tests {
     }
 
     fn pilot(id: u64, corp: Option<Org>, alliance: Option<Org>) -> Pilot {
-        Pilot { name: format!("Test Pilot {id}"), id: Some(id), own: false, corp, alliance, stats: None, state: StatsState::Done, wh: false }
+        Pilot { name: format!("Test Pilot {id}"), id: Some(id), own: false, corp, alliance, stats: None, state: StatsState::Done, skip: None, wh: false }
     }
 
     fn view(pilots: Vec<Pilot>) -> LocalView {

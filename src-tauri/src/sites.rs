@@ -345,6 +345,80 @@ impl Sites {
     }
 }
 
+/// Every site name the two guides know, to find them in a Locations copy's labels (clip.rs).
+/// Matching is by whole words, in any letter case, with punctuation at the edges of words left out
+/// ("Dread Assault: Occupied Industry" matches "dread assault occupied industry").
+#[derive(Debug, Default)]
+pub struct Names {
+    /// The words, joined by one space → the name as the guides write it, and its group.
+    by_words: HashMap<String, (String, Option<String>)>,
+    most_words: usize,
+}
+
+/// Lower case words without the punctuation at their edges ("Reservoir," → "reservoir").
+fn words(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase())
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+impl Names {
+    /// From Rykki's Guide and the site guide; the site guide's spelling and group win.
+    pub fn new(rykki: Option<&Sites>, guide: Option<&Guide>) -> Names {
+        let mut n = Names::default();
+        let mut add = |name: &str, group: Option<&str>| {
+            let w = words(name);
+            if w.is_empty() {
+                return;
+            }
+            n.most_words = n.most_words.max(w.len());
+            n.by_words.insert(w.join(" "), (name.trim().to_owned(), group.map(str::to_owned)));
+        };
+        if let Some(r) = rykki {
+            // Rykki's "combat" sites hold the Sleeper relic and data sites too.
+            for s in r.combat.values() {
+                let group = match s.signature_type.as_str() {
+                    "Relic Signature" => "Relic Site",
+                    "Data Signature" => "Data Site",
+                    _ => "Combat Site",
+                };
+                add(&s.name, Some(group));
+            }
+            for s in r.gas.values() {
+                add(&s.name, Some("Gas Site"));
+            }
+            for s in r.ore.values() {
+                add(&s.name, Some("Ore Site"));
+            }
+        }
+        if let Some(g) = guide {
+            for s in g.sites.values() {
+                add(&s.name, Some(&s.group));
+            }
+        }
+        n
+    }
+
+    /// The longest known site name in `text`, as whole words.
+    pub fn find(&self, text: &str) -> Option<copies::SiteMatch> {
+        let w = words(text);
+        let mut best: Option<(usize, &(String, Option<String>))> = None;
+        for start in 0..w.len() {
+            for len in (1..=self.most_words.min(w.len() - start)).rev() {
+                if best.is_some_and(|(n, _)| n >= len) {
+                    break;
+                }
+                if let Some(found) = self.by_words.get(&w[start..start + len].join(" ")) {
+                    best = Some((len, found));
+                    break;
+                }
+            }
+        }
+        best.map(|(words, (name, group))| copies::SiteMatch { name: name.clone(), group: group.clone(), words })
+    }
+}
+
 /// What the window learns: whether the files could be used, and the cards found.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Cards {

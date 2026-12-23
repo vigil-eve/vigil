@@ -42,7 +42,7 @@ const open = new Set<string>();
 /** The trip asked to delete (waiting for YES). */
 let confirming: string | null = null;
 
-/** The report in this window: cards open on click, kills open zKillboard in the browser. */
+/** The report in this window: cards open on click, kills open in the zKillboard window. */
 const inApp: Look = {
   export: false,
   isOpen: (key) => open.has(key),

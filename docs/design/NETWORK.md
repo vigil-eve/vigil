@@ -20,17 +20,23 @@ Check them again before changing anything here.
 | `/api/kills/solarSystemID/{id}/pastSeconds/3600/`: route systems with kills (route safety, at most 10) | live.rs | Kept for the answer's `max-age` |
 | `/api/kills/solarSystemID/{id}/pastSeconds/21600/`: J-space systems on a path | live.rs | Kept for the answer's `max-age` |
 | `/api/stats/corporationID/{id}/`: corporations in the threat level | live.rs | Kept for the answer's `max-age` |
-| `/api/stats/characterID/{id}/`: the first 100 pilots of a copied Local, never the pilot's own | local.rs | Kept for the answer's `max-age` |
+| `/api/stats/characterID/{id}/`: the first 50 pilots of a copied Local, never the pilot's own or their corp/alliance mates | local.rs | Kept for the answer's `max-age` |
 
 - **Cache:** every answer is kept for its `Cache-Control: max-age`, 1 hour when absent, never less
   than 10 minutes. Real answers carry `max-age=3600` and come from Cloudflare's cache: asking again
   within the hour gives the same data. A failure is asked again after 5 minutes.
-- **One queue for all of Vigil:** one request at a time, never in parallel. A gap counts from the
-  end of the last request: 2 s for the travel window's requests, 0.5 s for a Local copy (owner,
-  2026-12-20, down from 1 s). With 0.5 s, a Local of 100 new pilots fills in in a little over a
-  minute.
+- **One queue for all of Vigil:** one request at a time, never in parallel. A request starts only
+  when the last one has ended **and** the gap has passed since the last one **started** (owner,
+  2026-12-23; before, the gap counted from the end): 2 s for the travel window's requests, 0.5 s
+  for a Local copy (owner, 2026-12-20, down from 1 s). Each request then costs the gap or the
+  answer time, whichever is longer. A Local of 50 new pilots fills in in about 25 s. While a Local
+  is being looked up, the travel window's requests wait until it is done (they need 2 s between
+  starts).
+- **ESI does not hold zKillboard back:** a Local's tickers are asked on a second thread while
+  zKillboard goes on.
 - **429:** one shared pause for its `Retry-After` (60 s when absent, no cap). Nothing is sent until
-  it ends; Local's pilots stay "Waiting" meanwhile.
+  it ends; Local's pilots stay "Waiting" meanwhile, and the lookup wakes when the queue says the
+  next request may start (checking at least every second for a newer copy).
 - **Errors in a 200:** an answer with a JSON `error` field is a failure.
 - API paths end with a slash. zKillboard publishes no thresholds and may change them without
   notice: these limits are kept even when nothing goes wrong.
@@ -77,6 +83,12 @@ Check them again before changing anything here.
 
 `releases/latest/download/latest.json` at start (after about 5 s) and every 4 hours; the installer
 only when it is newer (updater.rs).
+
+## The zKillboard window
+
+Not a request Vigil makes: the zKillboard window (ZKILL_WINDOW.md) is a web page the pilot opens
+with a click, like a browser tab. It loads zkillboard.com and whatever that page loads itself,
+outside these limits and outside the Online features gate (CLAUDE.md rule 13: started by a click).
 
 ## The share page
 

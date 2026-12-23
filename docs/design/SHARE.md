@@ -14,6 +14,10 @@ A link carries **only the analysis**. It never holds:
 - the pilot's own characters: they are dropped from the Local list **and from every count**. "Own"
   means every character Vigil knows: from the logs, the tiles and the sign-ins;
 - BLUE, contact or friendly-tag status, shown or implied (next section).
+- why a pilot has no kill stats. Vigil does not ask zKillboard about pilots in the sharer's
+  corporation or alliance (CONTEXT.md, LOCAL). In a link they are "no stats", exactly like the
+  pilots past the first 50: the link is the same, byte for byte, whichever the reason (owner,
+  2026-12-23; test `a_corp_or_alliance_mate_is_shared_like_a_pilot_past_fifty`).
 
 ### Blue pilots: no trace
 Leaving out the BLUE chip is not enough, because Vigil treats blues differently in three other
