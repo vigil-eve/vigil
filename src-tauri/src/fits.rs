@@ -548,7 +548,8 @@ mod selfrep_vs_pyfa {
     fn spare_modules_in_cargo_are_not_counted_as_fitted() {
         let Some(sde) = data() else { return };
         let (fits, _) = cases();
-        let eft = std::fs::read_to_string(fits.join("12-gila-passive-shield.txt")).unwrap();
+        // Line endings as checked out (CRLF on Windows runners).
+        let eft = std::fs::read_to_string(fits.join("12-gila-passive-shield.txt")).unwrap().replace("\r\n", "\n");
         let s = compute_with(&sde, None, &eft, 5, 0).unwrap();
         let t = s.tank.as_ref().unwrap();
         assert!(t.reps.is_empty() && t.cap_boosters.is_empty(), "a passive fit");
