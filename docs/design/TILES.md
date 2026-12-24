@@ -134,20 +134,29 @@ Decided 2026-12-10. The gauge is open to the right, turned 90° CCW (owner, 2026
   drain counted). They reset when the fight ends.
 - **Drain** (only when a fit is known): the arcs drain shield, then armor, then hull. Remote reps
   refill the layer the log names. Each arc empties from the same end as before, just turned:
-  it now shrinks from its upper-right end, around the left, toward its lower-right end. A layer turns orange below 50% and red below 25%. A fit
-  with local shield or armor reps has them assumed running from the first hit (see "Self repair"
-  below); a fit without them is the worst case, as before.
+  it now shrinks from its upper-right end, around the left, toward its lower-right end. A layer turns orange below 50% and red below 25%. Every
+  fit's passive shield regen runs from the first hit, from its own shield HP and recharge time
+  (owner, 2026-12-23), and a fit with local shield or armor reps has them assumed running too (see
+  "Self repair" below). Only a fit saved before Vigil kept its tank is the worst case.
+- **Breaks in** steps the layers ahead one second at a time at the current rates (damage in minus
+  remote and own reps), the shield regenerating on its curve, for up to an hour; past that it
+  holds. A passive shield taking less than its peak regen settles where regen meets the damage and
+  shows no BREAKS. With no regen known, it is HP left / HP lost per second, as before.
 - **Hover**:
-  - in a fight: the rates, damage taken, cap empty time from full, HP left and time to break; with
-    local reps also their HP/s now, the capacitor and charges left (see "Self repair");
-  - always: the fit's shield, armor and hull HP and EHP, at the assumed skill level
-    (Settings › Fits, default IV).
+  - in a fight: the rates, damage taken, cap empty time from full, HP left and time to break
+    ("Holds at this rate" when it doesn't), "Shield regen N HP/s now (peak N)"; with local reps
+    also their HP/s now, the capacitor and charges left (see "Self repair");
+  - always: the fit's shield, armor and hull HP and EHP and its peak shield regen, at the assumed
+    skill level (Settings › Fits, default IV).
 - There is **no voice callout** for the tank breaking.
 
 ## Self repair
 Owner's rule (2026-12-21): a ship fitted with local shield or armor reps has them running from the
-first incoming damage, and the shield and armor arcs follow. Ships with no local reps keep the
-worst-case numbers exactly as before. Built in crates/rules/src/selfrep.rs.
+first incoming damage, and the shield and armor arcs follow. Owner, 2026-12-23: passive shield
+regen runs for every fit, reps or not (a passive Gila held near full in game while the tiles had
+it breaking). How much regen a ship has depends on its fit: the model takes the fit's own shield
+HP and recharge time, so a passive shield fit holds against light damage and an armor fit's small
+shield barely comes back. Built in crates/rules/src/selfrep.rs.
 
 **What the logs give (checked against the fixtures, the patterns file and 2,309 real game logs,
 counts only):** no line ever shows the pilot's own rep cycles. Three lines Vigil already reads
@@ -166,7 +175,8 @@ for an AAR), a cap booster's GJ per charge; for the ship, capacitor, cap and shi
 and every other running module's capacitor use (EVE's fitting window and pyfa count them all:
 guns, propulsion, tackle, hardeners; owner, 2026-12-21). It is a stats engine: no time, no neuts,
 no charges running out, no reloads. Vigil models those. Saved in fits.json with the fit; a fit
-saved before has none and keeps the worst case (the hover says to copy it again).
+saved before has none and keeps the worst case, with no reps and no regen (the hover says to copy
+it again).
 
 **The model (per tile, stepped only in a fight or while a layer refills):**
 - First incoming damage: every local rep and cap booster starts. Shield boosters and ASBs repair
@@ -180,7 +190,9 @@ saved before has none and keeps the worst case (the hover says to copy it again)
   inject when the charge fits or the capacitor is below half, reload from cargo, then stop. No
   charge named in the fit: a full load of the usual one (nanite paste, or the largest Navy Cap
   Booster of the module's size), said in the hover.
-- Passive shield regen (EVE's curve) runs while the model does, for ships with local reps.
+- Passive shield regen (EVE's curve, peak at 25% shield) runs for every fit from the first hit,
+  during the fight and after it until the shield is full. It needs no capacitor: neuts don't stop
+  it. A fit with no reps only regens; its capacitor isn't shown.
 - Remote reps unchanged, added on top. Not assumed: hull repairers (their capacitor counts, their
   repair does not), heat, bastion/siege, implants and boosters. Reactive Armor Hardener: its
   starting profile, as the engine has it. Mutated modules: the numbers the EFT text gives.
@@ -192,14 +204,17 @@ saved before has none and keeps the worst case (the hover says to copy it again)
 **Tile:** the arcs follow the model, during the refill too. Hover in a fight: "Own reps: shield N ·
 armor N HP/s" (running now), "Cap N% · stable" or "empty in ~N s at this rate" (current neut
 included), each ASB/AAR/cap booster's cycles loaded and in cargo or its reload time, and "Estimate:
-your reps are assumed running from the first hit; heat, implants and boosters not counted." The fit
-hover adds the reps' HP/s with all of them running. No status word (the status line only shows what
-the logs say), no voice.
+your reps are assumed running from the first hit, shield regen on EVE's curve; heat, implants and
+boosters not counted." Every fit with its tank known also shows "Shield regen N HP/s now (peak N)";
+a fit without reps says "Estimate: shield regen on EVE's curve, no local reps in this fit". The fit
+hover adds the reps' HP/s with all of them running and the peak shield regen. No status word (the
+status line only shows what the logs say), no voice.
 
-**Tests:** tests/selfrep/fits holds 11 invented fits (the owner's list: dual-rep and booster
+**Tests:** tests/selfrep/fits holds 12 invented fits (the owner's list: dual-rep and booster
 frigates, active armor and shield cruiser/battlecruiser, ASB with cap boosters in cargo, AAR with
 paste and a cap booster, cap-stable armor and shield battleships, a Kronos without bastion, a mixed
-shield + armor Tristan, a Rifter with no reps). tests/selfrep/pyfa.json holds pyfa's numbers for
+shield + armor Tristan, a Rifter with no reps, and a passive shield Gila with spare modules in its
+cargo, which must not count as fitted). tests/selfrep/pyfa.json holds pyfa's numbers for
 them (pyfa v2.71.0, all skills V; tools/selfrep_pyfa.py, pyfa run locally as a reference only).
 src-tauri/src/fits.rs checks the engine against it: within 0.5% for HP, capacitor, recharge, regen
 peak, rep HP/s, amount, cycle and capacitor per module, charges per load exactly; time to cap out
@@ -209,7 +224,10 @@ crates/rules/tests/rules.rs replays invented fights: the layer holds below the r
 above it, the armor first-cycle delay, neuts capping the ship out, the log correcting the
 capacitor, an ASB running out and reloading (and a reload line starting it), an AAR running out of
 paste, a cap booster keeping a rep going, local plus remote reps, the refill after the fight, a new
-fight during it, and a fit without local reps giving exactly the old numbers.
+fight during it, and a fit saved without its tank giving exactly the old numbers. For regen: the
+passive Gila holding at 70 DPS with no BREAKS, dipping under invented Sleeper-like volleys and
+coming back, breaking above its peak when EVE's curve says, an armor fit's small regen, the Rifter
+now regenerating, neuts not stopping regen, and regen counted in BREAKS for a fit with reps.
 
 ## Activities (status line)
 From the pilot's own log lines, shown while their lines keep coming, then dropped after a quiet

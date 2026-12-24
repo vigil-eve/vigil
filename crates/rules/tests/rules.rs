@@ -244,7 +244,7 @@ fn json_for_the_overlay() {
             "tackle": "SCRAMMED", "in_fight": true, "system": "Perimeter",
             "word": ["JUMPED", "Perimeter"],
             "ship": null,
-            "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null, "self_rep": null },
+            "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null, "self_rep": null, "regen": null },
             "hp": null,
             "activity": []
         })
@@ -1008,4 +1008,174 @@ fn an_aar_uses_its_paste_reloads_then_runs_without_it() {
     assert_eq!(hp(&r)[1], 2900.0, "the cargo's paste: one more pasted cycle (68 to 72 s)");
     r.tick("18:01:20");
     assert_eq!(hp(&r)[1], 3100.0, "no paste left: 100 a cycle");
+}
+
+// ---- passive shield regen for every fit (owner, 2026-12-23) ---------------------------------------
+
+/// A passive Gila: pyfa's numbers for tests/selfrep/fits/12-gila-passive-shield.txt.
+const GILA: [f64; 3] = [17750.0, 2750.0, 3112.5];
+fn gila() -> LocalTank {
+    LocalTank { capacitor: 1750.0, cap_recharge: 669.76875, shield_recharge: 222.47314453125, ..LocalTank::default() }
+}
+const GILA_PEAK: f64 = 199.4622770919067;
+
+/// "18:MM:SS" or later, `s` seconds after 18:00:00.
+fn hms(s: u32) -> String {
+    format!("{:02}:{:02}:{:02}", 18 + s / 3600, s / 60 % 60, s % 60)
+}
+
+/// The tile's combat numbers now.
+fn combat(r: &Run) -> rules::CombatState {
+    r.rules.tile(A).unwrap().combat.expect("in a fight")
+}
+
+#[test]
+fn a_passive_shield_holds_against_damage_below_its_regen() {
+    let mut r = Run::new();
+    fitted(&mut r, GILA, &gila());
+    let mut low = f64::MAX;
+    for s in 0..600 {
+        r.tick(&hms(s));
+        r.game(A, &hms(s), "combat", &hit(70));
+        low = low.min(hp(&r)[0]);
+        if s >= 10 {
+            assert_eq!(combat(&r).breaks_in, None, "70 DPS against a peak of ~199: it holds ({s} s)");
+        }
+    }
+    let left = hp(&r);
+    assert!(low > 0.8 * GILA[0] && left[1] == GILA[1] && left[2] == GILA[2], "shield dips, armor untouched: {low} {left:?}");
+    let regen = combat(&r).regen.expect("regen shown");
+    assert!((regen.peak - GILA_PEAK).abs() < 1e-6);
+    assert!((regen.now - 70.0).abs() < 2.0, "it settles where regen meets the damage: {regen:?}");
+    assert_eq!(combat(&r).self_rep, None, "no reps: no capacitor or charges to show");
+}
+
+#[test]
+fn a_passive_shield_dips_under_volleys_and_comes_back() {
+    // Invented, shaped like a Sleeper site: 25 HP every second and a 1,300 volley every 28 s,
+    // about 71 DPS over 7 minutes, no reps.
+    let mut r = Run::new();
+    fitted(&mut r, GILA, &gila());
+    let (mut low, mut taken) = (f64::MAX, 0.0);
+    for s in 0..420 {
+        r.tick(&hms(s));
+        let n = if s % 28 == 0 { 1300 } else { 25 };
+        r.game(A, &hms(s), "combat", &hit(n));
+        taken += f64::from(n);
+        low = low.min(hp(&r)[0]);
+        // From 10 s, once the rates cover a whole window (the first volley alone reads as
+        // 1,300 DPS, as before).
+        let c = combat(&r);
+        assert!(s < 10 || c.breaks_in.is_none(), "no BREAKS at {s} s: {:?}", c.breaks_in);
+    }
+    assert!(taken > GILA[0], "more than the whole shield taken: {taken}");
+    let left = hp(&r);
+    assert!(low < 0.95 * GILA[0] && low > 0.5 * GILA[0], "it dips: {low}");
+    assert_eq!((left[1], left[2]), (GILA[1], GILA[2]), "armor and hull untouched");
+    // The fight ends 60 s after the last hit; the shield regens to full, then the tile rests.
+    r.tick(&hms(481));
+    assert!(r.rules.tile(A).unwrap().hp.expect("refilling")[0] > left[0]);
+    r.tick(&hms(2000));
+    assert_eq!(r.rules.tile(A).unwrap().hp, None, "full again");
+}
+
+/// When a shield of `full` HP with a `time` s recharge empties under `dps`, worked out on EVE's
+/// curve in 10 ms steps (independent of the model's own stepping).
+fn shield_gone_at(full: f64, time: f64, dps: f64) -> f64 {
+    let (mut s, mut t) = (full, 0.0);
+    while s > 0.0 && t < 3600.0 {
+        let x = (s / full).sqrt();
+        s += (10.0 * full * x * (1.0 - x) / time - dps) * 0.01;
+        t += 0.01;
+    }
+    t
+}
+
+#[test]
+fn above_its_peak_regen_a_passive_shield_breaks_when_the_curve_says() {
+    let dps = 300.0;
+    let expect = shield_gone_at(GILA[0], gila().shield_recharge, dps);
+    assert!(expect > GILA[0] / dps + 10.0, "regen buys time: {expect} s");
+    let mut r = Run::new();
+    fitted(&mut r, GILA, &gila());
+    let mut broke = None;
+    let mut predicted = None;
+    for s in 0..200 {
+        r.tick(&hms(s));
+        r.game(A, &hms(s), "combat", &hit(dps as u32));
+        if s == 20 {
+            predicted = combat(&r).breaks_in.map(|b| b + 20.0);
+        }
+        if broke.is_none() && hp(&r)[0] <= 0.0 {
+            broke = Some(f64::from(s));
+        }
+    }
+    let broke = broke.expect("the shield breaks");
+    assert!((broke - expect).abs() <= 2.0, "shield gone at {broke} s, the curve says {expect} s");
+    // "Breaks in" counts the shield on its curve, then armor and hull with no regen.
+    let whole = expect + (GILA[1] + GILA[2]) / dps;
+    let predicted = predicted.expect("BREAKS known at 20 s");
+    assert!((predicted - whole).abs() <= 3.0, "predicted {predicted} s, expected {whole} s");
+}
+
+#[test]
+fn an_armor_fit_gets_its_small_shield_regen() {
+    // A small shield (500 HP, 500 s recharge: a peak of 2.5 HP/s) and no reps.
+    let t = LocalTank { shield_recharge: 500.0, capacitor: 500.0, cap_recharge: 200.0, ..LocalTank::default() };
+    let mut r = Run::new();
+    fitted(&mut r, [500.0, 2000.0, 1000.0], &t);
+    hits(&mut r, 0, 59, 50);
+    let left = hp(&r);
+    // 3,000 taken: without regen, the hull would be at 500. The small regen buys a little.
+    assert!(left[0] < 1.0 && left[1] == 0.0 && left[2] > 500.0 && left[2] < 600.0, "{left:?}");
+    assert_eq!(combat(&r).regen.unwrap().peak, 2.5);
+}
+
+#[test]
+fn a_rifter_with_no_reps_now_regens_its_shield() {
+    // pyfa's numbers for tests/selfrep/fits/11-rifter-no-reps.txt: peak regen 3 HP/s.
+    let t = LocalTank { shield_recharge: 468.75, capacitor: 312.5, cap_recharge: 93.75, ..LocalTank::default() };
+    let mut r = Run::new();
+    fitted(&mut r, [562.5, 1509.375, 437.5], &t);
+    hits(&mut r, 0, 299, 2);
+    // 600 taken over 5 minutes, more than the shield: it settles near 62%, where regen meets
+    // the damage.
+    assert!(hp(&r)[0] > 330.0 && hp(&r)[1] == 1509.375, "{:?}", hp(&r));
+    assert_eq!(combat(&r).breaks_in, None);
+}
+
+#[test]
+fn neuts_do_not_stop_passive_regen() {
+    let mut r = Run::new();
+    fitted(&mut r, GILA, &gila());
+    for s in 0..120 {
+        r.tick(&hms(s));
+        r.game(A, &hms(s), "combat", &hit(100));
+        r.game(A, &hms(s), "combat", NEUT_IN);
+    }
+    assert!(hp(&r)[0] > 0.7 * GILA[0], "{:?}", hp(&r));
+    assert_eq!(combat(&r).breaks_in, None);
+}
+
+#[test]
+fn a_fit_saved_before_the_tank_was_kept_stays_the_worst_case() {
+    let mut r = Run::new();
+    r.game(A, "17:59:00", "None", "Undocking from Jita IV to Jita solar system.");
+    r.rules.set_fit(A, Some([500.0, 500.0, 500.0]), None);
+    hits(&mut r, 0, 59, 20);
+    assert_eq!(hp(&r), [0.0, 0.0, 300.0]);
+    assert_eq!(combat(&r).regen, None);
+}
+
+#[test]
+fn regen_counts_in_breaks_for_a_fit_with_reps() {
+    // 25 HP/s of shield boost, 40 HP/s in: the booster alone loses, booster plus regen (peak 25)
+    // holds. Before regen counted, BREAKS showed here.
+    let mut t = tank(vec![local("Small Shield Booster II", 0, 50.0, 2.0, 10.0)]);
+    t.shield_recharge = 200.0;
+    let mut r = Run::new();
+    fitted(&mut r, [2000.0, 500.0, 500.0], &t);
+    hits(&mut r, 0, 299, 40);
+    assert!(hp(&r)[0] > 1000.0, "{:?}", hp(&r));
+    assert_eq!(combat(&r).breaks_in, None);
 }

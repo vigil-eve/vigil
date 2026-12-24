@@ -4,19 +4,23 @@
 //!
 //! The logs give damage after resists, so it comes straight off the layers' raw HP: shield
 //! first, then armor, then hull. Remote reps go back on the layer the line names. The pilot's
-//! own reps and passive shield regen are not logged: when the fit has local reps they are
-//! assumed running from the first hit (selfrep.rs, owner 2026-12-21); a fit without them keeps
-//! the worst case. Everything resets when a fight ends and nothing is left to refill.
+//! own reps and passive shield regen are not logged: regen runs for every fit from the first hit,
+//! on EVE's curve from the fit's own shield and recharge time, and local reps are assumed running
+//! when the fit has them (selfrep.rs, owner 2026-12-21 and 2026-12-23). Only a fit saved before
+//! Vigil kept its tank gets the worst case. Everything resets when a fight ends and nothing is
+//! left to refill.
 
 use serde::Serialize;
 use std::collections::VecDeque;
 
-use crate::selfrep::{ChargesLeft, LocalTank, SelfRep};
+use crate::selfrep::{recharge, ChargesLeft, LocalTank, SelfRep};
 
 type Ms = i64;
 
 /// Rates are averaged over this long (10 s).
 pub const WINDOW: Ms = 10_000;
+/// How far ahead "breaks in" looks when the shield regens (s): past it, the ship holds.
+const BREAKS_LOOKAHEAD: u32 = 3600;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Flow {
@@ -51,6 +55,14 @@ pub struct SelfRepState {
     pub charges: Vec<ChargesLeft>,
 }
 
+/// Passive shield regen, for the hover.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Regen {
+    /// HP/s at the shield left now, and at its peak (25% shield).
+    pub now: f64,
+    pub peak: f64,
+}
+
 /// What the tile shows during a fight.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct CombatState {
@@ -66,11 +78,13 @@ pub struct CombatState {
     pub taken: f64,
     /// Shield, armor and hull left (HP), when the fit is known.
     pub hp: Option<[f64; 3]>,
-    /// Seconds until the hull is gone at the current rates (taken minus remote and own reps),
-    /// when the fit is known and the ship is losing HP.
+    /// Seconds until the hull is gone at the current rates (taken minus remote reps, own reps
+    /// and passive shield regen on its curve), when the fit is known and the ship would break.
     pub breaks_in: Option<f64>,
     /// The ship's own reps, when its fit has any.
     pub self_rep: Option<SelfRepState>,
+    /// Passive shield regen, when the fit's tank is known.
+    pub regen: Option<Regen>,
 }
 
 #[derive(Debug, Default)]
@@ -82,7 +96,8 @@ pub struct Combat {
     /// Full shield, armor and hull, from the fit.
     max: Option<[f64; 3]>,
     left: [f64; 3],
-    /// The fit's own reps (none: no fit, or no local reps).
+    /// The fit's own tank: regen, and reps when it has them (none: no fit, or one saved before
+    /// Vigil kept its tank).
     selfrep: Option<SelfRep>,
 }
 
@@ -95,7 +110,7 @@ impl Combat {
     /// The ship's full shield, armor and hull and its local tank (none: no fit, or a fit
     /// copied before Vigil kept it). A new fit fills the layers.
     pub fn set_fit(&mut self, max: Option<[f64; 3]>, tank: Option<&LocalTank>) {
-        let tank = tank.filter(|t| max.is_some() && !t.reps.is_empty());
+        let tank = tank.filter(|_| max.is_some());
         if max != self.max || tank != self.selfrep.as_ref().map(SelfRep::tank) {
             self.max = max;
             self.left = max.unwrap_or_default();
@@ -217,7 +232,7 @@ impl Combat {
     }
 
     fn self_rep_state(&self, neut: f64) -> Option<SelfRepState> {
-        let s = self.selfrep.as_ref()?;
+        let s = self.selfrep.as_ref().filter(|s| s.tank().has_reps())?;
         Some(SelfRepState {
             reps: s.rates(),
             fitted: s.tank().rep_rates(),
@@ -225,6 +240,40 @@ impl Combat {
             cap_empty_in: s.cap_empty_in(neut),
             charges: s.charges(),
         })
+    }
+
+    fn regen(&self) -> Option<Regen> {
+        let (t, max) = (self.selfrep.as_ref()?.tank(), self.max?);
+        let left = if self.refilling() { self.left[0] } else { max[0] };
+        (t.shield_recharge > 0.0 && max[0] > 0.0).then(|| Regen { now: t.regen_at(left, max[0]), peak: t.regen_peak(max[0]) })
+    }
+
+    /// Seconds until the hull is gone with `losing` HP/s net (damage minus remote and own reps)
+    /// and the shield regenerating on its curve; none: it holds.
+    fn breaks(&self, hp: [f64; 3], losing: f64) -> Option<f64> {
+        if losing <= 0.0 {
+            return None;
+        }
+        let (max, time) = (self.max?, self.selfrep.as_ref().map_or(0.0, |s| s.tank().shield_recharge));
+        if time <= 0.0 || max[0] <= 0.0 {
+            return Some(hp.iter().sum::<f64>() / losing);
+        }
+        // Step ahead a second at a time, like "cap empty in".
+        let mut left = hp;
+        for s in 1..=BREAKS_LOOKAHEAD {
+            left[0] = recharge(left[0], max[0], time, 1000);
+            let mut rest = losing;
+            for l in &mut left {
+                let off = rest.min(*l);
+                *l -= off;
+                rest -= off;
+            }
+            if rest > 0.0 {
+                // The hull went this second: the part of it used.
+                return Some(f64::from(s) - rest / losing);
+            }
+        }
+        None
     }
 
     /// The numbers at `now`, for the fight that started at `fight` (none once it ended).
@@ -235,6 +284,7 @@ impl Combat {
             return Some(CombatState {
                 hp: self.max.map(|m| if self.refilling() { self.left } else { m }),
                 self_rep: self.self_rep_state(0.0),
+                regen: self.regen(),
                 ..CombatState::default()
             });
         }
@@ -248,7 +298,7 @@ impl Combat {
         let self_rep = self.self_rep_state(neut_in);
         let own = self_rep.as_ref().map_or(0.0, |s| s.reps[0] + s.reps[1]);
         let losing = dps_in - reps_in - own;
-        let breaks_in = hp.filter(|_| losing > 0.0).map(|hp| hp.iter().sum::<f64>() / losing);
+        let breaks_in = hp.and_then(|hp| self.breaks(hp, losing));
         Some(CombatState {
             dps_in,
             dps_out: rate(Flow::DamageOut),
@@ -258,6 +308,7 @@ impl Combat {
             hp,
             breaks_in,
             self_rep,
+            regen: self.regen(),
         })
     }
 }

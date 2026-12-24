@@ -81,6 +81,7 @@ export function combatTip(s: TileState, f: FitStats | null): string {
     const cap = f && f.capacitor > 0 && !c.self_rep ? ` · cap empty ~${Math.max(1, Math.round(f.capacitor / c.neut_in))} s from full` : "";
     lines.push(`Neuted ${n(c.neut_in)} GJ/s${cap}`);
   }
+  if (c.regen) lines.push(`Shield regen ${n(c.regen.now)} HP/s now (peak ${n(c.regen.peak)})`);
   const own = c.self_rep;
   if (own) {
     lines.push(`Own reps: ${repsText(own.reps)}`);
@@ -93,7 +94,7 @@ export function combatTip(s: TileState, f: FitStats | null): string {
   }
   if (c.hp) {
     lines.push(`Left (estimate): shield ${n(c.hp[0])} · armor ${n(c.hp[1])} · hull ${n(c.hp[2])}`);
-    lines.push(c.breaks_in != null ? `Breaks in ~${Math.max(1, Math.round(c.breaks_in))} s at this rate` : "Not losing HP at this rate");
+    lines.push(c.breaks_in != null ? `Breaks in ~${Math.max(1, Math.round(c.breaks_in))} s at this rate` : "Holds at this rate");
     lines.push(estimateNote(f));
   }
   return lines.join("\n");
@@ -107,9 +108,9 @@ function repsText(r: [number, number]): string {
 
 /** What the HP estimate assumes, for the fit the tile has. */
 export function estimateNote(f: FitStats | null): string {
-  if (f?.tank && f.tank.reps.length) return "Estimate: your reps are assumed running from the first hit; heat, implants and boosters not counted.";
-  if (f && !f.tank) return "Worst case: your own reps are not counted. Copy the fit again to count them.";
-  return "Estimate: no local reps in this fit; shield regen, heat, implants and boosters not counted.";
+  if (f?.tank && f.tank.reps.length) return "Estimate: your reps are assumed running from the first hit, shield regen on EVE's curve; heat, implants and boosters not counted.";
+  if (f && !f.tank) return "Worst case: your own reps and shield regen are not counted. Copy the fit again to count them.";
+  return "Estimate: shield regen on EVE's curve, no local reps in this fit; heat, implants and boosters not counted.";
 }
 
 /** The gauge's hover text: the fit's numbers, or how to give it one. */
@@ -119,6 +120,7 @@ export function fitTip(f: FitStats | null): string {
     `${f.ship}: shield ${n(f.shield)} · armor ${n(f.armor)} · hull ${n(f.hull)} HP\n` +
     `EHP ${n(f.ehp)} (shield ${n(f.shield_ehp)} · armor ${n(f.armor_ehp)} · hull ${n(f.hull_ehp)}), even damage\n` +
     ownRepsLine(f) +
+    regenLine(f) +
     `Estimate at full health: all skills ${["0", "I", "II", "III", "IV", "V"][f.skills] ?? f.skills}, no implants, boosters or fleet bonuses (EVEShipFit)`
   );
 }
@@ -130,6 +132,13 @@ function ownRepsLine(f: FitStats): string {
   const r: [number, number] = [0, 0];
   for (const m of reps) r[Math.min(1, m.layer)] += m.amount / m.cycle;
   return `Own reps: ${repsText(r)}, assumed running from the first hit\n`;
+}
+
+/** The fit's peak passive shield regen, when its tank is known. */
+function regenLine(f: FitStats): string {
+  const time = f.tank?.shield_recharge ?? 0;
+  if (!(time > 0) || !(f.shield > 0)) return "";
+  return `Shield regen: peak ${n((2.5 * f.shield) / time)} HP/s (at 25% shield), from the first hit\n`;
 }
 
 /** How long a fit word shows (as the logs' words), and how often UPDATE FIT comes back. */

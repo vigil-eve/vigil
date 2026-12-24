@@ -49,10 +49,12 @@ export interface CombatState {
   taken: number;
   /** Shield, armor and hull left (HP). */
   hp: [number, number, number] | null;
-  /** Seconds until the hull is gone at the current rates. */
+  /** Seconds until the hull is gone at the current rates, shield regen counted. */
   breaks_in: number | null;
   /** The ship's own reps (crates/rules/src/selfrep.rs), when its fit has any. */
   self_rep: SelfRepState | null;
+  /** Passive shield regen HP/s now and at its peak, when the fit's tank is known. */
+  regen?: { now: number; peak: number } | null;
 }
 
 export interface SelfRepState {
@@ -82,6 +84,8 @@ export interface ChargesLeft {
 export interface LocalTank {
   reps: { module: string; layer: number; amount: number; cycle: number }[];
   capacitor: number;
+  /** Full shield recharge time (s). */
+  shield_recharge: number;
 }
 
 /** A copied fit, worked out by EVEShipFit's dogma engine (src-tauri/src/fits.rs). */
@@ -203,10 +207,10 @@ export interface Settings {
   clear_words: string[];
   ignore_words: string[];
   silenced_systems: string[];
-  friendly_tags: string[];
-  /** 7 External Mapper: the mapper's address, the window open, its place and size. */
-  mapper_url: string;
-  mapper_open: boolean;
+  friendly_tags: string[];
+  /** 7 External Mapper: the mapper's address, the window open, its place and size. */
+  mapper_url: string;
+  mapper_open: boolean;
   mapper_rect: [number, number, number, number] | null;
   /** The zKillboard window's place and size (it opens only with a click). */
   zkill_rect: [number, number, number, number] | null;

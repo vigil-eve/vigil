@@ -23,7 +23,7 @@ mod dedupe;
 mod selfrep;
 
 pub use activity::{Act, ActivityState};
-pub use combat::{CombatState, SelfRepState};
+pub use combat::{CombatState, Regen, SelfRepState};
 pub use selfrep::{CapBooster, Charges, ChargesLeft, LocalRep, LocalTank};
 pub use dedupe::Deduper;
 use activity::Activity;
@@ -566,8 +566,8 @@ impl Rules {
         }
     }
 
-    /// A character's full shield, armor and hull and its fit's local tank (none: no fit; no
-    /// tank: a fit without local reps, or copied before Vigil kept them).
+    /// A character's full shield, armor and hull and its fit's own tank: shield regen, and reps
+    /// when it has them (none: no fit; no tank: a fit copied before Vigil kept it).
     pub fn set_fit(&mut self, character: &str, max: Option<[f64; 3]>, tank: Option<&LocalTank>) {
         if let Some(c) = self.chars.get_mut(character) {
             c.combat.set_fit(max, tank);

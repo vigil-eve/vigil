@@ -320,6 +320,21 @@
    "cap_stable": true,
    "cap_state": 89.29695867032264,
    "modules": []
+  },
+  "12-gila-passive-shield.txt": {
+   "ship": "Gila",
+   "shield": 17750.0,
+   "armor": 2750.0,
+   "hull": 3112.5,
+   "capacitor": 1750.0,
+   "cap_recharge_s": 669.7687500000001,
+   "shield_recharge_s": 222.47314453125,
+   "passive_shield_peak": 199.4622770919067,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 0,
+   "cap_stable": true,
+   "cap_state": 100,
+   "modules": []
   }
  }
 }

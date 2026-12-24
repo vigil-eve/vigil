@@ -1,7 +1,10 @@
-//! Self repair: the pilot's own shield boosters, armor repairers and cap boosters, assumed
-//! running from the first incoming damage of a fight (owner, 2026-12-21), and passive shield
-//! regen. The logs never show these cycles, so this is a model, stepped one whole cycle at a
-//! time: shield boosters repair at the start of a cycle, armor repairers at the end. The
+//! Self repair: passive shield regen for every fit, and the pilot's own shield boosters, armor
+//! repairers and cap boosters when the fit has them, assumed running from the first incoming
+//! damage of a fight (owner, 2026-12-21; regen for every fit, owner 2026-12-23). The logs never
+//! show any of it, so this is a model. Regen follows EVE's curve from the fit's own shield and
+//! recharge time, needs no capacitor and runs until the shield is full again. Reps are stepped
+//! one whole cycle at a time: shield boosters repair at the start of a cycle, armor repairers at
+//! the end. The
 //! capacitor pays each cycle at its start and recharges on EVE's curve; the neuts and nosferatu
 //! the logs show drain it, remote cap the logs show fills it. Three lines that do show the
 //! truth correct it: "...the capacitor has only M units", a reload, and "out of charges".
@@ -97,6 +100,20 @@ impl LocalTank {
         if self.shield_recharge > 0.0 { 2.5 * shield / self.shield_recharge } else { 0.0 }
     }
 
+    /// Passive shield regen (HP/s) with `left` of a `full` shield, on EVE's curve.
+    pub fn regen_at(&self, left: f64, full: f64) -> f64 {
+        if self.shield_recharge <= 0.0 || full <= 0.0 {
+            return 0.0;
+        }
+        let x = (left.max(0.0) / full).min(1.0).sqrt();
+        10.0 * full * x * (1.0 - x) / self.shield_recharge
+    }
+
+    /// The fit has local reps: their capacitor and charges matter.
+    pub fn has_reps(&self) -> bool {
+        !self.reps.is_empty()
+    }
+
     /// Seconds until the capacitor is empty from full with every rep and module running, and
     /// `neut` GJ/s drained; none: it holds (looked at up to 10 minutes).
     pub fn cap_empty_in(&self, neut: f64) -> Option<f64> {
@@ -107,7 +124,7 @@ impl LocalTank {
 }
 
 /// EVE's recharge curve (capacitor and passive shield): `level` of `full` after `dt` ms.
-fn recharge(level: f64, full: f64, time: f64, dt: Ms) -> f64 {
+pub(crate) fn recharge(level: f64, full: f64, time: f64, dt: Ms) -> f64 {
     if full <= 0.0 || time <= 0.0 || dt <= 0 {
         return level.clamp(0.0, full.max(0.0));
     }
@@ -159,7 +176,8 @@ struct Run {
     waiting: bool,
 }
 
-/// The model for one ship, from the first hit of a fight until its layers are full again.
+/// The model for one ship, from the first hit of a fight until its layers are full again. A fit
+/// with no reps only regens its shield: no capacitor or charges to follow.
 #[derive(Debug, Clone)]
 pub struct SelfRep {
     tank: LocalTank,
@@ -473,6 +491,17 @@ mod tests {
         assert!((gained - 2.5 * full / time).abs() < 0.01, "{gained}");
         assert_eq!(recharge(1000.0, full, time, 5000), 1000.0);
         assert!(recharge(0.0, full, time, 1000) > 0.0, "it climbs from empty");
+    }
+
+    #[test]
+    fn regen_now_follows_the_curve() {
+        let t = LocalTank { shield_recharge: 100.0, ..LocalTank::default() };
+        assert!((t.regen_at(250.0, 1000.0) - t.regen_peak(1000.0)).abs() < 1e-9, "peak at a quarter");
+        assert_eq!(t.regen_at(1000.0, 1000.0), 0.0, "none when full");
+        assert_eq!(t.regen_at(0.0, 1000.0), 0.0);
+        // The slope of the curve itself, between two nearby points.
+        let step = (recharge(600.0, 1000.0, 100.0, 1) - 600.0) * 1000.0;
+        assert!((t.regen_at(600.0, 1000.0) - step).abs() < 0.01, "{step}");
     }
 
     #[test]

@@ -542,6 +542,25 @@ mod selfrep_vs_pyfa {
         assert!(t.reps.is_empty() && t.cap_boosters.is_empty());
     }
 
+    /// The passive Gila (owner, 2026-12-23): its spare relay and DDAs in cargo are not fitted.
+    /// With the spare relay fitted instead, the recharge would be shorter.
+    #[test]
+    fn spare_modules_in_cargo_are_not_counted_as_fitted() {
+        let Some(sde) = data() else { return };
+        let (fits, _) = cases();
+        let eft = std::fs::read_to_string(fits.join("12-gila-passive-shield.txt")).unwrap();
+        let s = compute_with(&sde, None, &eft, 5, 0).unwrap();
+        let t = s.tank.as_ref().unwrap();
+        assert!(t.reps.is_empty() && t.cap_boosters.is_empty(), "a passive fit");
+        let info = InfoNameSde::new(&sde, None).unwrap();
+        let id = |n: &str| info.type_name_to_id(n).unwrap();
+        assert_eq!(t.cargo.get(&id("Shield Power Relay II")), Some(&1));
+        assert_eq!(t.cargo.get(&id("Drone Damage Amplifier II")), Some(&2));
+        let three = eft.replacen("Shield Power Relay II\n", "Shield Power Relay II\nShield Power Relay II\n", 1);
+        let more = compute_with(&sde, None, &three, 5, 0).unwrap();
+        assert!(more.tank.unwrap().shield_recharge < t.shield_recharge - 1.0, "a third relay would show");
+    }
+
     #[test]
     fn empty_ancillary_modules_get_the_usual_charge() {
         let Some(sde) = data() else { return };

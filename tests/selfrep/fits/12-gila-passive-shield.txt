@@ -1,0 +1,38 @@
+[Gila, Test Passive Gila]
+Drone Damage Amplifier II
+Shield Power Relay II
+Shield Power Relay II
+
+Pithum B-Type Thermal Shield Amplifier
+Pithum B-Type EM Shield Amplifier
+Caldari Navy Large Shield Extender
+Caldari Navy Large Shield Extender
+Caldari Navy Large Shield Extender
+Caldari Navy Large Shield Extender
+
+Rapid Light Missile Launcher II
+Rapid Light Missile Launcher II
+Rapid Light Missile Launcher II
+Rapid Light Missile Launcher II
+Drone Link Augmentor II
+
+Medium Core Defense Field Purger II
+Medium Core Defense Field Purger II
+Medium Core Defense Field Purger II
+
+
+
+Valkyrie II x1
+Hammerhead II x2
+Warrior II x1
+Vespa EC-600 x2
+'Augmented' Infiltrator x2
+Infiltrator II x2
+
+Inferno Fury Light Missile x3016
+Mjolnir Fury Light Missile x3252
+Scourge Fury Light Missile x3233
+Drone Damage Amplifier II x2
+Shield Power Relay II x1
+Mobile Depot x1
+Mobile Tractor Unit x1
