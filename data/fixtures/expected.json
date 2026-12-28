@@ -413,6 +413,20 @@
       "attacker": "Hostile Two",
       "victim": "Test Pilot Bravo"
      }
+    },
+    {
+     "signal": "tackle_seen",
+     "groups": {
+      "attacker": "Hostile One",
+      "victim": "Test Pilot Bravo"
+     }
+    },
+    {
+     "signal": "tackle_seen",
+     "groups": {
+      "attacker": "Guristas Annihilator",
+      "victim": "Test Pilot Bravo"
+     }
     }
    ]
   },

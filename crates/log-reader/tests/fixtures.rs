@@ -109,6 +109,6 @@ fn fixtures_match_expected_json() {
     }
 
     assert!(fails.is_empty(), "{} fixture failures (see FAIL lines above)", fails.len());
-    assert_eq!(checked, 82, "expected.json should cover 82 lines");
+    assert_eq!(checked, 84, "expected.json should cover 84 lines");
     assert!(missing.is_empty(), "signals without a fixture line: {missing:?}");
 }

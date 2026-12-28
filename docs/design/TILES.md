@@ -127,6 +127,9 @@ Decided 2026-12-09.
   too, but do not keep a fight going.
 - The scram light names what lit it last on the status line: SCRAMMED, POINTED, or TACKLED (warp
   blocked with no scram or point line).
+- Only a scram or point **on you** counts ("… to you!"). Other pilots tackling each other (fleet
+  members, NPCs tackling them) light nothing and start no fight (owner, 2026-12-28; before, the
+  current log wording was read as a scram on you).
 
 ## Gauge and combat analyst
 Decided 2026-12-10. The gauge is open to the right, turned 90° CCW (owner, 2026-12-14).
@@ -138,6 +141,10 @@ Decided 2026-12-10. The gauge is open to the right, turned 90° CCW (owner, 2026
   fit's passive shield regen runs from the first hit, from its own shield HP and recharge time
   (owner, 2026-12-23), and a fit with local shield or armor reps has them assumed running too (see
   "Self repair" below). Only a fit saved before Vigil kept its tank is the worst case.
+- **No fit in memory**: the arcs are drawn dim (30%), so they don't read as "not hit"; the hover
+  says to copy the fit (owner, 2026-12-28).
+- **A lost ship**: when the hull reaches 0, the arcs stay empty to the end of that fight, then show
+  full again (the next ship), with nothing left refilling (owner, 2026-12-28).
 - **Breaks in** steps the layers ahead one second at a time at the current rates (damage in minus
   remote and own reps), the shield regenerating on its curve, for up to an hour; past that it
   holds. A passive shield taking less than its peak regen settles where regen meets the damage and
@@ -210,11 +217,12 @@ a fit without reps says "Estimate: shield regen on EVE's curve, no local reps in
 hover adds the reps' HP/s with all of them running and the peak shield regen. No status word (the
 status line only shows what the logs say), no voice.
 
-**Tests:** tests/selfrep/fits holds 12 invented fits (the owner's list: dual-rep and booster
+**Tests:** tests/selfrep/fits holds 13 invented fits (the owner's list: dual-rep and booster
 frigates, active armor and shield cruiser/battlecruiser, ASB with cap boosters in cargo, AAR with
 paste and a cap booster, cap-stable armor and shield battleships, a Kronos without bastion, a mixed
-shield + armor Tristan, a Rifter with no reps, and a passive shield Gila with spare modules in its
-cargo, which must not count as fitted). tests/selfrep/pyfa.json holds pyfa's numbers for
+shield + armor Tristan, a Rifter with no reps, a passive shield Gila with spare modules in its
+cargo, which must not count as fitted, and an armor buffer Hurricane with a cap booster and no
+reps, from a fight the owner flew on 2026-12-27). tests/selfrep/pyfa.json holds pyfa's numbers for
 them (pyfa v2.71.0, all skills V; tools/selfrep_pyfa.py, pyfa run locally as a reference only).
 src-tauri/src/fits.rs checks the engine against it: within 0.5% for HP, capacitor, recharge, regen
 peak, rep HP/s, amount, cycle and capacitor per module, charges per load exactly; time to cap out
@@ -260,8 +268,13 @@ IN WARP is not an activity: the logs have no reliable warp line.
     that lasts; the small line says "copy the SHIP fit".
   - **FIT UPDATED**: a copied fit was applied.
 - **Fits**: copy the fit in EVE (fitting window, Copy to clipboard). The fit stays with the
-  character until the logs show another ship type. It is remembered across restarts as the ship
-  type and its numbers only (no module list).
+  character until it is seen in another ship type. It is remembered across restarts as the ship
+  type and its numbers only (no module list). Owner, 2026-12-28:
+  - **Signed in**, while ESI knows the ship: ESI's ship type decides; the logs don't.
+  - **Otherwise, the logs**: only "Your *ship* will self-destruct" names the pilot's own ship (a
+    scram or point on you says "you", never your name or ship). A fit is dropped only when that
+    line comes **after** the fit was copied, and an undock forgets it (a reship happens docked).
+    So a capsule self-destruct, then a new ship and a copied fit, keeps the new fit.
 
 ## Voice
 Each callout and movement word can also be spoken, as set in Settings › Voice (`VOICE.md`):

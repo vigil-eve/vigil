@@ -113,6 +113,9 @@ ALPHA += [
 ALPHA += [
     ('combat', f'<color=0xffffffff><b>Warp scramble attempt</b> {GREY}<font size=10>from</font> <color=0xffffffff><b>Sabre [Hostile Two] [HOSTL] [XALLY]</b> {GREY}<font size=10>- to <b><color=0xffffffff></font>you!', 'scram', {'attacker': 'Hostile Two', 'attackerShip': 'Sabre'}),
     ('combat', f'<color=0xffffffff><b>Warp disruption attempt</b> {GREY}<font size=10>from</font> <color=0xffffffff><b>Sabre [Hostile Two] [HOSTL]</b> {GREY}<font size=10>- to <b><color=0xffffffff></font>Tengu [Test Pilot Bravo] [TESTC] -', 'tackle_seen', {'attacker': 'Hostile Two', 'victim': 'Test Pilot Bravo'}),
+    # Current wording, someone else tackled (fleet members, NPCs): not a scram on you.
+    ('combat', tackle('Warp disruption attempt', HOSTILE, who('Test Pilot Bravo', 'TESTC', None, 'Hurricane')), 'tackle_seen', {'attacker': 'Hostile One', 'victim': 'Test Pilot Bravo'}),
+    ('combat', tackle('Warp scramble attempt', 'Guristas Annihilator', who('Test Pilot Bravo', 'TESTC', None, 'Hurricane')), 'tackle_seen', {'attacker': 'Guristas Annihilator', 'victim': 'Test Pilot Bravo'}),
 ]
 BRAVO = [
     (None, 'Jumping from Perimeter to Jita', 'gate_jump', {'from': 'Perimeter', 'to': 'Jita'}),
@@ -160,5 +163,5 @@ gamelog(A, ALPHA, start)
 gamelog(B, BRAVO, start + timedelta(seconds=1))
 for ch in ('Local', 'Fleet'):
     chatlog(ch, A, [r for r in CHAT if r[0] == ch], start)
-json.dump(expected, open(os.path.join(out, 'expected.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(expected, open(os.path.join(out, 'expected.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 print('fixtures written to', out, '-', sum(len(f['lines']) for f in expected['files']), 'lines')

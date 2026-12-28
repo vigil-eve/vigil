@@ -61,8 +61,10 @@ add('scram', 'game', 'combat', r'^Warp scramble attempt from ' + BR + r' - to yo
 add('disrupt', 'game', 'combat', r'^Warp disruption attempt from ' + BR + r' - to you!$', note='Older wording.')
 add('tackle_seen', 'game', 'combat', r'^Warp (?P<kind>scramble|disruption) attempt from ' + BR + r' - to (?P<victimShip>[^\[]+?) \[(?P<victim>[^\]]+)\](?: \[[^\]]*\])* -$',
     note='Older wording: one pilot tackling another, neither of them you (194 lines, Jan-Mar 2026).')
-add('scram', 'game', 'combat', r'^Warp scramble attempt from ' + WHO('attacker') + r' to (?P<victim>.+?)!?$')
-add('disrupt', 'game', 'combat', r'^Warp disruption attempt from ' + WHO('attacker') + r' to (?P<victim>.+?)!?$')
+add('scram', 'game', 'combat', r'^Warp scramble attempt from ' + WHO('attacker') + r' to you!?$')
+add('disrupt', 'game', 'combat', r'^Warp disruption attempt from ' + WHO('attacker') + r' to you!?$')
+add('tackle_seen', 'game', 'combat', r'^Warp (?P<kind>scramble|disruption) attempt from ' + WHO('attacker') + r' to (?P<victim>[^\[]+?)(?: \[.*)?$',
+    note='Current wording: one pilot (or an NPC) tackling another pilot, neither of them you (1,209 lines in the owner\'s logs to 2026-12-27). EVE always writes "you" for the listener.')
 add('jam', 'game', 'combat', r"^(?:You're |You are )?jammed by (?P<attacker>.+?)(?: -)* - (?P<module>.+)$")
 add('neut', 'game', 'combat', r'^(?P<amount>' + NUM + r') GJ energy neutralized (?P<source>.+?) - (?P<module>.+)$', colour='0xffe57f7f')
 add('neut_out', 'game', 'combat', r'^(?P<amount>' + NUM + r') GJ energy neutralized (?P<target>.+?) - (?P<module>.+)$', colour='0xff7fffff')
@@ -163,7 +165,7 @@ for sid, s in signals.items():
             eff[k] = v
     out_signals.append(dict(id=sid, name=s['name'], effects=eff))
 out_signals.append(dict(id='tackle_seen', name='Someone else tackled (not you, not by you)', effects={},
-    note='Found 2026-12-09 in the older wording; was counted as a scram on you in the 2026-12-08 review. Ignored (owner, 2026-12-09).'))
+    note='Found 2026-12-09 in the older wording; was counted as a scram on you in the 2026-12-08 review. Ignored (owner, 2026-12-09). The current wording was still read as a scram or point on you until 2026-12-28.'))
 missing = [s['id'] for s in out_signals if not any(p['signal'] == s['id'] for p in P)]
 assert not missing, missing
 

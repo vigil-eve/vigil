@@ -335,6 +335,30 @@
    "cap_stable": true,
    "cap_state": 100,
    "modules": []
+  },
+  "13-hurricane-armor-buffer.txt": {
+   "ship": "Hurricane",
+   "shield": 5625.0,
+   "armor": 11406.5625,
+   "hull": 4375.0,
+   "capacitor": 2300.0,
+   "cap_recharge_s": 431.25,
+   "shield_recharge_s": 1050.0,
+   "passive_shield_peak": 13.392857142857144,
+   "shield_rep_hp_s": 0,
+   "armor_rep_hp_s": 0,
+   "cap_stable": true,
+   "cap_state": 63.14641742326905,
+   "modules": [
+    {
+     "module": "Medium F-RX Compact Capacitor Booster",
+     "cycle_s": 12.75,
+     "cap_per_cycle": -800.0,
+     "reload_s": 10.0,
+     "charges_per_load": 1,
+     "cap_per_charge": 800.0
+    }
+   ]
   }
  }
 }

@@ -104,7 +104,7 @@ fn files_present_at_start_are_read_as_backlog() {
     let now = fixture_start() + Duration::from_secs(3600);
 
     let events = tailer.poll(now);
-    assert_eq!(check(&spec, &logs, &events, true), 82);
+    assert_eq!(check(&spec, &logs, &events, true), 84);
     assert_eq!(tailer.files().count(), 4);
     assert!(tailer.poll(now + Duration::from_secs(1)).is_empty(), "nothing new on the next poll");
     drop(tailer);
@@ -130,7 +130,7 @@ fn lines_written_a_few_bytes_at_a_time_are_live_and_whole() {
             events.extend(tailer.poll(now));
         }
     }
-    assert_eq!(check(&spec, &logs, &events, false), 82);
+    assert_eq!(check(&spec, &logs, &events, false), 84);
     drop(tailer);
 }
 
@@ -148,7 +148,7 @@ fn sessions_older_than_26_hours_are_ignored() {
 
     // A followed file is dropped once its session passes 26 h.
     let mut tailer = Tailer::new(spec.clone(), &logs.0, instant_rescan());
-    assert_eq!(tailer.poll(fixture_start() + Duration::from_secs(25 * 3600)).len(), 82);
+    assert_eq!(tailer.poll(fixture_start() + Duration::from_secs(25 * 3600)).len(), 84);
     tailer.poll(fixture_start() + Duration::from_secs(26 * 3600 + 2));
     assert_eq!(tailer.files().count(), 0);
 }

@@ -24,7 +24,8 @@ it).
     scan, so no "new" (owner, 2026-12-23);
   - fits copied: the ship type;
   - fights that ended: length, damage taken, peak rates in and out, lowest shield / armor / hull
-    left;
+    left. If Vigil was not running for a while mid-fight (the PC slept), the length stops at the
+    last moment it saw the fight (owner, 2026-12-28);
   - kills seen in the systems the characters were in;
   - route events: set, cleared, reached, shortcut taken;
   - intel reports (milestone 6, `INTEL.md`), on the stay of the character each was about: the

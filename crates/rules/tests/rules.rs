@@ -243,7 +243,7 @@ fn json_for_the_overlay() {
             "lights": { "scram": true, "ecm": false, "neut": false, "bubble": false },
             "tackle": "SCRAMMED", "in_fight": true, "system": "Perimeter",
             "word": ["JUMPED", "Perimeter"],
-            "ship": null,
+            "ship": null, "ship_at": null,
             "combat": { "dps_in": 0.0, "dps_out": 0.0, "reps_in": 0.0, "neut_in": 0.0, "taken": 0.0, "hp": null, "breaks_in": null, "self_rep": null, "regen": null },
             "hp": null,
             "activity": []
@@ -324,19 +324,41 @@ fn reps_and_shots_outside_a_fight_are_not_counted() {
 }
 
 #[test]
-fn own_ship_from_tackle_and_self_destruct_lines() {
+fn own_ship_only_from_a_self_destruct_and_forgotten_on_undock() {
     let mut r = Run::new();
     r.tick("18:00:00");
     r.game(A, "18:00:00", "combat", SCRAM);
     assert_eq!(r.rules.tile(A).unwrap().ship, None, "\"to you!\" names no ship");
+    // EVE writes "you" for the listener: a line with the pilot's name is someone else's view.
     r.game(A, "18:00:01", "combat", "Warp scramble attempt from Hostile One [HOSTL][XALLY] Loki to Test Pilot Alpha [TCORP][TALLY] Rifter");
-    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Rifter"));
-    r.game(A, "18:00:02", "combat", "Warp disruption attempt from Hostile One [HOSTL] Loki to Test Pilot Alpha [TCORP] Tengu!");
-    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Tengu"));
-    r.game(A, "18:00:03", "combat", "Warp scramble attempt from Hostile One [HOSTL] Loki to Test Pilot Bravo [TCORP] Sabre");
-    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Tengu"), "someone else's ship is not ours");
-    r.game(A, "18:00:04", "notify", "Your Heron will self-destruct in 2 minutes");
+    assert_eq!(r.rules.tile(A).unwrap().ship, None);
+    r.game(A, "18:00:04", "notify", "Your Capsule will self-destruct in 2 minutes");
+    let t = r.rules.tile(A).unwrap();
+    assert_eq!((t.ship.as_deref(), t.ship_at), (Some("Capsule"), Some(ms("18:00:04"))));
+    r.game(A, "18:06:00", "None", "Undocking from Jita IV - Moon 4 - Caldari Navy Assembly Plant to Jita solar system.");
+    assert_eq!(r.rules.tile(A).unwrap().ship, None, "reshipped docked: the capsule is forgotten");
+    r.game(A, "18:07:00", "notify", "Your Heron will self-destruct in 2 minutes");
     assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Heron"));
+}
+
+#[test]
+fn someone_else_tackled_lights_nothing_and_starts_no_fight() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    let mut out = r.game(A, "18:00:01", "combat", "Warp scramble attempt from Guristas Annihilator to Test Pilot Bravo [TCORP] Hurricane");
+    out.extend(r.game(A, "18:00:02", "combat", "Warp disruption attempt from Hostile One [HOSTL][XALLY] Loki to Test Pilot Bravo [TCORP][TALLY] Hurricane"));
+    out.extend(r.tick("18:00:03"));
+    let t = r.rules.tile(A).unwrap();
+    assert!(!t.lights.scram && !t.in_fight && t.ship.is_none(), "{t:?}");
+    assert!(callouts(&out).is_empty(), "{out:?}");
+    // Still a scram on you when it is.
+    r.game(A, "18:00:04", "combat", "Warp scramble attempt from Hostile One [HOSTL][XALLY] Loki to you!");
+    assert!(r.rules.tile(A).unwrap().lights.scram);
+}
+
+/// Unix ms of `hms` on the test day.
+fn ms(hms: &str) -> i64 {
+    at(hms).duration_since(SystemTime::UNIX_EPOCH).unwrap().as_millis() as i64
 }
 
 #[test]
@@ -618,7 +640,7 @@ fn fixture_logs_as_backlog_give_state_and_no_outputs() {
     let mut rules = Rules::new(RulesOptions::default());
     let now = at("19:00:00");
     let events = tailer.poll(now);
-    assert_eq!(events.len(), 82);
+    assert_eq!(events.len(), 84);
     for e in &events {
         rules.feed(e);
     }
@@ -1178,4 +1200,40 @@ fn regen_counts_in_breaks_for_a_fit_with_reps() {
     hits(&mut r, 0, 299, 40);
     assert!(hp(&r)[0] > 1000.0, "{:?}", hp(&r));
     assert_eq!(combat(&r).breaks_in, None);
+}
+
+// ---- a ship loss, a reship and the new fit (owner, 2026-12-28) ----------------------------------
+
+const HURRICANE: [f64; 3] = [5625.0, 11406.5625, 4375.0];
+
+fn hurricane() -> LocalTank {
+    LocalTank { capacitor: 2300.0, cap_recharge: 431.25, shield_recharge: 1050.0, ..LocalTank::default() }
+}
+
+#[test]
+fn after_a_loss_a_capsule_and_a_reship_the_next_fight_starts_full_and_drains() {
+    let mut r = Run::new();
+    r.tick("18:00:00");
+    r.game(A, "18:00:00", "None", "Undocking from Jita IV - Moon 4 - Caldari Navy Assembly Plant to Jita solar system.");
+    r.rules.set_fit(A, Some(HURRICANE), Some(&hurricane()));
+    // The ship is lost: far more damage than it has.
+    for s in 1..=30 {
+        r.game(A, &hms(s), "combat", &hit(1000));
+        r.tick(&hms(s));
+    }
+    assert_eq!(r.rules.tile(A).unwrap().hp, Some([0.0, 0.0, 0.0]), "lost");
+    r.game(A, &hms(40), "notify", "Your Capsule will self-destruct in 2 minutes");
+    assert_eq!(r.rules.tile(A).unwrap().ship.as_deref(), Some("Capsule"));
+    // Back in a station, a new Hurricane, out again.
+    r.game(A, &hms(400), "None", "Undocking from Jita IV - Moon 4 - Caldari Navy Assembly Plant to Jita solar system.");
+    r.tick(&hms(400));
+    let t = r.rules.tile(A).unwrap();
+    assert_eq!(t.ship, None, "the capsule is forgotten");
+    assert_eq!(t.hp, None, "a new ship is full");
+    for s in 500..=510 {
+        r.game(A, &hms(s), "combat", &hit(300));
+        r.tick(&hms(s));
+    }
+    let hp = combat(&r).hp.unwrap();
+    assert!(hp[0] < HURRICANE[0] - 3000.0 && hp[1] == HURRICANE[1] && hp[2] == HURRICANE[2], "{hp:?}");
 }

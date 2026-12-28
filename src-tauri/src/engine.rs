@@ -10,7 +10,7 @@ use crate::presence::Presence;
 use log_reader::{Spec, TailOptions, Tailer};
 use rules::{Colour, Lights, Output, Rules, RulesOptions, TileState, Visit};
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -75,6 +75,7 @@ fn blank_tile(character: &str) -> TileState {
         system: None,
         word: None,
         ship: None,
+        ship_at: None,
         combat: None,
         hp: None,
         activity: Vec::new(),
@@ -193,10 +194,21 @@ pub fn chat_channels(logs_dir: &Path, now: SystemTime) -> Vec<String> {
     names.into_iter().collect()
 }
 
+/// The ships the logs name, with when, for the fit check: not for characters whose ship ESI
+/// knows (signed in; ESI decides their fit).
+fn log_ships<'a>(tiles: &'a [TileState], esi: &BTreeSet<u64>) -> Vec<(&'a str, &'a str, i64)> {
+    tiles
+        .iter()
+        .filter(|t| !t.character_id.as_deref().and_then(|id| id.parse::<u64>().ok()).is_some_and(|id| esi.contains(&id)))
+        .filter_map(|t| Some((t.character.as_str(), t.ship.as_deref()?, t.ship_at?)))
+        .collect()
+}
+
 /// Runs the loop on its own thread for the life of the app. Tells `live` which J-space
 /// systems are on a path (their zKillboard kills are asked for), and `copies` where each
 /// character is (a copy records its system).
-/// A character's fit is dropped when the logs show it in another ship.
+/// A character's fit is dropped when the logs name another ship after the fit was copied; for a
+/// signed-in character whose ship ESI knows, ESI decides instead (main.rs).
 pub fn run(
     mut engine: Engine,
     app: AppHandle,
@@ -236,15 +248,17 @@ pub fn run(
                     })
                     .collect();
             }
+            // Signed-in characters whose ship ESI knows: ESI decides their fit (main.rs).
+            let mut esi_ships = BTreeSet::new();
             if let Ok(mut presence) = presence.lock() {
                 presence.set_tiles(update.tiles.iter().filter_map(|t| t.character_id.as_deref()?.parse().ok()));
+                esi_ships.extend(presence.ships().into_iter().map(|(id, _)| id));
             }
             if let Ok(mut copies) = copies.lock() {
                 copies.set_positions(update.tiles.iter().filter_map(|t| Some((t.character.clone(), t.system.clone()?))));
             }
             if let Ok(mut fits) = fits.lock() {
-                let ships = update.tiles.iter().filter_map(|t| Some((t.character.as_str(), t.ship.as_deref()?)));
-                if fits.check_ships(ships) {
+                if fits.check_ships(log_ships(&update.tiles, &esi_ships)) {
                     let _ = app.emit_to("overlay", "vigil-fits", &fits.by_character);
                 }
             }
@@ -285,6 +299,23 @@ pub fn run(
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_logs_ship_counts_only_when_esi_does_not_know_it() {
+        let tile = |name: &str, id: &str, ship: Option<&str>| super::TileState {
+            character_id: Some(id.to_owned()),
+            ship: ship.map(str::to_owned),
+            ship_at: ship.map(|_| 5),
+            ..super::blank_tile(name)
+        };
+        let tiles = [
+            tile("Test Pilot Alpha", "90000001", Some("Capsule")),
+            tile("Test Pilot Bravo", "90000002", Some("Capsule")),
+            tile("Test Pilot Charlie", "90000003", None),
+        ];
+        let signed_in = std::collections::BTreeSet::from([90000002u64]);
+        assert_eq!(super::log_ships(&tiles, &signed_in), [("Test Pilot Alpha", "Capsule", 5)], "Bravo: ESI decides");
+    }
+
     #[test]
     fn chat_channels_come_from_recent_file_names() {
         let dir = std::env::temp_dir().join(format!("vigil-channels-{}", std::process::id()));

@@ -96,8 +96,10 @@ def main() -> None:
             attr = local[m.item.group.name]
             if attr:
                 d["amount"] = m.getModifiedItemAttr(attr)
-            else:
+            elif m.charge is not None:
                 d["cap_per_charge"] = m.charge.attributes["capacitorBonus"].value
+            else:
+                d["cap_per_charge"] = None  # a cap booster with no charge loaded
             mods.append(d)
         tank = fit.tank
         result["fits"][os.path.basename(path)] = {

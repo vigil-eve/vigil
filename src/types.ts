@@ -19,8 +19,11 @@ export interface TileState {
   system: string | null;
   /** Movement word being shown (already in display text) and its detail line. */
   word: [string, string | null] | null;
-  /** The ship the character flies, when the logs named it. */
+  /** The ship the character flies, when the logs named it (a self-destruct) and it has not
+   *  undocked since. */
   ship: string | null;
+  /** When the logs named that ship (ms). */
+  ship_at?: number | null;
   /** During a fight: rates over the last 10 s, and the HP left when the fit is known. */
   combat: CombatState | null;
   /** Shield, armor and hull left when the fit is known: in a fight, and after it while the

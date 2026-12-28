@@ -143,9 +143,15 @@ impl Combat {
         }
     }
 
-    /// The clock moved to `now` (every poll). `in_fight`: a fight is on.
+    /// The clock moved to `now` (every poll). `in_fight`: a fight is on. A ship whose hull is
+    /// gone was lost: once its fight is over the layers show full again (the next ship), and
+    /// nothing is left refilling (owner, 2026-12-28).
     pub fn tick(&mut self, now: Ms, in_fight: bool) {
         self.catch_up(now, in_fight);
+        if let Some(max) = self.max.filter(|_| !in_fight && self.left[2] <= 0.0) {
+            self.left = max;
+            self.selfrep = self.selfrep.as_ref().map(|s| SelfRep::new(s.tank().clone()));
+        }
     }
 
     /// One line's amount. `fight` is the current fight's start (none: not in a fight).

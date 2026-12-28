@@ -133,7 +133,7 @@ Follow `data/patterns/vigil_log_patterns.json` exactly:
 - `tackle_seen` (other pilots tackling each other) is ignored.
 
 **Tests:** the Rust tests must give the same result as `python tools/test_fixtures.py data/fixtures data/patterns/vigil_log_patterns.json`
-(82 lines, every signal covered). Do not edit fixture files by hand: regenerate them with
+(84 lines, every signal covered). Do not edit fixture files by hand: regenerate them with
 `tools/make_fixtures.py`. Fixture files are byte-exact (CRLF, UTF-16): never let an editor
 or git change their line endings.
 

@@ -327,7 +327,6 @@ impl Fits {
         self.save();
     }
 
-    /// Drops the fit of each character the logs show in another ship. True if any went.
     /// Drops the fits of characters that ESI shows in another ship type (signed-in
     /// characters). Returns true when one was dropped.
     pub fn check_ship_types<'a>(&mut self, ships: impl IntoIterator<Item = (&'a str, u32)>) -> bool {
@@ -345,10 +344,13 @@ impl Fits {
         gone
     }
 
-    pub fn check_ships<'a>(&mut self, ships: impl IntoIterator<Item = (&'a str, &'a str)>) -> bool {
+    /// Drops the fit of each character the logs show in another ship: only when the line naming
+    /// that ship came after the fit was copied (`at`, ms), so a stale ship (a capsule before a
+    /// reship) never drops a newer fit. Returns true when one was dropped.
+    pub fn check_ships<'a>(&mut self, ships: impl IntoIterator<Item = (&'a str, &'a str, i64)>) -> bool {
         let mut gone = false;
-        for (character, ship) in ships {
-            if self.by_character.get(character).is_some_and(|f| f.other_ship(ship)) {
+        for (character, ship, at) in ships {
+            if self.by_character.get(character).is_some_and(|f| at > f.at && f.other_ship(ship)) {
                 self.by_character.remove(character);
                 gone = true;
             }
@@ -392,8 +394,10 @@ mod tests {
         let mut f = Fits::load(&path);
         f.set("Test Pilot Alpha", stats("Rifter", "Rifter"));
         f.set("Test Pilot Bravo", stats("Rifter", "Rifter"));
-        assert!(!f.check_ships([("Test Pilot Alpha", "rifter")]), "same ship, any case");
-        assert!(f.check_ships([("Test Pilot Alpha", "Tengu")]));
+        // The fits were copied at 1 ms; ships named by log lines at 0 ms came before them.
+        assert!(!f.check_ships([("Test Pilot Alpha", "Capsule", 0)]), "a ship named before the copy is stale");
+        assert!(!f.check_ships([("Test Pilot Alpha", "rifter", 2)]), "same ship, any case");
+        assert!(f.check_ships([("Test Pilot Alpha", "Tengu", 2)]));
         assert!(!f.by_character.contains_key("Test Pilot Alpha"));
         let again = Fits::load(&path);
         assert_eq!(again.by_character.keys().collect::<Vec<_>>(), ["Test Pilot Bravo"], "kept across restarts");

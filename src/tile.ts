@@ -314,10 +314,12 @@ export class TileView {
     const f = m.fit;
     const frac: [number, number, number] =
       left && f ? [left[0] / (f.shield || 1), left[1] / (f.armor || 1), left[2] / (f.hull || 1)] : [1, 1, 1];
-    const gauge = `${CORE[s.colour]}|${frac.map((v) => v.toFixed(3)).join(",")}`;
+    // No fit in memory: dim arcs (full ones would look like "not hit").
+    const known = f !== null;
+    const gauge = `${CORE[s.colour]}|${frac.map((v) => v.toFixed(3)).join(",")}|${known}`;
     if (gauge !== this.lastGauge) {
       this.lastGauge = gauge;
-      this.q<HTMLElement>(".gauge").innerHTML = gaugeSvg(CORE[s.colour], frac);
+      this.q<HTMLElement>(".gauge").innerHTML = gaugeSvg(CORE[s.colour], frac, known);
     }
 
     const role = this.q<HTMLElement>(".role");

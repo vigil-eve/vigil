@@ -496,7 +496,7 @@
    "id": "tackle_seen",
    "name": "Someone else tackled (not you, not by you)",
    "effects": {},
-   "note": "Found 2026-12-09 in the older wording; was counted as a scram on you in the 2026-12-08 review. Ignored (owner, 2026-12-09)."
+   "note": "Found 2026-12-09 in the older wording; was counted as a scram on you in the 2026-12-08 review. Ignored (owner, 2026-12-09). The current wording was still read as a scram or point on you until 2026-12-28."
   }
  ],
  "patterns": [
@@ -572,13 +572,20 @@
    "signal": "scram",
    "source": "game",
    "tag": "combat",
-   "regex": "^Warp scramble attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to (?P<victim>.+?)!?$"
+   "regex": "^Warp scramble attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to you!?$"
   },
   {
    "signal": "disrupt",
    "source": "game",
    "tag": "combat",
-   "regex": "^Warp disruption attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to (?P<victim>.+?)!?$"
+   "regex": "^Warp disruption attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to you!?$"
+  },
+  {
+   "signal": "tackle_seen",
+   "source": "game",
+   "tag": "combat",
+   "regex": "^Warp (?P<kind>scramble|disruption) attempt from (?P<attacker>[^\\[]+?)(?: \\[(?P<corp>[^\\]]+)\\](?:\\[(?P<alliance>[^\\]]+)\\])?(?: (?P<ship>[^-].*?))?)? to (?P<victim>[^\\[]+?)(?: \\[.*)?$",
+   "note": "Current wording: one pilot (or an NPC) tackling another pilot, neither of them you (1,209 lines in the owner's logs to 2026-12-27). EVE always writes \"you\" for the listener."
   },
   {
    "signal": "jam",

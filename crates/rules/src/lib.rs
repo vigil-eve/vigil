@@ -227,9 +227,11 @@ pub struct TileState {
     pub system: Option<String>,
     /// Movement word being shown, with its detail line.
     pub word: Option<(Word, Option<String>)>,
-    /// The ship the character flies, when the logs named it (tackle lines name both ships;
-    /// a self-destruct names the pilot's own). As the client writes it.
+    /// The ship the character flies, when the logs named it (a self-destruct names the pilot's
+    /// own) and it has not undocked since. As the client writes it.
     pub ship: Option<String>,
+    /// When the logs named that ship (ms): a fit copied later is newer than it.
+    pub ship_at: Option<i64>,
     /// Damage, reps and neut rates during a fight, and the HP left when the fit is known.
     pub combat: Option<CombatState>,
     /// Shield, armor and hull left when the fit is known: in a fight, and after one while the
@@ -349,16 +351,11 @@ impl Character {
     }
 }
 
-/// The pilot's own ship, when a line names it: a scram or point on the pilot names the pilot
-/// as "Name [CORP][ALLIANCE] Ship"; "Your Ship will self-destruct in ...".
-fn own_ship(m: &Match, character: &str) -> Option<String> {
+/// The pilot's own ship, when a line names it: only "Your Ship will self-destruct in ...". (A
+/// scram or point on the pilot says "to you", never the pilot's name or ship: checked on the
+/// owner's logs, 2026-12-28.)
+fn own_ship(m: &Match) -> Option<String> {
     let ship = match m.signal.as_str() {
-        "scram" | "disrupt" => {
-            let victim = m.groups.get("victim")?;
-            let rest = victim.trim().strip_prefix(character)?;
-            let after = rest.rfind(']').map_or(rest, |i| &rest[i + 1..]);
-            after.trim().to_owned()
-        }
         "selfd" => m.groups.get("ship")?.trim().to_owned(),
         _ => return None,
     };
@@ -426,7 +423,7 @@ impl Rules {
         }
         let Some(m) = &e.signal else { return };
         let ship = || group(m, &["ship", "attackerShip"]);
-        if let Some(own) = own_ship(m, &name) {
+        if let Some(own) = own_ship(m) {
             let c = self.chars.get_mut(&name).unwrap();
             if c.ship.as_ref().is_none_or(|(_, at)| t >= *at) {
                 c.ship = Some((own, t));
@@ -509,6 +506,10 @@ impl Rules {
             "docking" => self.word(&name, live, Word::Docking, None, false),
             "undock" => {
                 let c = self.chars.get_mut(&name).unwrap();
+                // A new ship is boarded docked: the ship a line named before may be gone.
+                if c.ship.as_ref().is_some_and(|(_, at)| t >= *at) {
+                    c.ship = None;
+                }
                 if let Some(system) = group(m, &["system"]) {
                     c.set_system(t, system);
                 }
@@ -647,6 +648,7 @@ impl Rules {
             system: c.system.clone(),
             word: c.word.as_ref().filter(|w| now < w.2).map(|w| (w.0, w.1.clone())),
             ship: c.ship.as_ref().map(|(s, _)| s.clone()),
+            ship_at: c.ship.as_ref().map(|(_, at)| *at),
             combat: combat.clone(),
             hp: combat.and_then(|x| x.hp).or_else(|| c.combat.refill()),
             activity: c.activity.state(now),

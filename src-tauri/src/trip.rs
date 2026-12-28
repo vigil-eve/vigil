@@ -18,6 +18,8 @@ use std::path::{Path, PathBuf};
 
 type Ms = i64;
 const SECOND: Ms = 1000;
+/// Longer than this between two snapshots of a fight: Vigil was not running in between.
+const FIGHT_GAP: Ms = 30 * SECOND;
 const HOUR: Ms = 3_600_000;
 /// No jump for this long: the next jump starts a new trip.
 pub const TRIP_GAP: Ms = HOUR;
@@ -151,6 +153,8 @@ pub struct Snapshot {
 
 struct Fight {
     start: Ms,
+    /// The last snapshot that saw it on.
+    seen: Ms,
     system: Option<String>,
     taken: f64,
     peak_in: f64,
@@ -311,6 +315,7 @@ impl Recorder {
         for t in &s.tiles {
             match (t.in_fight, self.fights.get_mut(&t.character)) {
                 (true, Some(f)) => {
+                    f.seen = s.now;
                     if let Some(c) = &t.combat {
                         f.taken = f.taken.max(c.taken);
                         f.peak_in = f.peak_in.max(c.dps_in);
@@ -326,16 +331,19 @@ impl Recorder {
                     let c = t.combat.clone().unwrap_or_default();
                     self.fights.insert(
                         t.character.clone(),
-                        Fight { start: s.now, system: t.system.clone(), taken: c.taken, peak_in: c.dps_in, peak_out: c.dps_out, lowest: c.hp },
+                        Fight { start: s.now, seen: s.now, system: t.system.clone(), taken: c.taken, peak_in: c.dps_in, peak_out: c.dps_out, lowest: c.hp },
                     );
                 }
                 (false, Some(_)) => {
                     let f = self.fights.remove(&t.character).expect("just seen");
+                    // Snapshots come every 2 s: a long gap means Vigil was not running (the PC
+                    // slept), so the fight is timed to the last snapshot that saw it.
+                    let end = if s.now - f.seen > FIGHT_GAP { f.seen } else { s.now };
                     out.push(Event::Fight {
                         at: f.start,
                         character: t.character.clone(),
                         system: f.system,
-                        seconds: (s.now - f.start) / SECOND,
+                        seconds: (end - f.start) / SECOND,
                         taken: f.taken.round(),
                         peak_in: f.peak_in.round(),
                         peak_out: f.peak_out.round(),
@@ -894,11 +902,23 @@ mod tests {
         s.now = T0 + 20_000;
         s.tiles = vec![tile(true, 900.0, Some([0.0, 400.0, 900.0]))];
         assert!(r.observe(&s).is_empty());
+        s.now = T0 + 60_000;
+        assert!(r.observe(&s).is_empty());
         s.now = T0 + 90_000;
         s.tiles = vec![tile(false, 0.0, None)];
         let e = r.observe(&s);
         let Event::Fight { at, seconds, taken, peak_in, lowest, .. } = &e[0] else { panic!("{e:?}") };
         assert_eq!((*at, *seconds, *taken, *peak_in, *lowest), (T0, 90, 900.0, 90.0, Some([0.0, 400.0, 900.0])));
+        // The PC slept mid-fight: the fight is timed to the last snapshot that saw it.
+        s.now = T0 + 100_000;
+        s.tiles = vec![tile(true, 300.0, None)];
+        assert!(r.observe(&s).is_empty());
+        s.now = T0 + 140_000;
+        assert!(r.observe(&s).is_empty());
+        s.now = T0 + 11 * 3_600_000;
+        s.tiles = vec![tile(false, 0.0, None)];
+        let e = r.observe(&s);
+        assert!(matches!(&e[..], [Event::Fight { seconds: 40, .. }]), "{e:?}");
     }
 
     #[test]
