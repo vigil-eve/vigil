@@ -211,7 +211,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 </ul>
 <h3>The main tile's buttons</h3>
 <figure>
-<a href="img/main-tile.webp"><img src="img/main-tile.webp" width="780" height="250" alt="The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip, 10 the two website tabs on its top edge"></a>
+<a href="img/main-tile.webp"><img src="img/main-tile.webp" width="780" height="250" alt="The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP tab first on its top edge, 9 the resize grip, 10 the two website tabs after it"></a>
 <figcaption>The main tile, unlocked, with a Mapper URL and two websites set.</figcaption>
 </figure>
 <dl class="keys">
@@ -222,9 +222,9 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <dt>5</dt><dd><b>Lock:</b> locks or unlocks position and size. Amber while locked.</dd>
 <dt>6</dt><dd><b>Voice:</b> the quick mute for every spoken notice. Amber while off.</dd>
 <dt>7</dt><dd><b>Power:</b> asks "Quit Vigil? YES NO". <b>YES</b> quits.</dd>
-<dt>8</dt><dd><b>MAP</b> edge tab: opens or closes the External Mapper. It shows only when a Mapper URL is set.</dd>
+<dt>8</dt><dd><b>MAP</b> tab, first on the top edge: opens or closes the External Mapper. It shows only when a Mapper URL is set; the website tabs follow it.</dd>
 <dt>9</dt><dd><b>Resize grip:</b> drag to make this tile bigger or smaller (60% to 200%). It shows while unlocked.</dd>
-<dt>10</dt><dd><b>Website tabs:</b> one per website set in Settings › External Websites, up to four. Point at one to see its letters; a click opens or closes that website. Lit while open.</dd>
+<dt>10</dt><dd><b>Website tabs:</b> after MAP, one per website set in Settings › External Websites, up to four. Point at one to see its letters; a click opens or closes that website. Lit while open.</dd>
 </dl>
 <h3>Layout, lock and size</h3>
 <ul>
@@ -274,7 +274,18 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 </ul>
 <figure><a href="img/settings-look.webp"><img src="img/settings-look.webp" width="591" height="382" loading="lazy" alt="Settings, Overlay look: opacity sliders, No flashing, the show and hide hotkey, Hide when EVE is not in front, tile and text size resets"></a></figure>
 
-<h3 id="settings-voice">4 · Voice</h3>
+<h3 id="settings-preview">4 · Client Preview</h3>
+<p>Live pictures of your EVE clients, docked to their tiles. Off by default.</p>
+<ul>
+<li><b>Client previews:</b> turns them on. Each tile then shows a live picture of its EVE client next to it, and the two make one unit in every layout.</li>
+<li><b>Dock side:</b> TOP, BOTTOM, LEFT or RIGHT, for every pilot. While the tiles are unlocked, the amber arrows on a tile move that pilot's preview to another side, and the corner grip resizes it.</li>
+<li><b>Size:</b> on top or below, the preview's width as a share of the tile's (75% to 150%). On the left or right it is always as tall as the tile.</li>
+<li><b>Opacity</b> (40% to 100%) of the pictures only, and <b>Zoom on hover</b> (Off up to 10×, default 3×): hover a preview and it shows bigger, over its neighbours, until the pointer leaves it.</li>
+<li><b>Per-pilot changes:</b> <b>RESET</b> puts every pilot back on these settings.</li>
+</ul>
+<p>Click a preview to bring that client to the front. Windows draws the pictures: always the whole client, never a part of it, and Vigil reads, keeps and sends nothing from them. A minimized client shows the last picture Windows has of it.</p>
+
+<h3 id="settings-voice">5 · Voice</h3>
 <ul>
 <li><b>Voice:</b> ARTAIUS or ODETTE. Both say the same lines; ▶ plays a sample.</li>
 <li><b>Spoken alerts:</b> each alert has a <b>MAIN</b> switch and an <b>ALTS</b> switch. An alt's alert is said as "Alt" and then the alert. When several of your characters get the same alert within 2 seconds (a fleet jumping together), it is said once, the main's way if the main is among them. By default, the main hears everything but Hold full; alts are heard only for urgent things (attack, tackle, EWAR, decloak, dock denied, out of ammo, update your fit, hostiles).</li>
@@ -283,7 +294,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <p>The voice button on the main tile mutes everything at once, ▶ included.</p>
 <figure><a href="img/settings-voice.webp"><img src="img/settings-voice.webp" width="591" height="952" loading="lazy" alt="Settings, Voice: ARTAIUS chosen, and the spoken alerts table with a MAIN and an ALTS switch for each alert"></a></figure>
 
-<h3 id="settings-intel">5 · Intel</h3>
+<h3 id="settings-intel">6 · Intel</h3>
 <ul>
 <li><b>Intel channels:</b> <b>+ add channel</b> lists the chats in your logs from the last 30 days. Pick your intel channels.</li>
 <li><b>Danger zone:</b> reports farther than this from all your characters stay quiet. Default 5 jumps.</li>
@@ -291,15 +302,15 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 </ul>
 <figure><a href="img/settings-intel.webp"><img src="img/settings-intel.webp" width="591" height="262" loading="lazy" alt="Settings, Intel: one intel channel picked, danger zone 5 jumps, the default clear and ignore words"></a></figure>
 
-<h3 id="settings-dscan">6 · D-Scan</h3>
+<h3 id="settings-dscan">7 · D-Scan</h3>
 <p><b>Friendly tags:</b> corporation or alliance names or tickers that are never flagged as danger in local. Useful for friends you have no contacts for.</p>
 <figure><a href="img/settings-dscan.webp"><img src="img/settings-dscan.webp" width="591" height="106" loading="lazy" alt="Settings, D-Scan: one friendly tag"></a></figure>
 
-<h3 id="settings-mapper">7 · External Mapper</h3>
-<p><b>Mapper URL:</b> click <b>SET</b>, paste your chain mapper's address (your map's link on Wanderer, or your group's Pathfinder or Tripwire), then press Enter. It must start with <code>https://</code>. The <b>MAP</b> edge tab then appears on the main tile. Vigil shows this page only; it reads nothing from it. Like the travel, context and trip windows, the mapper window folds to its header on a double click on the header, and unfolds on another; the map stays loaded and signed in.</p>
+<h3 id="settings-mapper">8 · External Mapper</h3>
+<p><b>Mapper URL:</b> click <b>SET</b>, paste your chain mapper's address (your map's link on Wanderer, or your group's Pathfinder or Tripwire), then press Enter. It must start with <code>https://</code>. The <b>MAP</b> tab then appears on the main tile, first on its top edge. Vigil shows this page only; it reads nothing from it. Like the travel, context and trip windows, the mapper window folds to its header on a double click on the header, and unfolds on another; the map stays loaded and signed in.</p>
 <figure><a href="img/settings-mapper.webp"><img src="img/settings-mapper.webp" width="591" height="156" loading="lazy" alt="Settings, External Mapper: a Mapper URL is set"></a></figure>
 
-<h3 id="settings-websites">8 · External Websites</h3>
+<h3 id="settings-websites">9 · External Websites</h3>
 <p>Up to four websites you keep beside EVE, such as a map or a wiki. Each gets its own tab on top of the main tile and opens in a window like the External Mapper's. For each one:</p>
 <ul>
 <li><b>Address:</b> click <b>SET</b>, paste the address, then press Enter. It must start with <code>https://</code>. No address, no tab.</li>
@@ -309,11 +320,11 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <p>The preview at the top shows the tabs as they will look. Each website keeps its own sign-in. Vigil shows these pages only; it reads nothing from them.</p>
 <figure><a href="img/settings-websites.webp"><img src="img/settings-websites.webp" width="591" height="830" loading="lazy" alt="Settings, External Websites: the tab preview, Website 1 with its address, letters MAP and cyan, Website 2 with letters from its address, Websites 3 and 4 empty"></a></figure>
 
-<h3 id="settings-fits">9 · Fits</h3>
+<h3 id="settings-fits">10 · Fits</h3>
 <p><b>Assumed skill level</b> (III, IV or V, default IV): used for the shield, armor and hull worked out from a copied fit. It applies to the next fit you copy.</p>
 <figure><a href="img/settings-fits.webp"><img src="img/settings-fits.webp" width="591" height="106" loading="lazy" alt="Settings, Fits: assumed skill level IV"></a></figure>
 
-<h3 id="settings-files">10 · Files and data</h3>
+<h3 id="settings-files">11 · Files and data</h3>
 <ul>
 <li><b>EVE log folder:</b> found automatically. If not, <b>CHANGE</b> and pick the folder with Chatlogs and Gamelogs. Used from the next start.</li>
 <li><b>Trip log folder</b> and <b>Exports folder:</b> where trips and exported trip reports go. <b>DEFAULT</b> goes back to the standard folder.</li>
@@ -322,7 +333,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 </ul>
 <figure><a href="img/settings-files.webp"><img src="img/settings-files.webp" width="591" height="286" loading="lazy" alt="Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, CLEAR TRIP LOG and CLEAR WEBSITE SIGN-INS"></a></figure>
 
-<h3 id="settings-about">11 · About</h3>
+<h3 id="settings-about">12 · About</h3>
 <ul>
 <li><b>Version.</b></li>
 <li><b>Online features:</b> on by default. It covers every lookup Vigil makes by itself: pilots and corporations in local (ESI), kills and danger ratings (zKillboard), Thera and Turnur connections (EVE-Scout), signed-in characters' data and routes sent to EVE, and update checks. Off, Vigil works only from your logs and copies, and nothing leaves your PC: no threat levels, kills or shortcuts, local without corporations or danger, and routes not sent to EVE.</li>

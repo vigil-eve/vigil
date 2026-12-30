@@ -12,7 +12,8 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { mainName } from "./common";
 import { markdownHtml } from "./markdown";
 import { applyLook, panel, patch } from "./panel";
-import { COLOURS, cleanLetters, siteHost, siteTabs, tabHtml, tabLetters } from "./sitetabs";
+import { COLOURS, cleanLetters, rowHtml, siteHost, siteTabs, tabLetters, tabRow } from "./sitetabs";
+import { SIZES, TILE_H, isSide, pilotsChanged, radius, tileWidth, unit } from "./preview";
 import type { Settings, SsoView, TileState, Update, VoiceInfo, Website } from "./types";
 
 const BAD_ADDRESS = "The address must start with https://";
@@ -60,8 +61,12 @@ function row(id: string, name: string, sub: string, control: string, soon = fals
   const note = notes[id] ? `<div class="${notes[id].cls}">${esc(notes[id].text)}</div>` : "";
   return `<div class="row" data-row="${id}"><div class="l"><div class="name">${name}${soon ? SOON : ""}</div>${sub ? `<div class="sub">${sub}</div>` : ""}${note}</div><div class="c">${control}</div></div>`;
 }
-const slider = (key: string, v: number) =>
-  `<input type="range" min="0" max="100" step="1" data-slider="${key}" value="${Math.round(v * 100)}"><span class="pct" data-pct="${key}">${Math.round(v * 100)}%</span>`;
+const slider = (key: string, v: number, min = 0) =>
+  `<input type="range" min="${min}" max="100" step="1" data-slider="${key}" value="${Math.round(v * 100)}"><span class="pct" data-pct="${key}">${Math.round(v * 100)}%</span>`;
+/** Zoom on hover: Off (1×) to 10× in steps of 0.5× (the slider counts half steps). */
+const zoomLabel = (v: number) => (v <= 1 ? "Off" : `${v}×`);
+const zoomSlider = (v: number) =>
+  `<input type="range" min="2" max="20" step="1" data-slider="preview_zoom" value="${Math.round(v * 2)}"><span class="pct" data-pct="preview_zoom">${zoomLabel(v)}</span>`;
 const toggle = (attr: string, on: boolean, disabled = false, title = "") =>
   `<button type="button" class="tg${on ? " on" : ""}" ${attr}${disabled ? " disabled" : ""}${title ? ` title="${esc(title)}"` : ""} aria-pressed="${on}"></button>`;
 const choice = (key: string, options: [string | number, string][], current: unknown) =>
@@ -85,14 +90,15 @@ const SECTIONS: [string, string][] = [
   ["sso", "1 · EVE sign-in"],
   ["chars", "2 · Characters"],
   ["look", "3 · Overlay look"],
-  ["voice", "4 · Voice"],
-  ["intel", "5 · Intel"],
-  ["local", "6 · D-Scan"],
-  ["mapper", "7 · External Mapper"],
-  ["websites", "8 · External Websites"],
-  ["fits", "9 · Fits"],
-  ["files", "10 · Files and data"],
-  ["about", "11 · About"],
+  ["preview", "4 · Client Preview"],
+  ["voice", "5 · Voice"],
+  ["intel", "6 · Intel"],
+  ["local", "7 · D-Scan"],
+  ["mapper", "8 · External Mapper"],
+  ["websites", "9 · External Websites"],
+  ["fits", "10 · Fits"],
+  ["files", "11 · Files and data"],
+  ["about", "12 · About"],
 ];
 
 const HOTKEYS: [string, string][] = [
@@ -137,6 +143,60 @@ function lookHtml(): string {
     row("hide_unless_front", "Hide when EVE is not in front", "", toggle('data-toggle="hide_unless_front"', settings.hide_unless_front)),
     row("sizes", "Tile sizes", resized ? `${resized} resized` : "All at 100%", button('data-act="reset-sizes"', "RESET TILE SIZES", "", !resized)),
     row("zoom", "Context window text size", `${zoom}%`, button('data-act="reset-zoom"', "RESET TO 100%", "", zoom === 100)),
+  ].join("");
+}
+
+// 4 · Client Preview (docs/design/CLIENT_PREVIEW.md): live pictures of the EVE clients, drawn by
+// Windows, docked to their tiles.
+
+/** A half-size sample of a unit (a main tile and its preview) that follows the choices. */
+function previewSample(): string {
+  const side = isSide(settings.preview_side) ? settings.preview_side : "top";
+  const sideways = side === "left" || side === "right";
+  const u = unit(side, tileWidth(true), TILE_H, sideways ? 1 : settings.preview_size ?? 1, 16 / 9);
+  const k = 0.5;
+  const minX = Math.min(0, u.frame.x);
+  const minY = Math.min(0, u.frame.y);
+  const w = Math.max(tileWidth(true), u.frame.x + u.frame.w) - minX;
+  const h = Math.max(TILE_H, u.frame.y + u.frame.h) - minY;
+  const at = (x: number, y: number, bw: number, bh: number) =>
+    `left:${(x - minX) * k}px;top:${(y - minY) * k}px;width:${bw * k}px;height:${bh * k}px`;
+  const opacity = Math.max(0.4, Math.min(1, settings.preview_opacity ?? 1));
+  return `<div class="pv-sample" aria-hidden="true" style="width:${w * k}px;height:${h * k}px">
+    <span class="s-tile" style="${at(0, 0, tileWidth(true), TILE_H)};border-radius:${radius(u.square.tile)}"></span>
+    <span class="s-frame" style="${at(u.frame.x, u.frame.y, u.frame.w, u.frame.h)};border-radius:${radius(u.square.preview)}"><span class="s-pic" style="opacity:${opacity}"></span></span>
+  </div>`;
+}
+
+function previewHtml(): string {
+  const on = !!settings.preview_on;
+  const side = isSide(settings.preview_side) ? settings.preview_side : "top";
+  const sideways = side === "left" || side === "right";
+  const changed = pilotsChanged(settings);
+  const sizes = SIZES.map((v): [number, string] => [v, `${Math.round(v * 100)}%`]);
+  const sizeChoice = sideways
+    ? `<span class="choice">${sizes.map(([v, label]) => `<button type="button" disabled class="${v === settings.preview_size ? "on" : ""}">${label}</button>`).join("")}</span>`
+    : choice("preview_size", sizes, settings.preview_size);
+  return [
+    '<div class="foot">Live pictures of your EVE clients, docked to their tiles.</div>',
+    `<div class="pv-section">`,
+    `<div class="pv-rows">`,
+    row("preview_on", "Client previews", "A live picture of each EVE client next to its tile.", toggle('data-toggle="preview_on"', on)),
+    `<div class="${on ? "" : "dimmed"}">`,
+    row("preview_side", "Dock side", "For every pilot. Unlocked, a pilot's own arrows can override it.", choice("preview_side", [["top", "TOP"], ["bottom", "BOTTOM"], ["left", "LEFT"], ["right", "RIGHT"]], side)),
+    `<div class="${sideways ? "dimmed" : ""}">${row("preview_size", "Size", "Top and bottom: width as a share of the tile's. Left and right: always the tile's height. Scales with the tile.", sizeChoice)}</div>`,
+    row("preview_opacity", "Opacity", "Of the preview only; the tile keeps its own look.", slider("preview_opacity", settings.preview_opacity ?? 1, 40)),
+    row("preview_zoom", "Zoom on hover", "Hover a preview to see it bigger, from Off up to 10×. It grows away from the tile, over its neighbours; nothing else moves.", zoomSlider(settings.preview_zoom ?? 3)),
+    row(
+      "preview_pilots",
+      "Per-pilot changes",
+      `Sides and sizes set on the tiles while unlocked. Reset puts every pilot back on the settings above.${changed ? ` ${changed} pilot${changed === 1 ? "" : "s"} changed.` : ""}`,
+      button('data-act="reset-previews"', "RESET", "", !changed),
+    ),
+    "</div></div>",
+    `<div class="${on ? "" : "dimmed"}">${previewSample()}</div>`,
+    "</div>",
+    '<div class="always"><span class="always-h">ALWAYS</span>Click a preview: that client comes to the front. The whole client, never cropped. Windows draws it; Vigil reads nothing and sends nothing.</div>',
   ].join("");
 }
 
@@ -213,7 +273,7 @@ function localHtml(): string {
 /** The Mapper URL as the Rust side takes it: https:// and a host. */
 const mapperOk = (u: string) => /^https:\/\/[^\s/]+/.test(u.trim());
 
-/** 7 External Mapper (EXTERNAL_MAPPER.md): the address (the main tile's edge tab opens it). */
+/** 8 External Mapper (EXTERNAL_MAPPER.md): the address (the main tile's edge tab opens it). */
 function mapperHtml(): string {
   const url = settings.mapper_url ?? "";
   const control =
@@ -231,14 +291,16 @@ function mapperHtml(): string {
   ].join("");
 }
 
-// 8 · External Websites (docs/design/EXTERNAL_WEBSITES.md): four websites, each with an address,
+// 9 · External Websites (docs/design/EXTERNAL_WEBSITES.md): four websites, each with an address,
 // tab letters and a tab colour; saved one at a time through update_website (checked in Rust).
 
-/** The preview of the main tile's top edge with the tabs that will show (slid out). */
+/** The preview of the main tile's top edge with the tabs that will show (slid out): the MAP tab
+ *  first while a Mapper URL is set, then the websites. */
 function sitesPreview(): string {
-  const tabs = siteTabs(settings.websites)
-    .map((t) => tabHtml({ ...t, open: false }).replace('class="site-tab"', 'class="site-tab out" tabindex="-1"'))
-    .join("");
+  const tabs = rowHtml(tabRow(mapperOk(settings.mapper_url ?? ""), false, siteTabs(settings.websites).map((t) => ({ ...t, open: false })))).replace(
+    /class="site-tab/g,
+    'tabindex="-1" class="site-tab out',
+  );
   return `<div class="tab-preview" aria-hidden="true"><div class="pv-tile"><div class="site-tabs">${tabs}</div><span class="pv-power"></span>${tabs ? "" : '<span class="pv-none">No tabs yet</span>'}</div></div>`;
 }
 
@@ -436,6 +498,7 @@ function ssoHtml(): string {
 
 const BODY: Record<string, () => string> = {
   look: lookHtml,
+  preview: previewHtml,
   chars: charsHtml,
   voice: voiceHtml,
   intel: intelHtml,
@@ -514,10 +577,11 @@ list.addEventListener("input", (e) => {
     if (t.value !== clean) t.value = clean;
     return;
   }
-  const key = t.dataset.slider as "tiles_opacity" | "travel_opacity" | "context_opacity" | "volume" | undefined;
+  const key = t.dataset.slider as "tiles_opacity" | "travel_opacity" | "context_opacity" | "volume" | "preview_opacity" | "preview_zoom" | undefined;
   if (!key) return;
-  const v = Number(t.value) / 100;
-  list.querySelector<HTMLElement>(`[data-pct="${key}"]`)!.textContent = `${t.value}%`;
+  // Zoom counts half steps (2 = Off, 20 = 10×); the others are percentages.
+  const v = key === "preview_zoom" ? Number(t.value) / 2 : Number(t.value) / 100;
+  list.querySelector<HTMLElement>(`[data-pct="${key}"]`)!.textContent = key === "preview_zoom" ? zoomLabel(v) : `${t.value}%`;
   settings[key] = v;
   // Other windows follow while dragging, at most every 100 ms.
   pendingSlide = { ...pendingSlide, [key]: v };
@@ -548,7 +612,7 @@ list.addEventListener("click", (e) => {
   if (d.discord) return void invoke("open_discord");
   if (d.link) return void invoke("open_credit", { name: d.link });
   if (d.licences !== undefined) return void invoke("open_licences");
-  if (d.toggle) return set({ [d.toggle]: !settings[d.toggle as "no_flashing" | "hide_unless_front"] });
+  if (d.toggle) return set({ [d.toggle]: !settings[d.toggle as "no_flashing" | "hide_unless_front" | "preview_on"] });
   if (d.clip) {
     const key = d.side === "alts" ? "voice_alts" : "voice_main";
     return set({ [key]: { ...settings[key], [d.clip]: !clipOn(d.clip, d.side === "alts") } });
@@ -556,7 +620,7 @@ list.addEventListener("click", (e) => {
   if (d.playVoice) return void invoke("voice_preview", { voice: d.playVoice, clip: null });
   if (d.playClip) return void invoke("voice_preview", { voice: settings.voice_name, clip: d.playClip });
   if (d.choice) {
-    const v = d.choice === "fit_skills" ? Number(d.value) : d.value;
+    const v = d.choice === "fit_skills" || d.choice === "preview_size" ? Number(d.value) : d.value;
     set({ [d.choice]: v } as Partial<Settings>);
     // Another voice: its own list of clips.
     if (d.choice === "voice_name")
@@ -606,6 +670,8 @@ list.addEventListener("click", (e) => {
       return set({ tile_scale: {} });
     case "reset-zoom":
       return set({ context_zoom: 1 });
+    case "reset-previews":
+      return set({ preview_pilots: {} });
     case "restart-update":
       // Vigil closes, installs and starts again; only an error comes back.
       delete notes.update;

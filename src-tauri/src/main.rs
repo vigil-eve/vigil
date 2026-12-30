@@ -23,6 +23,7 @@ mod map;
 mod mapper;
 mod online;
 mod presence;
+mod preview;
 mod safety;
 mod threat_view;
 mod settings;
@@ -941,6 +942,9 @@ fn toggle_hidden(app: &AppHandle) {
     let state = app.state::<AppState>();
     let hidden = !state.hidden.load(Ordering::SeqCst);
     state.hidden.store(hidden, Ordering::SeqCst);
+    if hidden {
+        app.state::<preview::Previews>().unzoom(app);
+    }
     if let Some(w) = app.get_webview_window("overlay") {
         if hidden {
             let _ = w.hide();
@@ -1433,6 +1437,14 @@ fn watch_cursor(app: AppHandle) {
                         x >= r[0] - HIT_MARGIN && x < r[0] + r[2] + HIT_MARGIN && y >= r[1] - HIT_MARGIN && y < r[1] + r[3] + HIT_MARGIN
                     })
                 });
+                // A zoomed preview (its own window takes no clicks) shrinks back as soon as the
+                // pointer leaves the preview it came from, even if the page missed the leave.
+                let previews = app.state::<preview::Previews>();
+                if let Some(r) = previews.zoom_from() {
+                    if !(x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) {
+                        previews.unzoom(&app);
+                    }
+                }
                 let ignore = !over.unwrap_or(true);
                 if ignoring != Some(ignore) && win.set_ignore_cursor_events(ignore).is_ok() {
                     ignoring = Some(ignore);
@@ -1539,6 +1551,8 @@ fn main() {
                 intel: Mutex::new(Vec::new()),
                 updated,
             });
+            app.manage(preview::Previews::new());
+            app.manage(preview::Sizes::default());
             updater::run(app.handle().clone());
             voice::run(app.handle().clone(), voice_pack, voice_heard);
 
@@ -1549,6 +1563,8 @@ fn main() {
             }
 
             watch_cursor(app.handle().clone());
+            // Client previews (CLIENT_PREVIEW.md): waits quietly while they are off.
+            preview::run(app.handle().clone());
             let hotkey = app.state::<AppState>().settings.lock().map(|s| s.hotkey.clone()).unwrap_or_default();
             if let Err(_e) = register_hotkey(app.handle(), &hotkey) {
                 #[cfg(debug_assertions)]
@@ -1623,7 +1639,10 @@ fn main() {
             sso_sign_out,
             quit,
             restart_to_update,
-            update_waiting
+            update_waiting,
+            preview::set_previews,
+            preview::preview_zoom,
+            preview::preview_sizes
         ])
         .run(tauri::generate_context!())
         .expect("error while running Vigil");

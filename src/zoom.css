@@ -1,0 +1,26 @@
+/* The zoomed client preview's frame: the tile's border colour around the picture (1 px border and
+   2 px of frame, as overlay.css .preview; preview.rs INSET). The picture covers the rest. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+#frame {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid #4fd08a;
+  border-radius: 6px;
+  background: rgba(10, 16, 20, 0.92);
+}
+#frame.orange { border-color: #f39a2b; }
+#frame.red { border-color: #ff5d50; }
+/* The client in front: the tile's white outline, blinking to the tile colour. */
+@keyframes zGrn { 0%, 100% { border-color: #ffffff; } 50% { border-color: #4fd08a; } }
+@keyframes zOrg { 0%, 100% { border-color: #ffffff; } 50% { border-color: #f39a2b; } }
+@keyframes zRed { 0%, 100% { border-color: #ffffff; } 50% { border-color: #ff5d50; } }
+#frame.front { border-color: #ffffff; animation: zGrn 1.6s ease-in-out infinite; }
+#frame.front.orange { animation: zOrg 1s ease-in-out infinite; }
+#frame.front.red { animation: zRed 1s ease-in-out infinite; }
+body.no-flash *, body.no-flash *::before, body.no-flash *::after { animation: none !important; transition: none !important; }

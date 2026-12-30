@@ -19,7 +19,12 @@ see-through overlay and speaks short callouts. It never touches the game.
    `Documents\EVE\logs` (Gamelogs, Chatlogs), or EVE's logs folder the user picks in the
    settings window (it must hold Gamelogs or Chatlogs).
 3. **Never draw inside the game** (no hooks, no injection). The overlay is a separate window.
-4. **No screenshots, thumbnails or OCR of any EVE client.**
+4. **No screenshots, captures or OCR of any EVE client.** One exception (owner, 2026-12-30):
+   client previews drawn by Windows itself (DWM thumbnails, `docs/design/CLIENT_PREVIEW.md`):
+   - the **whole** client, scaled, view only;
+   - never cropped or zoomed to part of the EVE interface;
+   - Vigil never reads, stores, logs or sends their pixels;
+   - a click only brings that client to the front.
 5. **Raw EVE logs never go into this repo.** Tests use `data/fixtures` only (invented names,
    real formats). Do not add real pilot, corp or channel names anywhere.
 6. **Clipboard:** only process copies made while an EVE window is in front; never store raw

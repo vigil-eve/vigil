@@ -20,28 +20,33 @@ is a setting.
 - **The owner's OK for this window's network use** (CLAUDE.md "ask before a network call"): the
   page loads the mapper site and EVE's sign-in pages. Vigil itself makes no call for it.
 
-## Settings › 7 · External Mapper
-New section after D-Scan. The final order is 1 EVE sign-in, 2 Characters, 3 Overlay look,
-4 Voice, 5 Intel, 6 D-Scan, **7 External Mapper**, 8 External Websites (added 2026-12-29,
-`EXTERNAL_WEBSITES.md`), 9 Fits, 10 Files and data, 11 About.
+## Settings › 8 · External Mapper
+New section after D-Scan. The order is 1 EVE sign-in, 2 Characters, 3 Overlay look,
+4 Client Preview (added 2026-12-30, `CLIENT_PREVIEW.md`), 5 Voice, 6 Intel, 7 D-Scan,
+**8 External Mapper**, 9 External Websites (added 2026-12-29, `EXTERNAL_WEBSITES.md`), 10 Fits,
+11 Files and data, 12 About.
 
 | Row | Type | Default | Notes |
 |---|---|---|---|
 | Mapper URL | text | empty | The address of the pilot's mapper (their map's link on Wanderer, their group's Pathfinder or Tripwire). Must start with `https://`; otherwise a short red line: "The address must start with https://". Saved on Enter. |
 | (info) | info | — | "Vigil shows this page only; it reads nothing from it." |
 
-Removed by the owner, 2026-12-14: the Open row (the main tile's edge tab opens the window) and the
+Removed by the owner, 2026-12-14: the Open row (the main tile's MAP tab opens the window) and the
 Sign out row (the pilot signs out on the mapper page itself).
 
-## Opening it: the edge tab on the main tile
+## Opening it: the MAP tab on the main tile
 - Changed by the owner, 2026-12-14: no longer in the gear menu (there is no gear menu now: the gear
   opens Settings and Quit is a corner button, `TILES.md`).
-- A thin cyan **edge tab** on the outside of the main tile's right edge, next to the icon column
-  (not in the icon grid; alt tiles never have it). It widens a little on hover and shows M A P
-  stacked; tooltip "External mapper". Full look and sizes: `TILES.md`, main tile item 9.
+- A cyan **MAP tab** outside the main tile's **top** edge, **first** in the row of tabs, with the
+  External Websites tabs after it (owner, 2026-12-30; until then a strip on the right edge, which
+  is gone, with the room kept for it). Not in the icon grid; alt tiles never have it. Built like a
+  website tab (36 px wide, an 8 px strip at rest), in its own cyan; it slides up a little on hover
+  and shows MAP across; tooltip "External mapper". Full look and sizes: `TILES.md`, main tile
+  item 9. With a client preview docked, it rides the unit's top edge (`CLIENT_PREVIEW.md`).
 - A click opens the window, or closes it if it is open. The tab stays lit while it is open.
 - **Shown only when a valid Mapper URL is set** (owner, 2026-12-14); with none, the main tile has
-  no tab. Emptying the URL removes it (and closes the window).
+  no MAP tab and the website tabs start in its place. Emptying the URL removes it (and closes the
+  window).
 - Nothing else changes: what the window does and its security rules are as below.
 
 ## The window
@@ -65,7 +70,7 @@ Sign out row (the pilot signs out on the mapper page itself).
   in; the window keeps its width and place, can still be moved by the header while unlocked, and
   can't be resized. The saved size stays the full one. The fold is for this window only: closing
   and reopening it, or restarting Vigil, opens it unfolded. Stepping aside and the hotkey keep it
-  folded. The edge tab still opens and closes it, and stays lit while it is open, folded or not.
+  folded. The MAP tab still opens and closes it, and stays lit while it is open, folded or not.
 - If the URL changes in Settings, the open window loads the new URL.
 - **Sign-in kept between runs**: the window has its own persistent web data folder,
   `%APPDATA%\app.vigil.overlay\mapper-webview\`, separate from Vigil's other windows. Vigil

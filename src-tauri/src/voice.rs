@@ -29,7 +29,7 @@ pub const SAMPLE: &str = "under_attack";
 pub const URGENT: [&str; 8] =
     ["under_attack", "warp_scramble", "warp_disruption", "tackled", "ecm_jam", "neuted", "warp_bubble", "decloak"];
 
-/// Each clip's switches by default: MAIN, ALTS (SETTINGS.md section 3; the intel clips:
+/// Each clip's switches by default: MAIN, ALTS (SETTINGS.md section 5; the intel clips:
 /// owner 2026-12-13, Hostiles on for alts too, Clear not).
 pub const DEFAULTS: [(&str, bool, bool); 23] = [
     ("under_attack", true, true),

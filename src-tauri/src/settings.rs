@@ -85,7 +85,20 @@ pub struct Settings {
     pub hide_unless_front: bool,
     /// 2 Characters: tiles switched off (the main's tile always shows).
     pub hidden_tiles: Vec<String>,
-    /// 3 Voice: "silent", "tactical" or "copilot".
+    /// 4 Client Preview (docs/design/CLIENT_PREVIEW.md): a live picture of each EVE client, drawn
+    /// by Windows, docked to its tile. Off by default.
+    pub preview_on: bool,
+    /// "top", "bottom", "left" or "right" of the tile, for every pilot.
+    pub preview_side: String,
+    /// Top and bottom: the preview's width as a share of the tile's (0.75-1.5).
+    pub preview_size: f64,
+    /// The picture's opacity (0.4-1); the tile keeps its own look.
+    pub preview_opacity: f64,
+    /// Zoom on hover: how many times bigger (1 = off, up to 10).
+    pub preview_zoom: f64,
+    /// Each pilot's own side or size, set on the tiles while unlocked (RESET clears them).
+    pub preview_pilots: BTreeMap<String, PilotPreview>,
+    /// 5 Voice: "silent", "tactical" or "copilot".
     pub voice_mode: String,
     /// The voice: "artaius" or "odette" (docs/design/VOICE.md).
     pub voice_name: String,
@@ -100,15 +113,15 @@ pub struct Settings {
     pub volume: f64,
     /// "left", "both" or "right".
     pub ear: String,
-    /// 4 Intel.
+    /// 6 Intel.
     pub intel_channels: Vec<String>,
     pub danger_zone: u32,
     pub clear_words: Vec<String>,
     pub ignore_words: Vec<String>,
     pub silenced_systems: Vec<String>,
-    /// 6 D-Scan: corporation or alliance names or tickers never flagged as danger (nor WH).
+    /// 7 D-Scan: corporation or alliance names or tickers never flagged as danger (nor WH).
     pub friendly_tags: Vec<String>,
-    /// 7 External Mapper (EXTERNAL_MAPPER.md): the mapper's address (a setting, not a secret),
+    /// 8 External Mapper (EXTERNAL_MAPPER.md): the mapper's address (a setting, not a secret),
     /// and the window open, its place and size.
     pub mapper_url: String,
     pub mapper_open: bool,
@@ -116,16 +129,26 @@ pub struct Settings {
     /// The zKillboard window's place and size (ZKILL_WINDOW.md). Whether it is open is not saved:
     /// it opens only with a click on a zKillboard link.
     pub zkill_rect: Option<(i32, i32, u32, u32)>,
-    /// 8 External Websites (EXTERNAL_WEBSITES.md): four websites, each with its address, tab
+    /// 9 External Websites (EXTERNAL_WEBSITES.md): four websites, each with its address, tab
     /// letters and colour, and its window open, place and size. Changed one at a time through
     /// websites::apply (checked there), never by a whole-settings patch. A missing, short or broken
     /// list loads as the defaults.
     #[serde(deserialize_with = "crate::websites::lenient")]
     pub websites: [crate::websites::Website; crate::websites::COUNT],
-    /// 11 About: every network call Vigil makes by itself (online.rs).
+    /// 12 About: every network call Vigil makes by itself (online.rs).
     pub online_features: bool,
     /// The version that ran last ("Updated to …" on the start-up screen). Set by the Rust side.
     pub last_version: Option<String>,
+}
+
+/// One pilot's own client preview (missing: the settings for every pilot).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PilotPreview {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub side: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<f64>,
 }
 
 /// The old alert switches (callout kinds) and the clips they became.
@@ -181,6 +204,12 @@ impl Default for Settings {
             hotkey: "Ctrl+Shift+V".into(),
             hide_unless_front: true,
             hidden_tiles: Vec::new(),
+            preview_on: false,
+            preview_side: "top".into(),
+            preview_size: 1.0,
+            preview_opacity: 1.0,
+            preview_zoom: 3.0,
+            preview_pilots: BTreeMap::new(),
             voice_mode: "tactical".into(),
             voice_name: "artaius".into(),
             voice_main: crate::voice::DEFAULTS.iter().map(|(id, main, _)| ((*id).to_owned(), *main)).collect(),
@@ -328,6 +357,28 @@ mod tests {
         std::fs::write(&path, r#"{"mapper_open": true, "online_features": false}"#).unwrap();
         let s = Settings::load(&path);
         assert!(!s.online_features && !s.mapper_open);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn client_previews_are_off_by_default_and_an_old_file_loads_with_them_off() {
+        let s = Settings::default();
+        assert!(!s.preview_on);
+        assert_eq!((s.preview_side.as_str(), s.preview_size, s.preview_opacity, s.preview_zoom), ("top", 1.0, 1.0, 3.0));
+        assert!(s.preview_pilots.is_empty());
+        let path = std::env::temp_dir().join(format!("vigil-settings-preview-{}.json", std::process::id()));
+        // A settings file from before client previews (0.1.10).
+        std::fs::write(&path, r#"{"layout": "column", "tile_scale": {"Test Pilot Alpha": 1.2}}"#).unwrap();
+        let old = Settings::load(&path);
+        assert!(!old.preview_on && old.preview_pilots.is_empty() && old.layout == "column");
+        // A pilot's own side and size round-trip; RESET (an empty map) clears them.
+        let mut s = Settings { preview_on: true, ..Settings::default() };
+        s.preview_pilots.insert("Test Pilot Alpha".into(), PilotPreview { side: Some("left".into()), size: None });
+        s.preview_pilots.insert("Test Pilot Bravo".into(), PilotPreview { side: None, size: Some(1.4) });
+        s.save(&path).unwrap();
+        assert_eq!(Settings::load(&path), s);
+        let reset = s.merge(serde_json::json!({ "preview_pilots": {} }).as_object().unwrap().clone()).unwrap();
+        assert!(reset.preview_pilots.is_empty() && reset.preview_on);
         let _ = std::fs::remove_file(&path);
     }
 

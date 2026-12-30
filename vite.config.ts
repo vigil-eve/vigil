@@ -21,6 +21,7 @@ export default defineConfig({
         mapper: resolve(import.meta.dirname, "src/mapper.html"),
         zkill: resolve(import.meta.dirname, "src/zkill.html"),
         website: resolve(import.meta.dirname, "src/website.html"),
+        zoom: resolve(import.meta.dirname, "src/zoom.html"),
       },
     },
   },

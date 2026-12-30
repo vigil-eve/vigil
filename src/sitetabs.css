@@ -1,8 +1,9 @@
-/* External Websites tabs (docs/design/EXTERNAL_WEBSITES.md): outside the main tile's top edge,
-   from the left (12 px in, 36 px wide, 6 px apart), in Settings order. An 8 px strip at rest in the
-   tab's colour; slides up to 15 px on hover and shows its letters; lit while its window is open.
-   Used by the overlay (tiles) and by the Settings preview. --tab: border / lit colour,
-   --tab-fill: dark fill at rest (set on each tab). */
+/* The tab row outside the main tile's top edge (TILES.md items 9 and 11): the External Mapper's MAP
+   tab first while a Mapper URL is set, then the External Websites tabs (docs/design/EXTERNAL_WEBSITES.md)
+   in Settings order, from the left (12 px in, 36 px wide, 6 px apart; sitetabs.ts TAB_*). An 8 px
+   strip at rest in the tab's colour; slides up to 15 px on hover and shows its letters; lit while its
+   window is open. Used by the overlay (tiles) and by the Settings preview. --tab: border / lit
+   colour, --tab-fill: dark fill at rest (set on each tab). */
 .site-tabs {
   position: absolute;
   left: 11px; /* 12 px from the tile's outer left edge (1 px border) */
@@ -54,6 +55,12 @@
 .site-tab.lit:hover,
 .site-tab.lit.out { filter: brightness(1.12); }
 .site-tab.lit .letters { color: #071013; }
-/* The slide is a steady movement, not a flash: it stays with "No flashing", like the MAP tab. */
+/* The MAP tab keeps its own lit look from its days on the right edge: a brighter cyan fill and
+   border, a soft cyan glow, dark letters. */
+.site-tab.map-tab.lit { border-color: #9cf2ff; background: #2fa9bb; box-shadow: 0 0 6px rgba(63, 198, 216, 0.55); }
+.site-tab.map-tab.lit:hover,
+.site-tab.map-tab.lit:focus-visible,
+.site-tab.map-tab.lit.out { background: #3fc6d8; filter: none; }
+/* The slide is a steady movement, not a flash: it stays with "No flashing" (MAP and website tabs). */
 body.no-flash .site-tab { transition: height 0.15s ease, background-color 0.15s ease, filter 0.15s ease !important; }
 body.no-flash .site-tab .letters { transition: opacity 0.15s ease !important; }

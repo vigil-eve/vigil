@@ -59,7 +59,7 @@ temp folder with every picture's size, alt text and every word shown.
 |---|---|
 | `startup-ready`, `startup-warnings` | the start-up screen, all ✓, and with three warnings |
 | `overlay-tiles` | a main and two alts |
-| `main-tile` | the main tile at 200% with markers 1-10 (six buttons, power, MAP tab, grip, website tabs) |
+| `main-tile` | the main tile at 200% with markers 1-10 (six buttons, power, MAP tab first on the top edge, grip, website tabs after it) |
 | `settings-*` | one per Settings section (sign-in, characters, look, voice, intel, d-scan, mapper, websites, fits, files, about) |
 | `context-here`, `-dscan`, `-local`, `-probes`, `-intel` | the context window's tabs |
 | `share` | the top of the D-SCAN tab after SHARE, markers 1-3 |

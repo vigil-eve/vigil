@@ -16,16 +16,16 @@ the External Mapper's (`EXTERNAL_MAPPER.md`).
   window reopens at the next start only while Online features is on, as the mapper does.
 - **No address, no tab.**
 
-## Settings › 8 · External Websites
+## Settings › 9 · External Websites
 New section after External Mapper. The order is 1 EVE sign-in, 2 Characters, 3 Overlay look,
-4 Voice, 5 Intel, 6 D-Scan, 7 External Mapper, **8 External Websites**, 9 Fits, 10 Files and data,
-11 About.
+4 Client Preview (added 2026-12-30), 5 Voice, 6 Intel, 7 D-Scan, 8 External Mapper,
+**9 External Websites**, 10 Fits, 11 Files and data, 12 About.
 
 - **Info line:** "Up to four websites, each opened by its own tab on top of the main tile, in a
   window like the External Mapper. A website with no address has no tab. Vigil shows these pages
   only; it reads nothing from them."
 - **Preview:** the main tile's top edge (with its power button) and the tabs that will show,
-  slid out with their letters.
+  slid out with their letters: the MAP tab first while a Mapper URL is set, then the websites.
 - **Four entries, "Website 1" to "Website 4"**, each with:
 
 | Setting | Type | Default | Notes |
@@ -41,7 +41,7 @@ New section after External Mapper. The order is 1 EVE sign-in, 2 Characters, 3 O
   `#4fd08a` / `#16422c`, amber `#f5b94e` / `#4a3a14`, red `#e06a5a` / `#4a1e19`, violet `#a88bf0` /
   `#33285a`, blue `#5aa2f0` / `#1a3352`, pink `#e07ab8` / `#4a2140`, grey `#9aa8ad` / `#2a3438`.
 
-### Settings › 10 · Files and data › Website sign-ins
+### Settings › 11 · Files and data › Website sign-ins
 **CLEAR WEBSITE SIGN-INS** (orange; owner, 2026-12-29): after Windows' confirmation dialog, it closes
 the four website windows and deletes their four web data folders (sign-ins, cookies). The External
 Mapper's and zKillboard's folders are left alone (they have no clear button; the pilot signs out on
@@ -51,10 +51,12 @@ still in use: try again in a moment.").
 
 ## The tabs on the main tile
 Full look: `TILES.md`, main tile item 11.
-- Outside the main tile's **top edge**, from the left: the first 12 px from the left edge, each
-  36 px wide, 6 px apart, in Settings order. A website with no valid address is skipped and keeps
-  no gap. Four tabs end at 174 px, clear of the corner power button (from 252 px on the 260 px
-  tile). The MAP tab stays on the right edge.
+- Outside the main tile's **top edge**, **after the External Mapper's MAP tab** (owner,
+  2026-12-30; `EXTERNAL_MAPPER.md`), in Settings order: MAP at 12 px from the left edge, then the
+  websites at 54, 96, 138 and 180 px, each 36 px wide, 6 px apart. With no Mapper URL there is no
+  MAP tab and the first website starts at 12 px. A website with no valid address is skipped and
+  keeps no gap. MAP and four tabs end at 216 px, clear of the corner power button (from 311 px on
+  the 320 px main tile); the tile's size scales both together.
 - **At rest:** an 8 px strip, square on the tile side, rounded at the top (4 px), 1 px border in
   the tab colour (none at the bottom), dark fill.
 - **Hover:** slides up smoothly to 15 px, a little brighter, and shows its 3 letters (Barlow Semi
@@ -68,10 +70,12 @@ Full look: `TILES.md`, main tile item 11.
 - **Main tile only**, scaled with it (60% to 200%), in all three layouts. **Room above the main
   tile** while at least one tab shows: `1 px + 17 px × the main tile's size` (15 px slid out, 1 px
   outside the border, 1 px of glow) instead of the power button's 10 px, in horizontal and vertical
-  (the main is first in both) and above its spot in anywhere. The tiles sit that much lower once a
-  website is set. With none, nothing changes.
+  (the main is first in both) and above its spot in anywhere. The same room serves the MAP tab:
+  it is kept while MAP or any website tab shows. The tiles sit that much lower once a Mapper URL
+  or a website is set. With neither, nothing changes.
 - **No flashing** keeps the slide (a steady movement, not a flash), like the MAP tab.
-- The power button's "Quit Vigil? YES NO" opens leftward over tabs 3 and 4 while it shows.
+- The power button's "Quit Vigil? YES NO" opens leftward over the fifth tab (MAP and four websites)
+  while it shows.
 
 ## The windows
 One window per website, built like the External Mapper's (site.rs):

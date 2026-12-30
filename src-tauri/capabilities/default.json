@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "What Vigil's own windows may do: Vigil's commands, and moving, sizing and showing their own window.",
-  "windows": ["startup", "overlay", "travel", "context", "trips", "settings"],
+  "windows": ["startup", "overlay", "travel", "context", "trips", "settings", "preview-zoom"],
   "permissions": [
     "core:default",
     "core:window:allow-set-size",

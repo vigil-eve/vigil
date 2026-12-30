@@ -11,8 +11,9 @@ import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { mainName } from "./common";
 import { calloutClip, say, wordClip } from "./sounds";
 import { applyLook } from "./panel";
-import { siteTabs } from "./sitetabs";
-import { TileView, type TileHandlers } from "./tile";
+import { roomAbove, roomRight, siteTabs, tabHitRect, tabRow } from "./sitetabs";
+import { INSET, ZOOM_DELAY_MS, aspectOf, freeSpot, pictureOpacity, pilotChoice, smallestSize, zoomRect, type Box, type Side } from "./preview";
+import { TileView, type TileHandlers, type TilePreview } from "./tile";
 import { busy, UpdateWord } from "./updateword";
 import type { FitStats, IntelReport, Layout, Presence, Settings, ThreatView, TileState, Update } from "./types";
 
@@ -62,7 +63,7 @@ const EDGE = 8;
 
 /** The settings this window owns; it sends only these (the travel and context windows send
  *  their own). */
-const OWN = ["layout", "locked", "voice", "main", "tile_scale", "position", "free_positions"] as const;
+const OWN = ["layout", "locked", "voice", "main", "tile_scale", "position", "free_positions", "preview_pilots"] as const;
 
 let saveTimer: number | undefined;
 function save(): void {
@@ -106,10 +107,123 @@ void listen<string | null>("vigil-update-ready", ({ payload }) => {
 });
 
 
+// ---- client previews (docs/design/CLIENT_PREVIEW.md) -----------------------------------------------
+
+/** Each running client's size (its client area), by character: the shape of its preview. The
+ *  Rust side sends it only while client previews are on. */
+let sizes: Record<string, [number, number]> = await invoke<Record<string, [number, number]>>("preview_sizes").catch(() => ({}));
+void listen<Record<string, [number, number]>>("vigil-preview-sizes", ({ payload }) => {
+  sizes = payload;
+  render();
+});
+
+/** The preview the pointer is on (full brightness), and the zoom shown for it. */
+let hovered: string | null = null;
+let zoomTimer: number | undefined;
+/** The zoom window's last request, sent again when the tile's look changes. */
+let zoomed: { character: string; rect: number[]; from: number[]; opacity: number; look: { colour: string; front: boolean } } | null = null;
+
+/** A character's preview: on, a running client of known shape, the pilot's side and size (the
+ *  main's on top no smaller than 75%, so its tab row clears the power button). */
+function previewFor(name: string, main: boolean): TilePreview | null {
+  if (!settings.preview_on || name === WAITING || !tiles.length) return null;
+  const size = sizes[name];
+  if (!size) return null;
+  const choice = pilotChoice(settings, name);
+  const sideways = choice.side === "left" || choice.side === "right";
+  return { side: choice.side, size: sideways ? 1 : Math.max(choice.size, smallestSize(choice.side, main)), aspect: aspectOf(size) };
+}
+
+/** A pilot's own side or size; the same as the settings' is no override. */
+function setPilotPreview(name: string, change: { side?: Side; size?: number }, done = true): void {
+  const pilots = { ...(settings.preview_pilots ?? {}) };
+  const own = { ...(pilots[name] ?? {}), ...change };
+  if (own.side === settings.preview_side) delete own.side;
+  if (own.size !== undefined && Math.abs(own.size - (settings.preview_size ?? 1)) < 0.001) delete own.size;
+  if (own.side === undefined && own.size === undefined) delete pilots[name];
+  else pilots[name] = own;
+  settings.preview_pilots = pilots;
+  if (done) save();
+  render();
+}
+
+function stopZoom(): void {
+  clearTimeout(zoomTimer);
+  if (zoomed) {
+    zoomed = null;
+    void invoke("preview_zoom", { zoom: null });
+  }
+}
+
+/** The look the zoom window's frame copies from the tile. */
+function zoomLook(name: string): { colour: string; front: boolean } {
+  return { colour: tiles.find((t) => t.character === name)?.colour ?? "green", front: name === front };
+}
+
+/** After the hover delay: the preview, bigger, in its own window (nothing in the layout moves). */
+async function startZoom(name: string): Promise<void> {
+  const factor = settings.preview_zoom ?? 3;
+  const view = views.get(name);
+  if (hovered !== name || !(factor > 1) || !view || view.preview.hidden || !view.side) return;
+  const [at, scale, monitor] = await Promise.all([win.outerPosition(), win.scaleFactor(), currentMonitor()]);
+  if (hovered !== name || !monitor || !view.side) return;
+  const r = view.preview.getBoundingClientRect();
+  const i = INSET * Number(view.el.style.zoom || "1");
+  const picture = { x: at.x + (r.left + i) * scale, y: at.y + (r.top + i) * scale, w: (r.width - 2 * i) * scale, h: (r.height - 2 * i) * scale };
+  const area = monitor.workArea;
+  const work = { x: area.position.x, y: area.position.y, w: area.size.width, h: area.size.height };
+  const rect = zoomRect(picture, view.side, factor, work, INSET * scale);
+  if (!rect) return;
+  zoomed = {
+    character: name,
+    rect: [rect.x, rect.y, rect.w, rect.h],
+    from: [r.left, r.top, r.width, r.height],
+    opacity: pictureOpacity(settings.preview_opacity, true, false),
+    look: zoomLook(name),
+  };
+  void invoke("preview_zoom", { zoom: zoomed });
+}
+
+// The pointer left the zoomed preview (the Rust side saw it): shrink back, full brightness off.
+void listen("vigil-preview-unzoom", () => {
+  zoomed = null;
+  hovered = null;
+  clearTimeout(zoomTimer);
+  render();
+});
+
+/** Tells the Rust side where each picture goes (inside its frame) and how opaque; Windows draws
+ *  them. None while stepped aside or with previews off. */
+let lastPreviews = "";
+function reportPreviews(): void {
+  const list: { character: string; rect: number[]; opacity: number }[] = [];
+  if (!aside && settings.preview_on) {
+    for (const [name, view] of views) {
+      if (view.preview.hidden) continue;
+      const r = view.preview.getBoundingClientRect();
+      const i = INSET * Number(view.el.style.zoom || "1");
+      const dimmed = view.el.matches(".docked:not(.red):not(.orange)");
+      list.push({
+        character: name,
+        rect: [r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i].map((v) => Math.round(v * 100) / 100),
+        opacity: Math.round(pictureOpacity(settings.preview_opacity, hovered === name, dimmed) * 1000) / 1000,
+      });
+    }
+  }
+  const key = JSON.stringify(list);
+  if (key !== lastPreviews) {
+    lastPreviews = key;
+    void invoke("set_previews", { list });
+  }
+  if (!list.length || (zoomed && !list.some((p) => p.character === zoomed!.character))) stopZoom();
+}
+
 /** The Mapper URL is usable (the Rust side checks it the same way). */
 const mapperReady = () => /^https:\/\/[^\s/]+/.test((settings.mapper_url ?? "").trim());
 /** The External Websites tabs that show (a website with a usable address). */
 const shownSites = () => siteTabs(settings.websites);
+/** How many tabs the main tile's row holds: MAP (with a Mapper URL) and the websites. */
+const shownTabs = () => tabRow(mapperReady(), false, shownSites()).length;
 
 // ---- tiles --------------------------------------------------------------------------------------
 
@@ -143,7 +257,8 @@ const handlers: TileHandlers = {
     void invoke("update_settings", { patch: { context_open: settings.context_open } });
     render();
   },
-  // The edge tab (shown only with a Mapper URL set): opens or closes the External Mapper.
+  // The MAP tab (first on top of the main tile, only with a Mapper URL set): opens or closes the
+  // External Mapper.
   mapper() {
     if (mapperReady()) void invoke("update_settings", { patch: { mapper_open: !settings.mapper_open } });
   },
@@ -178,6 +293,23 @@ const handlers: TileHandlers = {
   select(name) {
     // Focus change only; nothing is sent to the client. Fails quietly if it just closed.
     if (name !== WAITING && name !== front) invoke("switch_to", { character: name }).catch(() => {});
+  },
+  previewHover(name, on) {
+    if (on) {
+      hovered = name;
+      stopZoom();
+      zoomTimer = window.setTimeout(() => void startZoom(name), ZOOM_DELAY_MS);
+    } else if (hovered === name) {
+      hovered = null;
+      stopZoom();
+    }
+    reportPreviews();
+  },
+  previewSide(name, side) {
+    setPilotPreview(name, { side });
+  },
+  previewSize(name, size, done) {
+    setPilotPreview(name, { size }, done);
   },
 };
 
@@ -262,6 +394,7 @@ function render(): void {
       threat: s.system && settings.online_features ? threat.systems[s.system]?.level : undefined,
       intel: intelFor(s.character),
       update: s.character === main ? update : null,
+      preview: previewFor(s.character, s.character === main),
     });
   }
   for (const [name, view] of views) {
@@ -281,10 +414,16 @@ function render(): void {
   const free = settings.layout === "free";
   box.className = free ? "free" : settings.layout === "column" ? "column" : "";
   box.style.setProperty("--main-zoom", String(settings.tile_scale[main ?? ""] ?? 1));
-  box.classList.toggle("has-mapper", mapperReady());
-  box.classList.toggle("has-sites", sites.length > 0);
+  box.classList.toggle("has-tabs", shownTabs() > 0);
   if (free) placeFreeTiles(ordered.map((s) => s.character), main);
   else clearFreePlacement();
+  if (zoomed) {
+    const look = zoomLook(zoomed.character);
+    if (look.colour !== zoomed.look.colour || look.front !== zoomed.look.front) {
+      zoomed.look = look;
+      void invoke("preview_zoom", { zoom: zoomed });
+    }
+  }
   void fit();
 }
 
@@ -310,15 +449,22 @@ function moveTo(el: HTMLElement, x: number, y: number): void {
   el.style.top = `${y / z}px`;
 }
 
-type Box = { x: number; y: number; w: number; h: number };
-const overlaps = (a: Box, b: Box) => a.x < b.x + b.w + EDGE && b.x < a.x + a.w + EDGE && a.y < b.y + b.h + EDGE && b.y < a.y + a.h + EDGE;
+/** How far a tile's client preview reaches past the tile on each side, in window px (the
+ *  tile's own --pv-* room times its zoom; none without a preview). */
+function previewRoom(el: HTMLElement): { top: number; right: number; bottom: number; left: number } {
+  const z = Number(el.style.zoom || "1");
+  const v = (name: string) => (parseFloat(el.style.getPropertyValue(name)) || 0) * z;
+  return { top: v("--pv-t"), right: v("--pv-r"), bottom: v("--pv-b"), left: v("--pv-l") };
+}
 
+/** Places each tile with its preview as one unit: units never overlap (the gap stays EDGE). */
 function placeFreeTiles(names: string[], main: string | undefined): void {
   const placed: Box[] = [];
   const fresh: string[] = [];
   for (const name of names) {
     const el = views.get(name)!.el;
     const r = el.getBoundingClientRect();
+    const g = previewRoom(el);
     const saved = settings.free_positions[name];
     if (!saved) {
       fresh.push(name);
@@ -326,48 +472,42 @@ function placeFreeTiles(names: string[], main: string | undefined): void {
     }
     let [x, y] = saved;
     if (covered) {
-      // Keep the whole tile on the screen (the screen may have changed since it was saved).
-      x = Math.min(Math.max(0, x), Math.max(0, innerWidth - r.width - tabRoom(name, main)));
-      y = Math.min(Math.max(topRoom(name, main), y), Math.max(0, innerHeight - r.height));
+      // Keep the whole unit on the screen (the screen may have changed since it was saved).
+      x = Math.min(Math.max(g.left, x), Math.max(g.left, innerWidth - r.width - tabRoom(name, main) - g.right));
+      y = Math.min(Math.max(topRoom(name, main) + g.top, y), Math.max(0, innerHeight - r.height - g.bottom));
     }
     moveTo(el, x, y);
-    placed.push({ x, y, w: r.width + tabRoom(name, main), h: r.height });
+    placed.push({ x: x - g.left, y: y - g.top, w: r.width + tabRoom(name, main) + g.left + g.right, h: r.height + g.top + g.bottom });
   }
-  // A tile seen for the first time goes in the first free spot along the top.
+  // A tile seen for the first time goes (with its preview) in the first free spot along the top.
   for (const name of fresh) {
     const el = views.get(name)!.el;
     const r = el.getBoundingClientRect();
-    const spot: Box = { x: EDGE, y: Math.max(EDGE, topRoom(name, main)), w: r.width + tabRoom(name, main), h: r.height };
-    for (let guard = 0; guard < 50; guard++) {
-      const hit = placed.find((p) => overlaps(spot, p));
-      if (!hit) break;
-      spot.x = hit.x + hit.w + EDGE;
-      if (covered && spot.x + spot.w > innerWidth) {
-        spot.x = EDGE;
-        spot.y += spot.h + EDGE;
-      }
-    }
-    moveTo(el, spot.x, spot.y);
+    const g = previewRoom(el);
+    const w = r.width + tabRoom(name, main) + g.left + g.right;
+    const spot = freeSpot(placed, w, r.height + g.top + g.bottom, { x: EDGE, y: Math.max(EDGE, topRoom(name, main)) }, EDGE, covered ? innerWidth : null);
+    const x = spot.x + g.left;
+    const y = spot.y + g.top;
+    moveTo(el, x, y);
     placed.push(spot);
     if (name !== WAITING && covered) {
-      settings.free_positions[name] = [Math.round(spot.x), Math.round(spot.y)];
+      settings.free_positions[name] = [Math.round(x), Math.round(y)];
       save();
     }
   }
 }
 
-/** Room the main tile needs on its right ("free" layout): the widened mapper tab, or the corner
- *  power button. */
+/** Room the main tile needs on its right ("free" layout): the corner power button's. */
 function tabRoom(name: string, main: string | undefined): number {
   if (name !== main) return 0;
-  return Math.max(mapperReady() ? TAB_ROOM : 0, CORNER_ROOM) * (settings.tile_scale[name] ?? 1);
+  return roomRight() * (settings.tile_scale[name] ?? 1);
 }
 
-/** Room the main tile needs above it ("free" layout): the corner power button, or the website
- *  tabs slid out. */
+/** Room the main tile needs above it ("free" layout): the tab row slid out (MAP or a website),
+ *  or the corner power button. */
 function topRoom(name: string, main: string | undefined): number {
   if (name !== main) return 0;
-  return Math.max(shownSites().length ? SITE_ROOM : 0, CORNER_ROOM) * (settings.tile_scale[name] ?? 1);
+  return roomAbove(shownTabs()) * (settings.tile_scale[name] ?? 1);
 }
 
 function clearFreePlacement(): void {
@@ -388,11 +528,13 @@ function dragTile(name: string, press: MouseEvent): void {
   reportHitRects();
   const room = tabRoom(name, shownMain);
   const above = topRoom(name, shownMain);
+  const g = previewRoom(el);
   const move = (m: MouseEvent) => {
-    const x = Math.min(Math.max(0, m.clientX - dx), Math.max(0, innerWidth - r.width - room));
-    const y = Math.min(Math.max(above, m.clientY - dy), Math.max(0, innerHeight - r.height));
+    const x = Math.min(Math.max(g.left, m.clientX - dx), Math.max(g.left, innerWidth - r.width - room - g.right));
+    const y = Math.min(Math.max(above + g.top, m.clientY - dy), Math.max(0, innerHeight - r.height - g.bottom));
     settings.free_positions[name] = [Math.round(x), Math.round(y)];
     moveTo(el, x, y);
+    reportPreviews();
   };
   const up = () => {
     window.removeEventListener("mousemove", move);
@@ -467,45 +609,29 @@ async function fit(): Promise<void> {
     }
   }
   reportHitRects();
+  reportPreviews();
   if (!shown) await place();
 }
 
 // ---- what sticks out of the main tile -------------------------------------------------------------
 
-/** Room for the mapper tab beside the main tile (overlay.css: 20 px, scaled with the tile). */
-const TAB_ROOM = 20;
-/** The mapper tab's width when widened (overlay.css .mapper-tab:hover). */
-const TAB_OPEN = 17;
-/** The corner power button sticks out this far above and right of the main tile (scaled). */
-const CORNER_ROOM = 10;
-/** Room above the main tile for the website tabs slid out (overlay.css: 15 px tall, 1 px outside
- *  the border, 1 px for the glow; scaled with the tile). */
-const SITE_ROOM = 17;
-/** A website tab's height when slid out (sitetabs.css .site-tab:hover). */
-const SITE_OPEN = 15;
-
-/** Tells the Rust side where the tiles, the main's mapper tab, its corner power button and the
- *  quit question are; clicks elsewhere pass to EVE. The tab counts at its widened size while the
- *  pointer is on it. */
+/** Tells the Rust side where the tiles, the main's tabs (MAP and websites), its corner power
+ *  button and the quit question are; clicks elsewhere pass to EVE. A tab counts at its slid-out
+ *  size while the pointer is on it (sitetabs.ts tabHitRect). */
 let lastRects = "";
 function reportHitRects(): void {
   let parts: number[][];
   if (aside) parts = [];
   else if (draggingTile) parts = [[0, 0, innerWidth, innerHeight]];
   else
-    parts = [...box.querySelectorAll<HTMLElement>(".tile, .tile.main.has-mapper .mapper-tab, .tile.main .site-tab, .tile.main .quit, .tile.main .quit-ask:not([hidden])")].map((el) => {
+    parts = [...box.querySelectorAll<HTMLElement>(".tile, .tile.main .site-tab, .tile.main .quit, .tile.main .quit-ask:not([hidden]), .tile .preview:not([hidden]), .tile .pv-arrow:not([hidden]), .tile .pv-grip:not([hidden])")].map((el) => {
       const r = el.getBoundingClientRect();
-      const zoom = Number((el.closest(".tile") as HTMLElement).style.zoom || "1");
-      let w = r.width;
-      if (el.classList.contains("mapper-tab") && el.matches(":hover")) {
-        w = Math.max(w, TAB_OPEN * zoom);
+      // A tab (MAP or a website) slides up from the edge: its full height while the pointer is on it.
+      if (el.classList.contains("site-tab")) {
+        const zoom = Number((el.closest(".tile") as HTMLElement).style.zoom || "1");
+        return tabHitRect(r, el.matches(":hover"), zoom);
       }
-      // A website tab slides up from the tile's edge: its full height while the pointer is on it.
-      if (el.classList.contains("site-tab") && el.matches(":hover")) {
-        const h = Math.max(r.height, SITE_OPEN * zoom);
-        return [r.left, r.bottom - h, w, h].map((v) => Math.round(v));
-      }
-      return [r.left, r.top, w, r.height].map((v) => Math.round(v));
+      return [r.left, r.top, r.width, r.height].map((v) => Math.round(v));
     });
   const key = JSON.stringify(parts);
   if (key !== lastRects) {
@@ -568,11 +694,11 @@ void listen<Update>("vigil-update", ({ payload }) => {
 });
 
 
-// The mapper tab widens and the website tabs slide up under the pointer: their click areas follow
-// (and shrink back after).
+// The tabs on top (MAP and websites) slide up under the pointer: their click areas follow (and
+// shrink back after).
 for (const type of ["mouseover", "mouseout", "transitionend"]) {
   box.addEventListener(type, (e) => {
-    if ((e.target as Element).closest(".mapper-tab, .site-tab")) requestAnimationFrame(reportHitRects);
+    if ((e.target as Element).closest(".site-tab")) requestAnimationFrame(reportHitRects);
   });
 }
 

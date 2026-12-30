@@ -155,3 +155,13 @@ body.locked #grip { display: none; }
 .swatch { width: 16px; height: 16px; border-radius: 3px; border: 2px solid var(--tab); background: var(--tab-fill); box-sizing: border-box; }
 .swatch.on { outline: 1.5px solid #ffffff; outline-offset: 1.5px; }
 .chip-input.letters-input { width: 48px; text-transform: uppercase; letter-spacing: 0.12em; }
+
+/* 4 · Client Preview: the rows beside a half-size sample of a unit; rows greyed while off. */
+.pv-section { display: flex; gap: 14px; align-items: flex-start; }
+.pv-rows { flex: 1; min-width: 0; }
+.dimmed { opacity: 0.4; pointer-events: none; }
+.pv-sample { position: relative; flex: none; margin: 14px 4px 10px; }
+.pv-sample .s-tile, .pv-sample .s-frame { position: absolute; box-sizing: border-box; border: 1px solid #2f7a52; background: rgba(10, 16, 20, 0.6); }
+.pv-sample .s-pic { position: absolute; inset: 1px; border-radius: 1px; background: linear-gradient(135deg, #1d3a52, #0c1822 60%, #24384a); }
+.always { margin: 8px 0 4px; padding: 8px 10px; border: 1px solid #2a383d; border-radius: 4px; color: #a9b8bc; font-size: 11px; line-height: 15px; }
+.always-h { display: inline-block; margin-right: 8px; padding: 0 4px; border: 1px solid #3fc6d8; border-radius: 2px; color: #3fc6d8; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; line-height: 12px; }

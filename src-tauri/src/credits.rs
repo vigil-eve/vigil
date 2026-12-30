@@ -1,5 +1,5 @@
 //! The links in Settings › About: the setup guide, and Licences and acknowledgements
-//! (SETTINGS.md, section 10).
+//! (SETTINGS.md, section 12).
 //! The window sends a name; only the addresses listed here can open, in the default browser.
 //! zKillboard's opens in the zKillboard window instead (zkill.rs).
 

@@ -134,6 +134,8 @@ export function buildScenes(root, demo) {
   // External Websites: four, empty unless a picture sets some (invented addresses).
   const websites = (set = []) => ["cyan", "green", "amber", "violet"].map((colour, i) => ({ url: "", letters: "", colour, open: false, rect: null, ...set[i] }));
   const someWebsites = () => websites([{ url: "https://maps.example.org/region/Guide", letters: "MAP" }, { url: "https://wiki.example.net/" }]);
+  // The main tile's picture: two websites in colours of their own, so they stand apart from the cyan MAP tab first in the row.
+  const tileWebsites = () => websites([{ url: "https://intel.example.org/", colour: "amber" }, { url: "https://wiki.example.net/", colour: "violet" }]);
   const settings = (more = {}) => ({
     layout: "column", locked: true, voice: true, main: "Your main", tile_scale: {}, position: null, free_positions: {},
     travel_open: false, trips_open: false, trips_rect: null, settings_open: false, settings_rect: null,
@@ -317,7 +319,7 @@ export function buildScenes(root, demo) {
         ] }]],
         clip: null, freeze: true,
         alt: "Three character tiles stacked: Your main green and clear in a quiet system, with the buttons; Your hauler orange and pointed in an active system, with the scram light on; Your scout with a red INTEL 1J tag" },
-      { name: "main-tile", page: "overlay", size: [780, 250], answers: base(settings({ locked: false, mapper_url: "https://mapper.example.org/your-map", websites: someWebsites(), tile_scale: { "Your main": 2 } })),
+      { name: "main-tile", page: "overlay", size: [780, 250], answers: base(settings({ locked: false, mapper_url: "https://mapper.example.org/your-map", websites: tileWebsites(), tile_scale: { "Your main": 2 } })),
         events: [["vigil-update", { ...kUpdate(null), tiles: [tile("Your main", K_HERE, "Astero")] }]],
         clip: null, freeze: true, markerSize: 15,
         markers: [
@@ -328,11 +330,11 @@ export function buildScenes(root, demo) {
           { sel: ".tile.main .controls button:nth-child(5)", n: 5, at: "corner" },
           { sel: ".tile.main .controls button:nth-child(6)", n: 6, at: "corner" },
           { sel: ".tile.main .quit", n: 7, at: "right" },
-          { sel: ".tile.main .mapper-tab", n: 8, at: "right" },
+          { sel: ".tile.main .map-tab", n: 8, at: "top" },
           { sel: ".tile.main .grip", n: 9, at: "bottom" },
-          { sel: ".tile.main .site-tab:nth-child(2)", n: 10, at: "right" },
+          { sel: ".tile.main .site-tab:nth-child(3)", n: 10, at: "right" },
         ],
-        alt: "The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip, 10 the two website tabs on its top edge" },
+        alt: "The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP tab first on its top edge, 9 the resize grip, 10 the two website tabs after it" },
 
       // 6. Settings, one picture per section
       settingsShot("settings-sign-in", "sso", "Settings, EVE sign-in: Your main is signed in, the two alts each have a SIGN IN button"),

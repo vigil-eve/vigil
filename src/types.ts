@@ -1,5 +1,7 @@
 // Shapes sent by the Rust side (crates/rules TileState and Output, src-tauri Settings).
 
+import type { PilotPreview } from "./preview";
+
 export type Colour = "green" | "orange" | "red";
 
 export interface Lights {
@@ -196,6 +198,18 @@ export interface Settings {
   hotkey: string;
   hide_unless_front: boolean;
   hidden_tiles: string[];
+  /** 4 Client Preview (docs/design/CLIENT_PREVIEW.md): off by default. */
+  preview_on: boolean;
+  /** "top", "bottom", "left" or "right", for every pilot. */
+  preview_side: string;
+  /** Top and bottom: width as a share of the tile's (0.75-1.5). */
+  preview_size: number;
+  /** The picture's opacity (0.4-1). */
+  preview_opacity: number;
+  /** Zoom on hover (1 = off, up to 10). */
+  preview_zoom: number;
+  /** Each pilot's own side or size, set on the tiles while unlocked. */
+  preview_pilots: Record<string, PilotPreview>;
   voice_mode: "silent" | "tactical" | "copilot";
   /** The voice: "artaius" or "odette" (docs/design/VOICE.md). */
   voice_name: string;
@@ -211,13 +225,13 @@ export interface Settings {
   ignore_words: string[];
   silenced_systems: string[];
   friendly_tags: string[];
-  /** 7 External Mapper: the mapper's address, the window open, its place and size. */
+  /** 8 External Mapper: the mapper's address, the window open, its place and size. */
   mapper_url: string;
   mapper_open: boolean;
   mapper_rect: [number, number, number, number] | null;
   /** The zKillboard window's place and size (it opens only with a click). */
   zkill_rect: [number, number, number, number] | null;
-  /** 8 External Websites (EXTERNAL_WEBSITES.md): four, changed one at a time with update_website. */
+  /** 9 External Websites (EXTERNAL_WEBSITES.md): four, changed one at a time with update_website. */
   websites: Website[];
   /** Every network call Vigil makes by itself. */
   online_features: boolean;

@@ -2,7 +2,8 @@
 
 import { ICON, LIGHT } from "./icons";
 import { gaugeSvg } from "./mark";
-import { tabHtml, type SiteTab } from "./sitetabs";
+import { MAX_SIZE, TILE_H, radius, smallestSize, tileWidth, unit, type Side } from "./preview";
+import { rowHtml, tabRow, type SiteTab } from "./sitetabs";
 import type { UpdateWord } from "./updateword";
 import { threatTag } from "./tiletags";
 import type { ActivityState, Colour, FitStats, Layout, Presence, ThreatLevel, TileState } from "./types";
@@ -27,11 +28,11 @@ export interface TileModel {
   contextOpen: boolean;
   /** The settings window is open (its button is lit). */
   settingsOpen: boolean;
-  /** A Mapper URL is set: the main tile shows the External Mapper edge tab. */
+  /** A Mapper URL is set: the main tile's tab row starts with the External Mapper's MAP tab. */
   mapperSet: boolean;
-  /** The External Mapper window is open (the edge tab is lit). */
+  /** The External Mapper window is open (the MAP tab is lit). */
   mapperOpen: boolean;
-  /** The External Websites tabs on top of the main tile (EXTERNAL_WEBSITES.md), in order. */
+  /** The External Websites tabs on top of the main tile (EXTERNAL_WEBSITES.md), after MAP, in order. */
   websites: SiteTab[];
   scale: number;
   /** What ESI says about this character (signed in only). */
@@ -45,6 +46,17 @@ export interface TileModel {
   fit?: FitStats | null;
   /** The UPDATE READY word and the power button's dot (main tile only; null: none). */
   update?: UpdateWord | null;
+  /** The live picture of this character's client docked to the tile (CLIENT_PREVIEW.md); null
+   *  or missing: none. Windows draws the picture inside the frame drawn here. */
+  preview?: TilePreview | null;
+}
+
+/** Where this tile's client preview goes: the side, the share of the tile's width (top and
+ *  bottom), and the client's width / height. */
+export interface TilePreview {
+  side: Side;
+  size: number;
+  aspect: number;
 }
 
 export interface TileHandlers {
@@ -58,7 +70,7 @@ export interface TileHandlers {
   layout(): void;
   travel(): void;
   context(): void;
-  /** The External Mapper edge tab (main tile only). */
+  /** The External Mapper's MAP tab, first on top of the main tile (main tile only). */
   mapper(): void;
   /** An External Websites tab (main tile only): website 0-3. */
   website(index: number): void;
@@ -72,7 +84,26 @@ export interface TileHandlers {
   drag(name: string, press: MouseEvent): void;
   /** A still click on the tile: bring the client to the front. */
   select(name: string): void;
+  /** The pointer came onto (or left) this tile's client preview. */
+  previewHover(name: string, on: boolean): void;
+  /** Unlocked: an arrow moved this pilot's preview to another side of the tile. */
+  previewSide(name: string, side: Side): void;
+  /** Unlocked: the preview's corner grip resized it; `done` when the pointer is released. */
+  previewSize(name: string, size: number, done: boolean): void;
 }
+
+/** The unlocked arrows' chevrons, pointing to their side. */
+const CHEVRON: Record<Side, string> = {
+  top: "M3 7.5 6 4.5 9 7.5",
+  bottom: "M3 4.5 6 7.5 9 4.5",
+  left: "M7.5 3 4.5 6 7.5 9",
+  right: "M4.5 3 7.5 6 4.5 9",
+};
+const chevron = (side: Side) =>
+  `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CHEVRON[side]}"/></svg>`;
+/** The SWITCH chip's cyan arrow. */
+const SWITCH_ICON =
+  '<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#3fc6d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4"/></svg>';
 
 const n = (v: number) => Math.round(v).toLocaleString("en-US");
 
@@ -204,8 +235,15 @@ export class TileView {
    *  alt's key is "", and its empty controls box would otherwise keep its space). */
   private lastControls: string | null = null;
   private scale = 1;
-  /** The website tabs drawn (redrawn only when they change, so a hover is not lost). */
-  private lastSites = "";
+  /** The tab row drawn, MAP and websites (redrawn only when it changes, so a hover is not lost). */
+  private lastTabs = "";
+  /** The client preview's frame (a real button: a click switches to the client). */
+  readonly preview: HTMLButtonElement;
+  /** The side the preview is docked on; null while there is none. */
+  side: Side | null = null;
+  private lastPreview = "";
+  /** The preview's size as last drawn (for the corner grip). */
+  private previewSize = 1;
 
   constructor(
     readonly name: string,
@@ -225,13 +263,27 @@ export class TileView {
       <div class="lights"></div>
       <div class="controls"></div>
       <span class="grip" title="Drag to resize this tile">${ICON.grip}</span>
-      <button type="button" class="mapper-tab" title="External mapper" aria-label="External mapper"><span class="letters">M<br>A<br>P</span></button>
       <div class="site-tabs"></div>
       <button type="button" class="quit" title="Quit Vigil" aria-label="Quit Vigil">${ICON.power}</button>
-      <div class="quit-ask" hidden>Quit Vigil?<button type="button" class="yes">YES</button><button type="button" class="no">NO</button></div>`;
+      <div class="quit-ask" hidden>Quit Vigil?<button type="button" class="yes">YES</button><button type="button" class="no">NO</button></div>
+      <button type="button" class="preview" hidden><span class="pv-switch" aria-hidden="true">${SWITCH_ICON}SWITCH</span></button>
+      ${(["top", "bottom", "left", "right"] as Side[]).map((s) => `<button type="button" class="pv-arrow" data-side="${s}" hidden title="Move this pilot's preview here" aria-label="Move this pilot's preview to the ${s}">${chevron(s)}</button>`).join("")}
+      <span class="pv-grip" hidden title="Drag to resize this pilot's preview">${ICON.grip}</span>`;
     this.el = el;
     this.q = <T extends Element>(sel: string) => el.querySelector(sel) as T;
     this.q<HTMLElement>(".name").textContent = name;
+    this.preview = this.q<HTMLButtonElement>(".preview");
+    const label = `Switch to ${name}`;
+    this.preview.title = label;
+    this.preview.setAttribute("aria-label", label);
+    // A click on the preview: that client comes to the front (focus change only).
+    this.preview.addEventListener("click", () => this.on.select(name));
+    this.preview.addEventListener("mouseenter", () => this.on.previewHover(name, true));
+    this.preview.addEventListener("mouseleave", () => this.on.previewHover(name, false));
+    for (const b of el.querySelectorAll<HTMLElement>(".pv-arrow")) {
+      b.addEventListener("click", () => this.on.previewSide(name, b.dataset.side as Side));
+    }
+    this.wirePreviewGrip();
 
     // Changing the main only while unlocked: when locked, a click on "ALT" is a plain tile
     // click (bring the client to the front), so the main never changes by accident.
@@ -242,7 +294,7 @@ export class TileView {
     // drags the overlay instead.
     el.addEventListener("mousedown", (e) => {
       const target = e.target as Element;
-      if (e.button !== 0 || target.closest("button, .grip, .quit-ask")) return;
+      if (e.button !== 0 || target.closest("button, .grip, .pv-grip, .quit-ask")) return;
       if (target.closest(".role") && el.classList.contains("unlocked")) return;
       const x = e.screenX;
       const y = e.screenY;
@@ -264,10 +316,12 @@ export class TileView {
       window.addEventListener("mouseup", up);
     });
     this.wireGrip();
-    this.q<HTMLElement>(".mapper-tab").addEventListener("click", () => this.on.mapper());
+    // One row of tabs on top: MAP opens or closes the External Mapper, the others their website.
     this.q<HTMLElement>(".site-tabs").addEventListener("click", (e) => {
       const tab = (e.target as Element).closest<HTMLElement>(".site-tab");
-      if (tab) this.on.website(Number(tab.dataset.site));
+      if (!tab) return;
+      if (tab.dataset.map) this.on.mapper();
+      else this.on.website(Number(tab.dataset.site));
     });
     this.wireQuit();
   }
@@ -299,12 +353,10 @@ export class TileView {
     el.classList.toggle("unlocked", !m.locked);
     el.classList.toggle("orange", s.colour === "orange");
     el.classList.toggle("red", s.colour === "red");
-    el.classList.toggle("has-mapper", m.main && m.mapperSet);
-    this.q<HTMLElement>(".mapper-tab").classList.toggle("lit", m.main && m.mapperOpen);
-    const sites = m.main ? m.websites.map(tabHtml).join("") : "";
-    if (sites !== this.lastSites) {
-      this.lastSites = sites;
-      this.q<HTMLElement>(".site-tabs").innerHTML = sites;
+    const tabs = m.main ? rowHtml(tabRow(m.mapperSet, m.mapperOpen, m.websites)) : "";
+    if (tabs !== this.lastTabs) {
+      this.lastTabs = tabs;
+      this.q<HTMLElement>(".site-tabs").innerHTML = tabs;
     }
     // Docked dims the tile (signed-in characters: ESI knows; the logs only see docking start).
     const p = m.presence;
@@ -383,6 +435,95 @@ export class TileView {
     if (box.innerHTML !== lights) box.innerHTML = lights;
 
     this.updateControls(m);
+    this.updatePreview(m);
+  }
+
+  /** The client preview docked to the tile (CLIENT_PREVIEW.md), and the main tile's controls on
+   *  the unit's outside edges: the tab row (MAP, then the websites) from the unit's top-left, the
+   *  power button on its top-right corner. */
+  private updatePreview(m: TileModel): void {
+    const pv = m.preview ?? null;
+    const key = JSON.stringify([pv, m.main, m.locked]);
+    if (key === this.lastPreview) return;
+    this.lastPreview = key;
+    const el = this.el;
+    const sites = this.q<HTMLElement>(".site-tabs");
+    const quit = this.q<HTMLElement>(".quit");
+    const ask = this.q<HTMLElement>(".quit-ask");
+    const arrows = [...el.querySelectorAll<HTMLElement>(".pv-arrow")];
+    const grip = this.q<HTMLElement>(".pv-grip");
+    el.classList.toggle("has-preview", !!pv);
+    if (!pv) {
+      // No preview: the tile exactly as without the feature.
+      this.side = null;
+      this.preview.hidden = true;
+      for (const a of arrows) a.hidden = true;
+      grip.hidden = true;
+      for (const v of ["--pv-t", "--pv-r", "--pv-b", "--pv-l"]) el.style.removeProperty(v);
+      el.style.borderRadius = "";
+      sites.style.transform = quit.style.transform = ask.style.transform = "";
+      return;
+    }
+    const w = tileWidth(m.main);
+    const u = unit(pv.side, w, TILE_H, pv.size, pv.aspect);
+    this.side = pv.side;
+    this.previewSize = pv.size;
+    el.style.setProperty("--pv-t", `${u.room.top}px`);
+    el.style.setProperty("--pv-r", `${u.room.right}px`);
+    el.style.setProperty("--pv-b", `${u.room.bottom}px`);
+    el.style.setProperty("--pv-l", `${u.room.left}px`);
+    el.style.borderRadius = radius(u.square.tile);
+    // Children are placed from the tile's padding box, 1 px inside its outer corner.
+    const p = this.preview;
+    p.hidden = false;
+    p.dataset.side = pv.side;
+    Object.assign(p.style, { left: `${u.frame.x - 1}px`, top: `${u.frame.y - 1}px`, width: `${u.frame.w}px`, height: `${u.frame.h}px`, borderRadius: radius(u.square.preview) });
+    sites.style.transform = u.sites.x || u.sites.y ? `translate(${u.sites.x}px, ${u.sites.y}px)` : "";
+    const power = u.power.x !== w || u.power.y ? `translate(${u.power.x - w}px, ${u.power.y}px)` : "";
+    quit.style.transform = ask.style.transform = power;
+    for (const a of arrows) a.hidden = m.locked || !u.free.includes(a.dataset.side as Side);
+    // The corner grip: top and bottom only (left and right always take the tile's height), at
+    // the preview's outer left corner.
+    const sized = pv.side === "top" || pv.side === "bottom";
+    grip.hidden = m.locked || !sized;
+    if (sized) {
+      const y = pv.side === "top" ? u.frame.y - 1 - 8 : u.frame.y + u.frame.h - 1 - 2;
+      Object.assign(grip.style, { left: `${u.frame.x - 1 - 8}px`, top: `${y}px` });
+      grip.dataset.side = pv.side;
+    }
+  }
+
+  /** The preview's corner grip: drag outwards to grow this pilot's preview, inwards to shrink it
+   *  (it stays centred on the tile). The main's preview on top stops at 75%, so the tab row
+   *  clears the power button (preview.ts smallestSize). */
+  private wirePreviewGrip(): void {
+    const grip = this.q<HTMLElement>(".pv-grip");
+    let startX = 0;
+    let startSize = 1;
+    let dragging = false;
+    grip.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      startX = e.screenX;
+      startSize = this.previewSize;
+      grip.setPointerCapture(e.pointerId);
+    });
+    const sizeAt = (e: PointerEvent) => {
+      const main = this.el.classList.contains("main");
+      const w = tileWidth(main) * this.scale;
+      // The grip is on the left: moving left grows; the preview grows on both sides.
+      const s = startSize - (2 * (e.screenX - startX)) / w;
+      return Math.round(Math.min(MAX_SIZE, Math.max(smallestSize(this.side ?? "top", main), s)) * 20) / 20;
+    };
+    grip.addEventListener("pointermove", (e) => {
+      if (dragging) this.on.previewSize(this.name, sizeAt(e), false);
+    });
+    grip.addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      this.on.previewSize(this.name, sizeAt(e), true);
+    });
   }
 
   /** UPDATE FIT when a character has no fit in memory (at start, or the logs show another

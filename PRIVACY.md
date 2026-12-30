@@ -6,7 +6,7 @@ reports, no Vigil account and no Vigil server.
 Some features ask public EVE services for information. One switch turns all of that off: **Settings ›
 About › Online features**.
 
-Last changed: 16 December 2026.
+Last changed: 30 December 2026.
 
 ## What stays on your PC
 
@@ -19,6 +19,9 @@ Last changed: 16 December 2026.
   summaries of your copies, with the names of dangerous pilots only. You can delete them in Settings ›
   Files and data.
 - **Trip reports you export:** `Documents\Vigil\exports`, or the folder you pick.
+- **Client previews** (Settings › Client Preview, off unless you turn them on): Windows draws a live
+  picture of each EVE window on your PC next to its tile. Vigil never captures, reads, stores or sends
+  these pictures.
 - **EVE sign-in tokens:** Windows Credential Manager, never in a file.
 - **The External Mapper's sign-in and cookies:** `%APPDATA%\app.vigil.overlay\mapper-webview`.
 - **The External Websites' sign-ins and cookies**, one folder per website:

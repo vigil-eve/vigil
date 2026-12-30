@@ -6,6 +6,7 @@ matching spec before working on a window.
 | Spec | Window |
 |---|---|
 | TILES.md | Character tiles: anatomy, states, main tile buttons, gauge, effect lights, movement words |
+| CLIENT_PREVIEW.md | Client previews: a live picture of each EVE client (drawn by Windows) docked to its tile, zoom on hover |
 | TRAVEL.md | Travel window, J-space and known space |
 | CONTEXT.md | Context window (tabs HERE / D-SCAN / LOCAL / PROBES / INTEL) |
 | SETTINGS.md | Settings window, Online features, updates |

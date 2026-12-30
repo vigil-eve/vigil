@@ -8,9 +8,9 @@ this file differ, **this file wins**.
 ## Window
 - Its own window, opened from the **gear** on the main tile (one click opens it, another closes it; the gear is lit while it is open). Free: movable, resizable, scrolls.
 - About **92% opaque** dark background; the three opacity sliders do **not** apply to it.
-- Left: a menu of the 11 sections (click jumps to the section), with "Changes apply at once." under it. Right: **one list**, no basic/advanced split.
+- Left: a menu of the 12 sections (click jumps to the section), with "Changes apply at once." under it. Right: **one list**, no basic/advanced split.
 - Header: "SETTINGS · VIGIL" and close × only. No Save button.
-- Order: 1 EVE sign-in, 2 Characters, 3 Overlay look, 4 Voice, 5 Intel, 6 D-Scan, 7 External Mapper, 8 External Websites (owner, 2026-12-29), 9 Fits, 10 Files and data, 11 About.
+- Order: 1 EVE sign-in, 2 Characters, 3 Overlay look, 4 Client Preview (owner, 2026-12-30), 5 Voice, 6 Intel, 7 D-Scan, 8 External Mapper, 9 External Websites (owner, 2026-12-29), 10 Fits, 11 Files and data, 12 About.
 - Rows that cannot work yet are real controls that save their value, marked **COMING SOON**.
 - Not in settings on purpose: layout cycle, lock, travel/context toggles (they stay on the main tile).
 
@@ -41,7 +41,26 @@ Table, one row per character found in the logs (Listener header), no note under 
 | Tile sizes | button RESET TILE SIZES | — | kept by the owner (2026-12-12) |
 | Context window text size | button RESET TO 100% | — | kept by the owner (2026-12-12) |
 
-## 4 · Voice
+## 4 · Client Preview
+Added 2026-12-30 (owner); the previews themselves are in `CLIENT_PREVIEW.md`.
+- Intro line: "Live pictures of your EVE clients, docked to their tiles."
+- With previews Off, the other rows are greyed.
+- A half-size sample of a unit (the main tile and its preview) at the side of the rows follows the
+  choices (side, size, opacity).
+
+| Setting | Type | Default | Notes |
+|---|---|---|---|
+| Client previews | toggle | **off** | "A live picture of each EVE client next to its tile." |
+| Dock side | choice TOP / BOTTOM / LEFT / RIGHT | TOP | "For every pilot. Unlocked, a pilot's own arrows can override it." |
+| Size | choice 75% / 100% / 125% / 150% | 100% | "Top and bottom: width as a share of the tile's. Left and right: always the tile's height. Scales with the tile." Greyed when the side is Left or Right |
+| Opacity | slider 40–100% | 100% | "Of the preview only; the tile keeps its own look." |
+| Zoom on hover | slider Off (1×) to 10×, steps of 0.5×; shows "Off" or "3×" | 3× | "Hover a preview to see it bigger, from Off up to 10×. It grows away from the tile, over its neighbours; nothing else moves." |
+| Per-pilot changes | button RESET | — | "Sides and sizes set on the tiles while unlocked. Reset puts every pilot back on the settings above." Says how many pilots are changed; greyed when none |
+
+Box "ALWAYS" under the rows: "Click a preview: that client comes to the front. The whole client,
+never cropped. Windows draws it; Vigil reads nothing and sends nothing."
+
+## 5 · Voice
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | Voice | choice ARTAIUS / ODETTE, each with a ▶ preview button | **ARTAIUS** | decided 2026-12-12/13: two voices, user picks, default Artaius; applies at once; files per `docs/design/VOICE.md` |
@@ -84,7 +103,7 @@ Defaults: as in the table (decided 2026-12-13). Switches saved before the voice 
 | Volume | slider | 70% | |
 | Ear | choice LEFT / BOTH / RIGHT | BOTH | keeps Vigil apart from comms |
 
-## 5 · Intel
+## 6 · Intel
 No COMING SOON tags (owner, 2026-12-13); until intel reading is built these rows only save their values.
 
 | Setting | Type | Default | Notes |
@@ -95,22 +114,22 @@ No COMING SOON tags (owner, 2026-12-13); until intel reading is built these rows
 | Ignore words | list | status, ? | |
 | Silenced systems | list | empty | |
 
-## 6 · D-Scan
+## 7 · D-Scan
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | Friendly tags | list (corp/alliance names) | empty | never flagged as danger |
 
-## 7 · External Mapper
+## 8 · External Mapper
 Added 2026-12-13 (owner); the window is in `EXTERNAL_MAPPER.md`.
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | Mapper URL | text (SET / CHANGE, then type or paste; Enter saves, Esc cancels) | empty | the chain mapper's address. Must start with `https://`, else the red line "The address must start with https://" and nothing is saved. Emptying it closes the window |
 | (info) | info | — | "Vigil shows this page only; it reads nothing from it." |
 
-## 8 · External Websites
+## 9 · External Websites
 Added 2026-12-29 (owner); the tabs and windows are in `EXTERNAL_WEBSITES.md`.
 - Info line: "Up to four websites, each opened by its own tab on top of the main tile, in a window like the External Mapper. A website with no address has no tab. Vigil shows these pages only; it reads nothing from them."
-- A preview of the main tile's top edge with the tabs that will show (slid out, with their letters).
+- A preview of the main tile's top edge with the tabs that will show (slid out, with their letters): the MAP tab first while a Mapper URL is set (owner, 2026-12-30), then the websites.
 - Four entries, "Website 1" to "Website 4", each saved on its own (checked in Rust):
 
 | Setting | Type | Default | Notes |
@@ -120,12 +139,12 @@ Added 2026-12-29 (owner); the tabs and windows are in `EXTERNAL_WEBSITES.md`.
 | Tab colour | 8 swatches (cyan, green, amber, red, violet, blue, pink, grey) | Website 1 cyan, 2 green, 3 amber, 4 violet | the chosen swatch has a white outline |
 | (status) | info | — | "Tab shown" (green); "No address: no tab on the main tile" (grey); "The address must start with https://" (red); "Tab shown, letters from the address until set" (amber) |
 
-## 9 · Fits
+## 10 · Fits
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | Assumed skill level | choice III / IV / V | IV | used for shield/armor/hull estimates from a copied fit |
 
-## 10 · Files and data
+## 11 · Files and data
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | EVE log folder | info path + CHANGE button | auto-detected (Known Folder API for Documents) | show "✓ found automatically · Chatlogs and Gamelogs present" or an orange problem |
@@ -136,7 +155,7 @@ Added 2026-12-29 (owner); the tabs and windows are in `EXTERNAL_WEBSITES.md`.
 
 Each changed folder also has a DEFAULT button. The EVE log folder takes effect at the next start.
 
-## 11 · About
+## 12 · About
 | Setting | Type | Notes |
 |---|---|---|
 | Version | info | e.g. "0.1.0"; under the label, "Site guide: expo-catalog b7abf601 (2026-11-30)" from the file (owner, 2026-12-16) |
@@ -207,7 +226,7 @@ any payment / trial / ISK credit settings. Removed by the owner 2026-12-13: plac
 button on the main tile does it), voice Mode (SILENT / TACTICAL / COPILOT), the Quick mute row (the
 sound icon on the main tile is enough), the Clipboard reading notice (reading itself is unchanged:
 EVE copies only, raw text never kept), the Known wormhole groups row (the list comes with Vigil's
-updates and is always on, see `WH_GROUPS.md`; no user entries), the Open and Sign out rows in External Mapper (owner, 2026-12-14: the cyan edge tab on the main
+updates and is always on, see `WH_GROUPS.md`; no user entries), the Open and Sign out rows in External Mapper (owner, 2026-12-14: the cyan MAP tab on the main
 tile opens the window; signing out is done on the mapper page itself), the Updates row in About (the
 version shown there tells the user; updates still come, signed and automatic; the Update row of
 2026-12-29 shows only while an update waits). Removed 2026-12-16

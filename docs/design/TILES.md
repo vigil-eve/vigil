@@ -6,7 +6,7 @@ boards and this file differ, **this file wins**.
 
 ## Overlay
 - A see-through window on top of EVE, never inside it (CLAUDE.md rule 3). Clicks outside the
-  tiles (the main's mapper tab, website tabs, corner power button and quit question included)
+  tiles (the main's MAP and website tabs, corner power button and quit question included)
   pass through to EVE.
 - **One tile per character whose EVE client is running** (window "EVE - NAME", class
   `trinityWindow`). Before any character is found, one **"Waiting for EVE"** tile holds the main
@@ -18,6 +18,10 @@ boards and this file differ, **this file wins**.
     goes in the first free spot along the top.
 - In horizontal and vertical, dragging any tile (while unlocked) moves the whole overlay; in
   anywhere, it moves that tile only. The overlay starts top centre of the main screen.
+- **Client previews** (owner, 2026-12-30; off by default; `CLIENT_PREVIEW.md`): each tile and the
+  live picture of its client make one **unit**. Every layout spaces whole units (a preview never
+  covers a neighbour; the gap between units is the gap between tiles), and anywhere places units.
+  With previews off, everything is as before.
 - **Size**: each tile has its own size, set with the grip at its corner (60% to 200%), while
   unlocked. Settings › Overlay look › RESET TILE SIZES puts them all back to 100%.
 - **Background**: Settings › Overlay look › Tiles opacity (default 12%).
@@ -77,23 +81,25 @@ boards and this file differ, **this file wins**.
    - sound on / off (amber while off). This is the quick mute: it silences every voice clip,
      ▶ in settings included.
 8. **Resize grip** (while unlocked).
-9. **External Mapper edge tab** (main tile only; owner, 2026-12-14; `EXTERNAL_MAPPER.md`): on the
-   outside of the main tile's right edge, next to the icon column; not in the icon grid.
-   **Shown only when a Mapper URL is set** in Settings › External Mapper (owner, 2026-12-14);
-   with none, there is no tab and no room is kept for it.
-   - At rest: a thin vertical strip, 8 px wide, from 11 px below the tile's top to 11 px above
-     its bottom (it starts below the corner power button); square on the tile side, rounded outside; cyan border, dark cyan fill.
-   - On hover: it widens smoothly to 17 px (a slightly brighter fill) and shows the letters
-     **M A P**, one above the other (light on the cyan, dark while lit). No icon (owner,
-     2026-12-14). Tooltip "External mapper". Its click area is the strip itself (it
-     follows the widening); everything around it stays click-through to EVE.
-   - Click: opens the External Mapper window, or closes it. Lit (brighter cyan, soft glow) while
-     the window is open.
-   - Scales with the tile (60% to 200%) and works in all three layouts. Room is kept for it
-     widened: 20 px (scaled) after the main tile in horizontal, so it never touches the next
-     tile; at the overlay's right edge in vertical; beside the main tile's spot in anywhere.
-     It never covers the resize grip (it is outside the tile).
-   - "No flashing" keeps the widening slide (no blinking); the strip never pulses or blinks.
+9. **External Mapper MAP tab** (main tile only; owner, 2026-12-14, moved to the top 2026-12-30;
+   `EXTERNAL_MAPPER.md`): outside the main tile's **top** edge, **first** in the row of tabs, with
+   the website tabs (item 11) after it; not in the icon grid. **Shown only when a Mapper URL is
+   set** in Settings › External Mapper (owner, 2026-12-14); with none, there is no MAP tab and the
+   website tabs start in its place.
+   - Built like a website tab: 12 px from the tile's left edge, 36 px wide; an 8 px strip at rest,
+     square on the tile side, rounded at the top (4 px), 1 px border (no bottom border). Its own
+     cyan: border `#3fc6d8`, dark fill `#0e3b44`. The same cyan as Website 1's default: the
+     letters tell them apart.
+   - On hover: slides up smoothly to 15 px, a little brighter, and shows **MAP** across (Barlow
+     Semi Condensed 9 px, 700, letter-spacing 0.12em, light text). No icon. Tooltip and
+     aria-label "External mapper"; a real button with a white focus outline. Its click area is
+     the strip itself (it follows the slide); everything around it stays click-through to EVE.
+   - Click: opens the External Mapper window, or closes it. Lit while the window is open:
+     brighter cyan fill and border (`#2fa9bb`, `#9cf2ff`), soft cyan glow, dark letters.
+   - Scales with the tile (60% to 200%) and works in all three layouts. Room is kept above the
+     main tile as for the website tabs (item 11). Nothing of it is on the right any more: the
+     room on the main tile's right is the power button's 10 px only.
+   - "No flashing" keeps the slide (no blinking); the tab never pulses or blinks.
 10. **Quit: the corner power button** (main tile only; owner, 2026-12-14, option "1a"):
    - A small round button centred on the main tile's top-right corner, half inside and half
      outside the tile. 18 px across at 100%, dark tile background, thin grey border, grey power
@@ -107,14 +113,17 @@ boards and this file differ, **this file wins**.
    - Scales with the tile (60% to 200%), in all three layouts, locked or unlocked. Room is kept
      for it: 10 px (scaled) above the main tile and to its right (horizontal: before the next
      tile; vertical: at the overlay's edge; anywhere: the tile is kept that far from the screen's
-     top and right edges). It is above the mapper tab (which starts 11 px below the top) and far
-     from the resize grip. With website tabs (item 11), more room is kept above the main tile.
+     top and right edges). It is far from the resize grip. With MAP or website tabs (items 9 and
+     11), more room is kept above the main tile; the tab row never reaches the button: MAP and
+     four website tabs end 216 px from the left edge of a 320 px tile, and the tile's size scales
+     both together.
    - "No flashing": nothing pulses or blinks; only the hover colour changes.
 11. **External Websites tabs** (main tile only; owner, 2026-12-29; `EXTERNAL_WEBSITES.md`): up to
    four, one per website set in Settings › External Websites; **no address, no tab**.
-   - Outside the main tile's top edge, from the left: the first 12 px from the left edge, each
-     36 px wide, 6 px apart, in Settings order. A website with no valid address keeps no gap.
-     Clear of the corner power button; the MAP tab stays on the right edge.
+   - Outside the main tile's top edge, **after the MAP tab** (item 9), in Settings order: MAP at
+     12 px from the left edge, the first website at 54, then 96, 138, 180 (each 36 px wide, 6 px
+     apart). Without a Mapper URL the first website takes MAP's place at 12. No gap is kept for a
+     missing MAP or a website with no valid address. Clear of the corner power button.
    - At rest: an 8 px strip, square on the tile side, rounded at the top (4 px), 1 px border in
      the tab's colour (no bottom border), dark fill.
    - On hover: slides up smoothly to 15 px, a little brighter, and shows its 3 letters across
@@ -125,11 +134,26 @@ boards and this file differ, **this file wins**.
    - Its click area is the strip itself (it follows the slide); everything around it stays
      click-through to EVE.
    - Scales with the tile (60% to 200%) and works in all three layouts. Room is kept above the
-     main tile while at least one tab shows: 1 px + 17 px (scaled) instead of the power button's
-     10 px (horizontal and vertical: above the overlay's row; anywhere: the tile is kept that far
-     from the screen's top). The tiles sit that much lower once a website is set.
+     main tile while at least one tab shows, **MAP or a website**: 1 px + 17 px (scaled) instead of
+     the power button's 10 px (horizontal and vertical: above the overlay's row; anywhere: the tile
+     is kept that far from the screen's top). The tiles sit that much lower once a Mapper URL or a
+     website is set.
    - "No flashing" keeps the slide (no blinking), like the MAP tab.
-   - The "Quit Vigil? YES NO" question covers tabs 3 and 4 while it shows.
+   - The "Quit Vigil? YES NO" question covers the fifth tab (MAP and four websites) while it shows.
+12. **Client preview** (owner, 2026-12-30; `CLIENT_PREVIEW.md`): the live picture of this
+   character's client, drawn by Windows (the whole client, scaled, its own shape), docked 4 px from
+   the tile on top (default), below, left or right. Its frame follows the tile's look (border and
+   glow colour, the client-in-front outline in step with the tile's, docked dimming, No flashing);
+   the corners facing the tile are squared. A click brings that client to the front; hover brightens
+   it, shows SWITCH and, after 300 ms, zooms it (its own window: nothing else moves). No name on it.
+   - **Controls on the unit's outside edges** (main unit): the tab row (MAP first, then the
+     websites) rides the unit's top edge from its left (docked top: the preview's top edge; docked
+     left: from the preview's left; otherwise the tile's); the power button sits on the unit's
+     top-right corner. Docking never traps a control between the two. The main's preview docked
+     on top is never smaller than 75% of the tile's width, so the full row clears the power button.
+   - **Unlocked:** amber arrows on the tile's free sides move this pilot's preview there; a corner
+     grip resizes it (top and bottom only). Remembered per pilot; Settings › Client Preview › RESET
+     puts every pilot back.
 
 ## Colour
 - **RED**: incoming damage in the last 10 s.
@@ -138,6 +162,8 @@ boards and this file differ, **this file wins**.
 - **The client in front**: white outline blinking to the tile colour (slow when green, faster
   when orange or red). Settings › Overlay look › No flashing stops every blink and pulse.
 - **Docked** (signed-in characters, ESI): the tile is dimmed unless orange or red.
+- A client preview (`CLIENT_PREVIEW.md`) takes every one of these from its tile: border and glow
+  colour, the client-in-front outline (round tile and preview together), docked dimming.
 - A still click on a tile brings that character's client to the front (a plain Windows focus
   change, like Alt-Tab; a minimized client is restored). Nothing else is ever sent to EVE
   (CLAUDE.md rule 1).
@@ -320,5 +346,6 @@ docked dimming, and its ship comes from the logs or the copied fit.
 ## Not on the tiles on purpose
 - A DIMMED state from the logs: docking is only seen starting. Signed-in characters dim from ESI.
 - A logged-off tile: a tile shows only while its client runs.
+- A name or label on a client preview: the tile is its caption.
 - A spoken label per character.
 - A colour-blind palette.
