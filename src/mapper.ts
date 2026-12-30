@@ -1,6 +1,8 @@
 // The site windows' header (site.rs): the External Mapper (mapper.html,
-// docs/design/EXTERNAL_MAPPER.md) and the zKillboard window (zkill.html,
-// docs/design/ZKILL_WINDOW.md), Vigil's own page around the remote page. Moves by the header and
+// docs/design/EXTERNAL_MAPPER.md), the zKillboard window (zkill.html,
+// docs/design/ZKILL_WINDOW.md) and the External Websites windows (website.html,
+// docs/design/EXTERNAL_WEBSITES.md: the tab's letters in its colour), Vigil's own page around the
+// remote page. Moves by the header and
 // resizes by the frame while unlocked, folds to the header on a double click, remembers its place
 // and size, back / reload / close (and, for zKillboard, open in the browser). It never touches the
 // remote page: the Rust side lays it out, hides it while folded and sends it back and reload. The
@@ -18,11 +20,18 @@ let settings: Settings = await invoke<Settings>("load_settings");
 const win = getCurrentWindow();
 const el = (id: string) => document.getElementById(id)!;
 const zkill = document.body.dataset.site === "zkill";
+const website = document.body.dataset.site === "website";
 
 function show(): void {
   document.body.classList.toggle("locked", settings.locked);
   applyLook(settings);
-  void invoke<string>("site_host").then((h) => (el("host").textContent = h));
+  if (website) {
+    void invoke<{ letters: string; host: string; border: string }>("website_header").then((h) => {
+      el("chip").textContent = h.letters;
+      el("host").textContent = h.host;
+      document.body.style.setProperty("--tab", h.border);
+    });
+  } else void invoke<string>("site_host").then((h) => (el("host").textContent = h));
 }
 show();
 void listen<Settings>("vigil-settings", ({ payload }) => {
@@ -72,7 +81,9 @@ for (const edge of document.querySelectorAll<HTMLElement>(".edge")) {
 
 el("back").addEventListener("click", () => void invoke("site_back"));
 el("reload").addEventListener("click", () => void invoke("site_reload"));
-el("close").addEventListener("click", () => (zkill ? void invoke("zkill_close") : patch({ mapper_open: false })));
+el("close").addEventListener("click", () =>
+  website ? void invoke("website_window", { patch: { open: false } }) : zkill ? void invoke("zkill_close") : patch({ mapper_open: false }),
+);
 document.getElementById("browser")?.addEventListener("click", () => void invoke("zkill_in_browser"));
 
 // Remember the place and size (physical pixels), a moment after the last move or resize.
@@ -84,7 +95,8 @@ const saveRect = () => {
     const at = await win.outerPosition();
     const size = await win.outerSize();
     const rect: [number, number, number, number] = [at.x, at.y, size.width, foldedFrom ?? size.height];
-    patch(zkill ? { zkill_rect: rect } : { mapper_rect: rect });
+    if (website) void invoke("website_window", { patch: { rect } });
+    else patch(zkill ? { zkill_rect: rect } : { mapper_rect: rect });
   }, 400);
 };
 void win.onMoved(saveRect);

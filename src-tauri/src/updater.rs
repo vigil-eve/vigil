@@ -1,5 +1,6 @@
 //! Signed, automatic updates (docs/design/SETTINGS.md, "Updates"): checked at start and every
-//! 4 hours, downloaded in the background, installed at the next start.
+//! 4 hours, downloaded in the background, then installed when the pilot quits Vigil (without
+//! starting it again), with RESTART NOW in Settings › About, or at the next start.
 //!
 //! The network part is Vigil's own: `latest.json` and the installer come through the Online
 //! features gate (online.rs), so with the switch off there is no check and no download. The
@@ -9,11 +10,14 @@
 //! The downloaded installer waits in `updates` in Vigil's local data folder: `update.exe` and
 //! `update.json` (what `latest.json` said). Both are removed before the installer runs, so one
 //! that fails is never tried in a loop.
+//!
+//! Only the power button's quit installs: a Windows shutdown, log-off, crash or killed process
+//! never calls it, so an update left waiting then installs at the next start.
 
 use crate::online::{self, Client, Why};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 /// Fixed in every installed copy: it must not change after the first release (CLAUDE.md).
@@ -50,6 +54,12 @@ impl Waiting {
         std::fs::write(self.info(), info.to_string())
     }
 
+    /// The version of a complete download (the information is written last).
+    fn version(&self) -> Option<String> {
+        let info = self.read()?;
+        self.package().is_file().then(|| info["version"].as_str().map(str::to_owned))?
+    }
+
     /// Takes the update out of the folder (removed, whatever happens next).
     fn take(&self) -> Option<(serde_json::Value, Vec<u8>)> {
         let found = self.read().zip(std::fs::read(self.package()).ok());
@@ -71,32 +81,61 @@ fn update(app: &AppHandle, info: serde_json::Value) -> Option<Update> {
 /// Release builds that know the public key. A development build never updates itself.
 fn enabled(app: &AppHandle) -> bool {
     let key = app.config().plugins.0.get("updater").and_then(|u| u["pubkey"].as_str()).unwrap_or_default();
-    !cfg!(debug_assertions) && !key.is_empty()
+    may_update(cfg!(debug_assertions), key)
 }
 
-/// At start, before any window: installs the update that waits, if any. The installer closes
-/// Vigil, shows a small progress bar and starts the new version; this then does not return.
-/// No network, so it also runs with Online features off.
+fn may_update(debug_build: bool, public_key: &str) -> bool {
+    !debug_build && !public_key.trim().is_empty()
+}
+
+/// The waiting update's files, taken out of the folder, when this build may install one. A
+/// development build never takes them: they stay, and are never installed.
+fn taken(enabled: bool, waiting: &Waiting) -> Option<(serde_json::Value, Vec<u8>)> {
+    if enabled { waiting.take() } else { None }
+}
+
+pub const NOTHING_WAITING: &str = "No update is waiting.";
+
+/// Installs the update that waits: the installer closes Vigil, shows a small progress bar and,
+/// with `restart`, starts the new version. On success this does not return. No network, so it
+/// also runs with Online features off. The signature is checked again first.
+pub fn install(app: &AppHandle, restart: bool) -> Result<(), String> {
+    let (info, package) = Waiting::of(app).and_then(|w| taken(enabled(app), &w)).ok_or(NOTHING_WAITING)?;
+    let Some(u) = update(app, info) else { return Err(NOTHING_WAITING.into()) };
+    let version = u.version.clone();
+    u.restart_after_install(restart).install(package).map_err(|e| {
+        let line = format!("update {version} not installed: {e}");
+        eprintln!("vigil: {line}");
+        line
+    })
+}
+
+/// At start, before any window: installs the update that waits, if any, and starts Vigil again.
 pub fn install_waiting(app: &AppHandle) {
+    let _ = install(app, true);
+}
+
+/// The version of the verified update that waits, if it is newer than this Vigil and this build
+/// may install it. Nothing else from `latest.json` leaves this module.
+pub fn waiting(app: &AppHandle) -> Option<String> {
     if !enabled(app) {
-        return;
+        return None;
     }
-    let Some((info, package)) = Waiting::of(app).and_then(|w| w.take()) else { return };
-    if let Some(u) = update(app, info) {
-        // Checks the signature again first.
-        if let Err(e) = u.install(package) {
-            eprintln!("vigil: update {} not installed: {e}", u.version);
-        }
-    }
+    let w = Waiting::of(app)?;
+    let version = w.version()?;
+    update(app, w.read()?).map(|_| version)
 }
 
 /// Checks now and every 4 hours, for the life of the app. Switched on again: checks at once.
+/// Every 5 s it also tells the windows when the waiting update changes (`vigil-update-ready`:
+/// the version, or null once nothing waits), with or without Online features.
 pub fn run(app: AppHandle) {
     if !enabled(&app) {
         return;
     }
     let _ = std::thread::Builder::new().name("vigil-updates".into()).spawn(move || {
         let mut checked: Option<Instant> = None;
+        let mut told: Option<String> = None;
         loop {
             if !online::on() {
                 checked = None;
@@ -104,6 +143,11 @@ pub fn run(app: AppHandle) {
                 checked = Some(Instant::now());
                 // Nothing to say when it fails: the next check tries again.
                 let _ = fetch(&app);
+            }
+            let now = waiting(&app);
+            if now != told {
+                let _ = app.emit("vigil-update-ready", &now);
+                told = now;
             }
             std::thread::sleep(Duration::from_secs(5));
         }
@@ -172,6 +216,44 @@ mod tests {
         std::fs::write(w.package(), b"half").unwrap();
         assert!(w.take().is_none());
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_verified_download_is_ready_with_its_version_and_half_a_download_never_is() {
+        let dir = std::env::temp_dir().join(format!("vigil-ready-{}", std::process::id()));
+        let w = Waiting(dir.clone());
+        assert_eq!(w.version(), None);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(w.package(), b"half").unwrap();
+        assert_eq!(w.version(), None, "the installer alone is half a download");
+        w.save(&serde_json::json!({ "version": "0.2.0", "signature": "s", "platforms": {} }), b"installer").unwrap();
+        assert_eq!(w.version().as_deref(), Some("0.2.0"));
+        std::fs::remove_file(w.package()).unwrap();
+        assert_eq!(w.version(), None, "the information alone is not an update either");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Quit and the next start both go through `taken`: whichever comes first installs, the
+    /// other finds nothing; with nothing waiting, quit only exits.
+    #[test]
+    fn quit_installs_a_waiting_update_once_and_a_development_build_never() {
+        let dir = std::env::temp_dir().join(format!("vigil-quit-{}", std::process::id()));
+        let w = Waiting(dir.clone());
+        assert!(taken(true, &w).is_none(), "nothing waiting: quit is a plain exit");
+        w.save(&serde_json::json!({ "version": "0.2.0" }), b"installer").unwrap();
+        assert!(taken(false, &w).is_none(), "a development build never installs");
+        assert!(w.version().is_some(), "and leaves the files alone");
+        assert_eq!(taken(true, &w).map(|t| t.1), Some(b"installer".to_vec()), "quit takes it");
+        assert!(taken(true, &w).is_none(), "the next start finds nothing");
+        assert!(!w.info().exists() && !w.package().exists());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_development_build_never_updates_itself() {
+        assert!(!may_update(true, "a public key"));
+        assert!(!may_update(false, ""), "a build without the public key");
+        assert!(may_update(false, "a public key"));
     }
 
     #[test]

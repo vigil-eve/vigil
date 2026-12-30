@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "website-bars",
+  "description": "The four External Websites windows' headers (Vigil's own local page, web views site-1-bar to site-4-bar): moving, sizing and closing their windows. Named by web view label, never by window: a capability by window would reach the remote website page in the same window, which must get nothing (EXTERNAL_WEBSITES.md).",
+  "webviews": ["site-1-bar", "site-2-bar", "site-3-bar", "site-4-bar"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging"
+  ]
+}

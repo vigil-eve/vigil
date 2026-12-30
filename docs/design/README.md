@@ -13,6 +13,7 @@ matching spec before working on a window.
 | TRIPS.md | Trip log window |
 | INTEL.md | Intel channel reading |
 | EXTERNAL_MAPPER.md | External Mapper window |
+| EXTERNAL_WEBSITES.md | External Websites: up to four website tabs on the main tile, each with its own window |
 | ZKILL_WINDOW.md | zKillboard window: every zKillboard link opens there |
 | SHARE.md | Share links for D-SCAN and LOCAL, and the web viewer |
 | VOICE.md | Voices, clips and playback rules |

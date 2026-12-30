@@ -1,12 +1,13 @@
 //! A web site shown inside Vigil's overlay: the External Mapper window (mapper.rs,
-//! docs/design/EXTERNAL_MAPPER.md) and the zKillboard window (zkill.rs,
-//! docs/design/ZKILL_WINDOW.md). Both are built here the same way, so they keep the same
+//! docs/design/EXTERNAL_MAPPER.md), the zKillboard window (zkill.rs,
+//! docs/design/ZKILL_WINDOW.md) and the four External Websites windows (websites.rs,
+//! docs/design/EXTERNAL_WEBSITES.md). All are built here the same way, so they keep the same
 //! security rules.
 //!
 //! One window, two web views:
-//! - the bar (`mapper-bar`, `zkill-bar`): Vigil's own page, the header and a thin frame. It is the
+//! - the bar (`mapper-bar`, `zkill-bar`, `site-N-bar`): Vigil's own page, the header and a thin frame. It is the
 //!   only one with permissions (its own capability file, by web view label).
-//! - the page (`mapper-page`, `zkill-page`): the remote site. It is in no capability, so it gets no
+//! - the page (`mapper-page`, `zkill-page`, `site-N-page`): the remote site. It is in no capability, so it gets no
 //!   Tauri IPC (Tauri also refuses IPC from any remote origin no capability names).
 //!
 //! Vigil reads nothing from the page. The page's own sign-in lives in its own web data folder in
@@ -46,7 +47,12 @@ pub struct Site {
 
 /// The site windows, for the commands their header pages call.
 pub fn by_bar(label: &str) -> Option<&'static Site> {
-    [&crate::mapper::SITE, &crate::zkill::SITE].into_iter().find(|s| s.bar == label)
+    all().find(|s| s.bar == label)
+}
+
+/// Every site window: the External Mapper, zKillboard and the four websites.
+pub fn all() -> impl Iterator<Item = &'static Site> {
+    [&crate::mapper::SITE, &crate::zkill::SITE].into_iter().chain(crate::websites::SITES.iter())
 }
 
 /// May the page go to `url`? Only https on these hosts (and about:blank).
@@ -263,17 +269,19 @@ mod tests {
     fn only_a_header_page_is_a_site_bar() {
         assert_eq!(by_bar("mapper-bar").map(|s| s.window), Some("mapper"));
         assert_eq!(by_bar("zkill-bar").map(|s| s.window), Some("zkill"));
-        for label in ["mapper-page", "zkill-page", "mapper", "zkill", "main", "travel", "context"] {
+        assert_eq!(by_bar("site-2-bar").map(|s| s.window), Some("site-2"));
+        for label in ["mapper-page", "zkill-page", "mapper", "zkill", "site-2", "site-2-page", "main", "travel", "context"] {
             assert!(by_bar(label).is_none(), "{label}");
         }
     }
 
-    /// The remote pages must have no access to Vigil (EXTERNAL_MAPPER.md and ZKILL_WINDOW.md,
-    /// security 1): no capability may name a site window or page, use a wildcard, or allow a
+    /// The remote pages must have no access to Vigil (EXTERNAL_MAPPER.md, ZKILL_WINDOW.md and
+    /// EXTERNAL_WEBSITES.md, security 1): no capability may name a site window or page, use a wildcard, or allow a
     /// remote URL. Only the header pages are named, each by web view label.
     #[test]
     fn no_capability_reaches_a_site_page() {
-        let sites = [&crate::mapper::SITE, &crate::zkill::SITE];
+        let sites: Vec<&Site> = all().collect();
+        assert_eq!(sites.len(), 6, "the mapper, zKillboard and four websites");
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("capabilities");
         let mut seen_bars = Vec::new();
         for entry in std::fs::read_dir(&dir).unwrap().flatten() {
@@ -285,14 +293,14 @@ mod tests {
             for w in windows.iter().chain(&webviews) {
                 assert!(!w.contains('*'), "{name}: wildcard {w}");
             }
-            for s in sites {
+            for s in &sites {
                 assert!(!windows.iter().any(|w| w == s.window || w == s.page || w == s.bar), "{name}: a capability by window would reach the page too");
                 assert!(!webviews.iter().any(|w| w == s.page || w == s.window), "{name}: names {}", s.page);
             }
             assert!(cap.get("remote").is_none(), "{name}: remote URLs get no IPC");
             seen_bars.extend(webviews.into_iter().filter(|w| sites.iter().any(|s| s.bar == w)));
         }
-        for s in sites {
+        for s in &sites {
             assert!(seen_bars.iter().any(|b| b == s.bar), "{} has its own capability, by web view label", s.bar);
         }
     }

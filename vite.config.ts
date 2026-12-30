@@ -20,6 +20,7 @@ export default defineConfig({
         settings: resolve(import.meta.dirname, "src/settings.html"),
         mapper: resolve(import.meta.dirname, "src/mapper.html"),
         zkill: resolve(import.meta.dirname, "src/zkill.html"),
+        website: resolve(import.meta.dirname, "src/website.html"),
       },
     },
   },

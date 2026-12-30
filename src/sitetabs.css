@@ -1,0 +1,59 @@
+/* External Websites tabs (docs/design/EXTERNAL_WEBSITES.md): outside the main tile's top edge,
+   from the left (12 px in, 36 px wide, 6 px apart), in Settings order. An 8 px strip at rest in the
+   tab's colour; slides up to 15 px on hover and shows its letters; lit while its window is open.
+   Used by the overlay (tiles) and by the Settings preview. --tab: border / lit colour,
+   --tab-fill: dark fill at rest (set on each tab). */
+.site-tabs {
+  position: absolute;
+  left: 11px; /* 12 px from the tile's outer left edge (1 px border) */
+  bottom: calc(100% + 1px); /* just outside the tile's border: square on that side */
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none; /* only the strips take clicks */
+}
+.tile:not(.main) .site-tabs { display: none; }
+.site-tab {
+  all: unset;
+  pointer-events: auto;
+  width: 36px;
+  height: 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--tab);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: var(--tab-fill);
+  cursor: pointer;
+  transition: height 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+.site-tab:hover,
+.site-tab:focus-visible,
+.site-tab.out { height: 15px; filter: brightness(1.3); }
+.site-tab:focus-visible { outline: 1px solid #ffffff; outline-offset: 1px; }
+.site-tab .letters {
+  flex: none;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 10px;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em; /* centred despite the spacing after the last letter */
+  color: #e6f3f5;
+  text-shadow: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.site-tab:hover .letters,
+.site-tab:focus-visible .letters,
+.site-tab.out .letters { opacity: 1; }
+.site-tab.lit { background: var(--tab); box-shadow: 0 0 6px color-mix(in srgb, var(--tab) 55%, transparent); filter: none; }
+.site-tab.lit:hover,
+.site-tab.lit.out { filter: brightness(1.12); }
+.site-tab.lit .letters { color: #071013; }
+/* The slide is a steady movement, not a flash: it stays with "No flashing", like the MAP tab. */
+body.no-flash .site-tab { transition: height 0.15s ease, background-color 0.15s ease, filter 0.15s ease !important; }
+body.no-flash .site-tab .letters { transition: opacity 0.15s ease !important; }

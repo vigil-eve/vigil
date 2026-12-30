@@ -6,8 +6,8 @@ boards and this file differ, **this file wins**.
 
 ## Overlay
 - A see-through window on top of EVE, never inside it (CLAUDE.md rule 3). Clicks outside the
-  tiles (the main's mapper tab, corner power button and quit question included) pass through
-  to EVE.
+  tiles (the main's mapper tab, website tabs, corner power button and quit question included)
+  pass through to EVE.
 - **One tile per character whose EVE client is running** (window "EVE - NAME", class
   `trinityWindow`). Before any character is found, one **"Waiting for EVE"** tile holds the main
   buttons: the gear (Settings) and the corner power button (Quit) included.
@@ -98,6 +98,9 @@ boards and this file differ, **this file wins**.
    - A small round button centred on the main tile's top-right corner, half inside and half
      outside the tile. 18 px across at 100%, dark tile background, thin grey border, grey power
      icon (11 px). On hover the border and icon turn red (#e06a5a). Tooltip "Quit Vigil".
+   - While a downloaded update waits (owner, 2026-12-29; SETTINGS.md "Updates"): a small green dot
+     (6 px, #8fe0b4) on the button's top-right edge, and the tooltip "Quit Vigil · installs 0.1.9".
+     YES then installs the update and Vigil does not start again.
    - Click: a small question just left of it, in Vigil's style: **"Quit Vigil? YES NO"**. YES
      quits; NO, or a click on the button again or anywhere else on the overlay, cancels. Esc and
      clicks on EVE do not (owner, 2026-12-16): Vigil does not watch for them. No Windows dialog.
@@ -105,8 +108,28 @@ boards and this file differ, **this file wins**.
      for it: 10 px (scaled) above the main tile and to its right (horizontal: before the next
      tile; vertical: at the overlay's edge; anywhere: the tile is kept that far from the screen's
      top and right edges). It is above the mapper tab (which starts 11 px below the top) and far
-     from the resize grip.
+     from the resize grip. With website tabs (item 11), more room is kept above the main tile.
    - "No flashing": nothing pulses or blinks; only the hover colour changes.
+11. **External Websites tabs** (main tile only; owner, 2026-12-29; `EXTERNAL_WEBSITES.md`): up to
+   four, one per website set in Settings › External Websites; **no address, no tab**.
+   - Outside the main tile's top edge, from the left: the first 12 px from the left edge, each
+     36 px wide, 6 px apart, in Settings order. A website with no valid address keeps no gap.
+     Clear of the corner power button; the MAP tab stays on the right edge.
+   - At rest: an 8 px strip, square on the tile side, rounded at the top (4 px), 1 px border in
+     the tab's colour (no bottom border), dark fill.
+   - On hover: slides up smoothly to 15 px, a little brighter, and shows its 3 letters across
+     (Barlow Semi Condensed 9 px, 700, letter-spacing 0.12em, light text). Tooltip and
+     aria-label: letters · host. A real button with a white focus outline.
+   - Click: opens that website's window, or closes it. Lit while open: filled with the tab
+     colour, soft glow, dark letters. Several can be lit at once.
+   - Its click area is the strip itself (it follows the slide); everything around it stays
+     click-through to EVE.
+   - Scales with the tile (60% to 200%) and works in all three layouts. Room is kept above the
+     main tile while at least one tab shows: 1 px + 17 px (scaled) instead of the power button's
+     10 px (horizontal and vertical: above the overlay's row; anywhere: the tile is kept that far
+     from the screen's top). The tiles sit that much lower once a website is set.
+   - "No flashing" keeps the slide (no blinking), like the MAP tab.
+   - The "Quit Vigil? YES NO" question covers tabs 3 and 4 while it shows.
 
 ## Colour
 - **RED**: incoming damage in the last 10 s.
@@ -267,6 +290,13 @@ IN WARP is not an activity: the logs have no reliable warp line.
   - **UPDATE FIT**: no fit in memory for the ship being flown. It comes back every 60 s while
     that lasts; the small line says "copy the SHIP fit".
   - **FIT UPDATED**: a copied fit was applied.
+- **UPDATE READY** (main tile only; owner, 2026-12-29): a downloaded update waits; the small line
+  says "0.1.9 · installs when you quit Vigil". Same green as FIT UPDATED (#8fe0b4), 4 s. Last in the
+  order: it shows only when the main tile has no log word and no fit word, so it never replaces a
+  combat or movement word. Once when the download is ready, then at most every 4 hours while it
+  waits. Never during combat: it waits until no character has been in a fight (`in_fight`: hit,
+  scrammed, pointed, jammed or neuted) or shown shooting, drones or reps for 60 s, and a fight that
+  starts takes the tile back at once (`src/updateword.ts`). No voice (SETTINGS.md, `update_ready`).
 - **Fits**: copy the fit in EVE (fitting window, Copy to clipboard). The fit stays with the
   character until it is seen in another ship type. It is remembered across restarts as the ship
   type and its numbers only (no module list). Owner, 2026-12-28:

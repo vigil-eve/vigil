@@ -24,3 +24,9 @@ body.locked .edge, body.folded .edge { display: none; } /* folded: no stretching
 .edge[data-dir="SouthEast"] { right: 0; bottom: 0; width: 8px; height: 8px; cursor: nwse-resize; }
 .edge[data-dir="NorthEast"] { right: 0; top: 0; width: 8px; height: 8px; cursor: nesw-resize; }
 .edge[data-dir="SouthWest"] { left: 0; bottom: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+/* An External Websites window (website.html, docs/design/EXTERNAL_WEBSITES.md): the tab's letters
+   in a chip filled with its colour, and a 2 px line in that colour under the header (the header
+   stays 30 px with its line, as site.rs lays out the page). --tab is set from website_header. */
+body[data-site="website"] #head { height: 28px; border-bottom: 2px solid var(--tab, #22303a); }
+#chip { padding: 0 5px; border-radius: 2px; background: var(--tab, #3a4a50); color: #071013; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; line-height: 15px; }
+#chip:empty { display: none; }

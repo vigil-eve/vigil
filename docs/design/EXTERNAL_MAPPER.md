@@ -22,7 +22,8 @@ is a setting.
 
 ## Settings › 7 · External Mapper
 New section after D-Scan. The final order is 1 EVE sign-in, 2 Characters, 3 Overlay look,
-4 Voice, 5 Intel, 6 D-Scan, **7 External Mapper**, 8 Fits, 9 Files and data, 10 About.
+4 Voice, 5 Intel, 6 D-Scan, **7 External Mapper**, 8 External Websites (added 2026-12-29,
+`EXTERNAL_WEBSITES.md`), 9 Fits, 10 Files and data, 11 About.
 
 | Row | Type | Default | Notes |
 |---|---|---|---|
@@ -44,6 +45,8 @@ Sign out row (the pilot signs out on the mapper page itself).
 - Nothing else changes: what the window does and its security rules are as below.
 
 ## The window
+- Four more windows are built the same way for the External Websites tabs (`EXTERNAL_WEBSITES.md`);
+  this window is unchanged by them.
 - **Remembers** whether it was open, its place and its size. It reopens at the next start, like
   the travel and context windows.
 - **Movable and resizable while unlocked.** Locked (the main tile's lock): no moving, no resizing.

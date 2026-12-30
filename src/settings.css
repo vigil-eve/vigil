@@ -41,6 +41,8 @@ h2 { margin: 0 0 2px; padding-bottom: 6px; border-bottom: 1px solid #22303a; fon
 .soon { margin-left: 6px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; color: #9b8cff; border: 1px solid #5b4fa8; border-radius: 3px; padding: 0 3px; vertical-align: 1px; }
 .err { color: #ff5d50; font-size: 11px; margin-top: 2px; }
 .okmsg { color: #8fe0b4; font-size: 11px; margin-top: 2px; }
+/* Settings › About: an update waits. */
+.sub .ready { color: #8fe0b4; }
 .warnmsg { color: #f39a2b; font-size: 11px; margin-top: 2px; }
 
 button { all: unset; cursor: pointer; box-sizing: border-box; }
@@ -137,3 +139,19 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12p
 #grip { position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; cursor: nwse-resize; }
 #grip svg { display: block; }
 body.locked #grip { display: none; }
+
+/* 8 · External Websites (docs/design/EXTERNAL_WEBSITES.md): a preview of the main tile's top edge
+   with its tabs (sitetabs.css), then four entries. */
+.tab-preview { padding: 22px 0 10px; border-bottom: 1px solid #172126; }
+.pv-tile { position: relative; width: 260px; height: 26px; box-sizing: border-box; border: 1px solid #2f7a52; border-bottom: none; border-radius: 3px 3px 0 0; background: linear-gradient(rgba(10, 16, 20, 0.6), transparent); }
+.pv-tile .site-tab { cursor: default; }
+.pv-power { position: absolute; top: -10px; right: -10px; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid #5d6f75; border-radius: 50%; background: rgba(10, 16, 20, 0.92); }
+.pv-none { position: absolute; left: 12px; top: 6px; font-size: 11px; color: #6f8085; }
+.site-head { margin-top: 12px; padding-bottom: 2px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #e6eef0; }
+.site-status { padding: 5px 0 4px; font-size: 11px; border-bottom: 1px solid #22303a; }
+.site-status > span { margin: 0; }
+.dim { color: #6f8085; }
+.swatches { display: flex; gap: 5px; }
+.swatch { width: 16px; height: 16px; border-radius: 3px; border: 2px solid var(--tab); background: var(--tab-fill); box-sizing: border-box; }
+.swatch.on { outline: 1.5px solid #ffffff; outline-offset: 1.5px; }
+.chip-input.letters-input { width: 48px; text-transform: uppercase; letter-spacing: 0.12em; }

@@ -13,7 +13,7 @@ Vigil has no server of its own. For live information it asks public services: EV
 the pilot names in a copied Local), zKillboard and EVE-Scout, and GitHub for updates. EVE sign-in is
 optional, per character, and everything else works without it. All of it can be turned off in
 Settings › About › Online features. The External Mapper window shows the mapper website you choose,
-and only that site. Details: [PRIVACY.md](PRIVACY.md).
+and only that site; the External Websites tabs, up to four sites you choose. Details: [PRIVACY.md](PRIVACY.md).
 
 **Community:** [Discord](https://discord.gg/Duzc7TpXwZ) for tips, updates, bug reports and ideas.
 Security problems: see [SECURITY.md](SECURITY.md) (please report privately). Privacy:

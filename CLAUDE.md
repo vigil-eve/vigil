@@ -75,6 +75,15 @@ see-through overlay and speaks short callouts. It never touches the game.
     the default browser. No downloads; camera, mic, location and notification requests are denied.
     It opens only with a click, never by itself.
 
+16. **External Websites windows** (docs/design/EXTERNAL_WEBSITES.md, owner's OK 2026-12-29): up to four
+    websites the user sets in Settings, each opened by its own tab on the main tile, built like the
+    External Mapper's (site.rs). Same rules as rule 11: only `https://` addresses with a host, read
+    from the settings in Rust, never from a page; each window may only *show* its page, with its own
+    web data folder (`site-N-webview`); no reading from the page, no Tauri IPC for it (no capability
+    may name its window or a `site-N-page` web view); navigation stays on that address's host and
+    `login.eveonline.com`; no downloads; camera, mic, location and notification requests denied.
+    Opened by a click (not gated); reopens at start only while Online features is on.
+
 If a request would break one of these, stop and say so.
 
 ## Stack

@@ -45,6 +45,7 @@ decision**. Read this before building anything that plays sound.
 | fleet_boss | You are fleet boss | movement word FLEET BOSS |
 | update_fit | Update your fit | tile word UPDATE FIT (no fit for the ship the character flies; again every 60 s while that lasts) |
 | fit_updated | Fit updated | tile word FIT UPDATED (a copied fit was applied to a character) |
+| update_ready | Update ready | not recorded yet (owner, 2026-12-29): the tile word UPDATE READY shows without a voice. To add it: `update_ready.mp3` in both voices, listed in both manifests |
 | intel_hostiles | Hostiles | a new hostile intel report (milestone 6, `INTEL.md`), followed by a distance part |
 | intel_clear | Clear | a clear report that ended a hostile report, followed by a distance part |
 

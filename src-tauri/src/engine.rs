@@ -262,7 +262,7 @@ pub fn run(
                     let _ = app.emit_to("overlay", "vigil-fits", &fits.by_character);
                 }
             }
-            // The External Mapper and zKillboard windows step aside with the overlay (they are not
+            // The External Mapper, zKillboard and website windows step aside with the overlay (they are not
             // drawn by Vigil's pages, so the Rust side hides them).
             {
                 let state = app.state::<crate::AppState>();
@@ -271,6 +271,7 @@ pub fn run(
                     let _ = app.run_on_main_thread(move || {
                         crate::mapper::sync(&handle);
                         crate::zkill::sync(&handle);
+                        crate::websites::sync(&handle);
                     });
                 }
             }

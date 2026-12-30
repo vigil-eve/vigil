@@ -217,6 +217,8 @@ export interface Settings {
   mapper_rect: [number, number, number, number] | null;
   /** The zKillboard window's place and size (it opens only with a click). */
   zkill_rect: [number, number, number, number] | null;
+  /** 8 External Websites (EXTERNAL_WEBSITES.md): four, changed one at a time with update_website. */
+  websites: Website[];
   /** Every network call Vigil makes by itself. */
   online_features: boolean;
   /** Travel window x, y, width, height (physical pixels). */
@@ -632,4 +634,13 @@ export interface SiteCards {
   /** The site guide shipped with Vigil. */
   guide: "ok" | "missing";
   cards: Record<string, SiteCard>;
+}
+
+/** One External Website (websites.rs Website). */
+export interface Website {
+  url: string;
+  letters: string;
+  colour: string;
+  open: boolean;
+  rect: [number, number, number, number] | null;
 }

@@ -131,6 +131,9 @@ export function buildScenes(root, demo) {
   };
   const alerts = manifest.clips.filter((c) => c.kind === "alert");
   for (const c of alerts) [voiceMain[c.id], voiceAlts[c.id]] = DEFAULTS[c.id] ?? [true, true];
+  // External Websites: four, empty unless a picture sets some (invented addresses).
+  const websites = (set = []) => ["cyan", "green", "amber", "violet"].map((colour, i) => ({ url: "", letters: "", colour, open: false, rect: null, ...set[i] }));
+  const someWebsites = () => websites([{ url: "https://maps.example.org/region/Guide", letters: "MAP" }, { url: "https://wiki.example.net/" }]);
   const settings = (more = {}) => ({
     layout: "column", locked: true, voice: true, main: "Your main", tile_scale: {}, position: null, free_positions: {},
     travel_open: false, trips_open: false, trips_rect: null, settings_open: false, settings_rect: null,
@@ -141,6 +144,7 @@ export function buildScenes(root, demo) {
     mapper_url: "", mapper_open: false, mapper_rect: null, online_features: true, travel_rect: null, travel_mini: null, travel_stat: "npc",
     context_open: true, context_rect: null, context_zoom: 1, share_hide_system: false, fit_skills: 4,
     signed_in: { [ID.main]: "Your main" }, travel_dest: null, travel_waypoints: [], travel_holes: [], travel_avoid: false,
+    websites: websites(),
     ...more,
   });
 
@@ -313,7 +317,7 @@ export function buildScenes(root, demo) {
         ] }]],
         clip: null, freeze: true,
         alt: "Three character tiles stacked: Your main green and clear in a quiet system, with the buttons; Your hauler orange and pointed in an active system, with the scram light on; Your scout with a red INTEL 1J tag" },
-      { name: "main-tile", page: "overlay", size: [780, 250], answers: base(settings({ locked: false, mapper_url: "https://mapper.example.org/your-map", tile_scale: { "Your main": 2 } })),
+      { name: "main-tile", page: "overlay", size: [780, 250], answers: base(settings({ locked: false, mapper_url: "https://mapper.example.org/your-map", websites: someWebsites(), tile_scale: { "Your main": 2 } })),
         events: [["vigil-update", { ...kUpdate(null), tiles: [tile("Your main", K_HERE, "Astero")] }]],
         clip: null, freeze: true, markerSize: 15,
         markers: [
@@ -326,8 +330,9 @@ export function buildScenes(root, demo) {
           { sel: ".tile.main .quit", n: 7, at: "right" },
           { sel: ".tile.main .mapper-tab", n: 8, at: "right" },
           { sel: ".tile.main .grip", n: 9, at: "bottom" },
+          { sel: ".tile.main .site-tab:nth-child(2)", n: 10, at: "right" },
         ],
-        alt: "The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip" },
+        alt: "The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip, 10 the two website tabs on its top edge" },
 
       // 6. Settings, one picture per section
       settingsShot("settings-sign-in", "sso", "Settings, EVE sign-in: Your main is signed in, the two alts each have a SIGN IN button"),
@@ -337,8 +342,9 @@ export function buildScenes(root, demo) {
       settingsShot("settings-intel", "intel", "Settings, Intel: one intel channel picked, danger zone 5 jumps, the default clear and ignore words", settings({ intel_channels: ["Guide Intel"] })),
       settingsShot("settings-dscan", "local", "Settings, D-Scan: one friendly tag", settings({ friendly_tags: ["GSMP"] })),
       settingsShot("settings-mapper", "mapper", "Settings, External Mapper: a Mapper URL is set", settings({ mapper_url: "https://mapper.example.org/your-map" })),
+      settingsShot("settings-websites", "websites", "Settings, External Websites: the tab preview, Website 1 with its address, letters MAP and cyan, Website 2 with letters from its address, Websites 3 and 4 empty", settings({ websites: someWebsites() })),
       settingsShot("settings-fits", "fits", "Settings, Fits: assumed skill level IV"),
-      settingsShot("settings-files", "files", "Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, and CLEAR TRIP LOG"),
+      settingsShot("settings-files", "files", "Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, CLEAR TRIP LOG and CLEAR WEBSITE SIGN-INS"),
       settingsShot("settings-about", "about", "Settings, About: the version, the Online features switch, Privacy, the Setup guide link, Discord, Licences and the Fenris Creations notice"),
 
       // 7. Everyday use: the context window

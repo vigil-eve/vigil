@@ -8,9 +8,9 @@ this file differ, **this file wins**.
 ## Window
 - Its own window, opened from the **gear** on the main tile (one click opens it, another closes it; the gear is lit while it is open). Free: movable, resizable, scrolls.
 - About **92% opaque** dark background; the three opacity sliders do **not** apply to it.
-- Left: a menu of the 10 sections (click jumps to the section), with "Changes apply at once." under it. Right: **one list**, no basic/advanced split.
+- Left: a menu of the 11 sections (click jumps to the section), with "Changes apply at once." under it. Right: **one list**, no basic/advanced split.
 - Header: "SETTINGS · VIGIL" and close × only. No Save button.
-- Order: 1 EVE sign-in, 2 Characters, 3 Overlay look, 4 Voice, 5 Intel, 6 D-Scan, 7 External Mapper, 8 Fits, 9 Files and data, 10 About.
+- Order: 1 EVE sign-in, 2 Characters, 3 Overlay look, 4 Voice, 5 Intel, 6 D-Scan, 7 External Mapper, 8 External Websites (owner, 2026-12-29), 9 Fits, 10 Files and data, 11 About.
 - Rows that cannot work yet are real controls that save their value, marked **COMING SOON**.
 - Not in settings on purpose: layout cycle, lock, travel/context toggles (they stay on the main tile).
 
@@ -72,6 +72,7 @@ Table, one row per character found in the logs (Listener header), no note under 
 | fleet_boss | You are fleet boss | on | off |  |
 | update_fit | Update your fit | on | on | with the UPDATE FIT tile word (no fit for the ship; again every 60 s) |
 | fit_updated | Fit updated | on | off | with the FIT UPDATED tile word |
+| update_ready | Update ready | — | — | with the UPDATE READY tile word (main tile only; owner, 2026-12-29). Tile word on, no voice: there is no clip yet. Spoken only once the owner records `update_ready.mp3` in both voices and lists it in their manifests (a listed clip that is missing turns that voice off) |
 | intel_hostiles | Hostiles | on | on | intel report, said with its distance (owner, 2026-12-13) |
 | intel_clear | Clear | on | off | a clear that ended a hostile report, with its distance (owner, 2026-12-13) |
 
@@ -106,25 +107,40 @@ Added 2026-12-13 (owner); the window is in `EXTERNAL_MAPPER.md`.
 | Mapper URL | text (SET / CHANGE, then type or paste; Enter saves, Esc cancels) | empty | the chain mapper's address. Must start with `https://`, else the red line "The address must start with https://" and nothing is saved. Emptying it closes the window |
 | (info) | info | — | "Vigil shows this page only; it reads nothing from it." |
 
-## 8 · Fits
+## 8 · External Websites
+Added 2026-12-29 (owner); the tabs and windows are in `EXTERNAL_WEBSITES.md`.
+- Info line: "Up to four websites, each opened by its own tab on top of the main tile, in a window like the External Mapper. A website with no address has no tab. Vigil shows these pages only; it reads nothing from them."
+- A preview of the main tile's top edge with the tabs that will show (slid out, with their letters).
+- Four entries, "Website 1" to "Website 4", each saved on its own (checked in Rust):
+
+| Setting | Type | Default | Notes |
+|---|---|---|---|
+| Address | text (SET / CHANGE, then type or paste; Enter saves, Esc cancels) | empty | must start with `https://` and have a host, else the red line "The address must start with https://" and nothing is saved. Emptying it removes the tab and closes its window |
+| Tab letters | text (SET / CHANGE; Enter saves, Esc cancels) | empty | capitals as typed, letters and digits only, at most 3. Blank: the host's first three letters or digits (without `www.`), shown with "(from the address)" |
+| Tab colour | 8 swatches (cyan, green, amber, red, violet, blue, pink, grey) | Website 1 cyan, 2 green, 3 amber, 4 violet | the chosen swatch has a white outline |
+| (status) | info | — | "Tab shown" (green); "No address: no tab on the main tile" (grey); "The address must start with https://" (red); "Tab shown, letters from the address until set" (amber) |
+
+## 9 · Fits
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | Assumed skill level | choice III / IV / V | IV | used for shield/armor/hull estimates from a copied fit |
 
-## 9 · Files and data
+## 10 · Files and data
 | Setting | Type | Default | Notes |
 |---|---|---|---|
 | EVE log folder | info path + CHANGE button | auto-detected (Known Folder API for Documents) | show "✓ found automatically · Chatlogs and Gamelogs present" or an orange problem |
 | Trip log folder | info path + CHANGE button | app data folder `Vigil\trips` | |
 | Exports folder | info path + CHANGE button | `Documents\Vigil\exports` | kept by the owner (2026-12-12) |
 | Clear data | button CLEAR TRIP LOG (orange) | — | confirmation dialog; cannot be undone. The trip in progress stays. CLEAR PILOT MEMORY removed: pilot memory dropped (owner, 2026-12-13) |
+| Website sign-ins (owner, 2026-12-29) | button CLEAR WEBSITE SIGN-INS (orange) | — | confirmation dialog; cannot be undone. Closes the four External Websites windows and deletes their web data folders. The External Mapper's and zKillboard's are left alone (`EXTERNAL_WEBSITES.md`) |
 
 Each changed folder also has a DEFAULT button. The EVE log folder takes effect at the next start.
 
-## 10 · About
+## 11 · About
 | Setting | Type | Notes |
 |---|---|---|
 | Version | info | e.g. "0.1.0"; under the label, "Site guide: expo-catalog b7abf601 (2026-11-30)" from the file (owner, 2026-12-16) |
+| Update (owner, 2026-12-29) | button RESTART NOW | only while a downloaded update waits: under the label, in green, "0.1.9 is ready. It installs when you quit Vigil." RESTART NOW closes Vigil, installs it and starts Vigil again (as an install at start). If it fails, the error shows in red under the label and Vigil keeps running. With no update waiting, the row is not there |
 | Online features (owner, 2026-12-16) | toggle, **on by default** | under the label: "Looks up pilots, kills and Thera connections online, and checks for updates. Off: Vigil works only from your logs and copies, and nothing leaves your PC." Takes effect at once. See "Online features" below |
 | Privacy (owner, 2026-12-16) | button VIEW | shows `PRIVACY.md` in the window, from the copy built into Vigil (no network, no browser). The file is also installed next to the app, and the installer shows a short version on its licence page (`src-tauri/installer/privacy-and-licence.txt`) |
 | Setup guide (owner, 2026-12-20) | link | "Installing, the settings and everyday use, on Vigil's website"; the address `vigil-eve.github.io/vigil/guide` opens https://vigil-eve.github.io/vigil/guide/ in the default browser (`src-tauri/src/credits.rs`) |
@@ -143,9 +159,9 @@ The gate also refuses any address whose host is not in its list, and each host i
   contacts, structure names, refreshing its sign-in, and **sending routes to EVE** (also sent without a
   click when a shortcut closes or a camp changes the detour).
 - **Not covered**, because the pilot starts them with a click: signing in and out with EVE, the External
-  Mapper window, links that open in the browser. SHARE and COPY SUMMARY make no call.
-- **The External Mapper window does not reopen by itself** at the next start while the switch is off: no
-  click, no call.
+  Mapper and External Websites windows, links that open in the browser. SHARE and COPY SUMMARY make no call.
+- **The External Mapper and External Websites windows do not reopen by themselves** at the next start
+  while the switch is off: no click, no call.
 - **Switched off**, at once and without a restart: the numbers, threat levels and shortcuts already
   shown are forgotten, and an answer still on its way is thrown away. A signed-in character keeps its
   sign-in, but its docked state and ship are forgotten. No error sounds or repeated messages.
@@ -161,9 +177,25 @@ Built 2026-12-16 (`src-tauri/src/updater.rs`). Signed and automatic; no switch o
   a check at once. Every request goes through the gate; Tauri's updater plugin makes none itself.
 - **Download:** in the background, with nothing shown. Kept only if the signature is right, and made for
   the version it announces.
-- **Install:** at the next start, before the start-up screen: a small progress bar, then the new version
-  opens by itself. This makes no request, so it also happens with Online features off. An installer that
-  fails is not tried again until the next check downloads it again.
+- **Ready** (owner, 2026-12-29): within 5 s of a verified download being saved, Rust sends
+  `vigil-update-ready` with the version only (null once nothing waits); `update_waiting` gives it to a
+  window that opens later. Then:
+  - the main tile shows **UPDATE READY**, "0.1.9 · installs when you quit Vigil" (`TILES.md`), once,
+    then at most every 4 hours while it waits, never during combat;
+  - the power button gets a small green dot, tooltip "Quit Vigil · installs 0.1.9";
+  - Settings › About shows the Update row with RESTART NOW.
+- **Install on quit** (owner, 2026-12-29): YES in the power button's "Quit Vigil?" with an update waiting
+  hides all Vigil's windows, waits half a second (the mapper and website windows save their sign-ins),
+  takes the update out of its folder, checks the signature again and runs the installer **without
+  starting Vigil again** (the plugin's `restart_after_install(false)`: the installer gets no `/R`). Its
+  small progress bar shows, then nothing. With no update waiting, quit is as before. Only this quit
+  installs: a Windows shutdown, log-off, restart, crash or killed process never calls it (there is no
+  tray icon and no shutdown handler), so an update then waits for the next start.
+- **Install at start:** an update still waiting is installed at the next start, before the start-up
+  screen: a small progress bar, then the new version opens by itself. RESTART NOW does the same.
+- This makes no request, so it also happens with Online features off. Both kinds of install remove the
+  waiting files first, so whichever comes first installs and an installer that fails is not tried again
+  until the next check downloads it again (the failure is written to Vigil's log).
 - **After it:** the start-up screen says "Updated to X.Y.Z" once (`STARTUP.md`).
 - **Per user:** the installer is NSIS, for the current user only, so no admin rights and no Windows (UAC)
   question. There is no MSI.
@@ -177,7 +209,8 @@ sound icon on the main tile is enough), the Clipboard reading notice (reading it
 EVE copies only, raw text never kept), the Known wormhole groups row (the list comes with Vigil's
 updates and is always on, see `WH_GROUPS.md`; no user entries), the Open and Sign out rows in External Mapper (owner, 2026-12-14: the cyan edge tab on the main
 tile opens the window; signing out is done on the mapper page itself), the Updates row in About (the
-version shown there tells the user; updates still come, signed and automatic). Removed 2026-12-16
+version shown there tells the user; updates still come, signed and automatic; the Update row of
+2026-12-29 shows only while an update waits). Removed 2026-12-16
 (owner): the `sites_path` setting (a Rykki's Guide file on the PC), because the guide's data ships with
 Vigil; an old settings file that still has it loads normally.
 

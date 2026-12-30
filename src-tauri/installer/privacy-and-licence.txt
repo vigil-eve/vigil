@@ -16,7 +16,7 @@ Some features ask online services for information:
 
 To turn all of this off: Settings, About, Online features. Vigil then works only from your logs and copies.
 
-These happen only when you start them: signing in with EVE, the External Mapper window, and links that open in your browser.
+These happen only when you start them: signing in with EVE, the External Mapper and External Websites windows, and links that open in your browser.
 
 If your PC does not have Microsoft WebView2, this installer downloads it from Microsoft.
 

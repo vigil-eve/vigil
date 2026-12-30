@@ -14,6 +14,9 @@ body.aside #tiles { visibility: hidden; }
   /* The main tile's corner power button sticks out 10 px (scaled) above it. */
   padding-top: max(10px, calc(1px + 10px * var(--main-zoom, 1)));
 }
+/* With External Websites tabs: room above the main tile for them slid out (15 px, 1 px outside the
+   border, 1 px for the glow; sitetabs.css), in "horizontal" and "vertical" (the main is first). */
+#tiles.has-sites:not(.free) { padding-top: max(10px, calc(1px + 17px * var(--main-zoom, 1))); }
 #tiles.column { flex-direction: column; align-items: flex-end; } /* alts line up with the main's right edge */
 /* Room right of the main tile (scaled with it): 10 px for the corner power button, 20 px when the
    mapper tab is there (17 px widened). Beside the main in "horizontal" (so nothing touches the
@@ -116,6 +119,8 @@ body.aside #tiles { visibility: hidden; }
 .name { font-size: 12px; font-weight: 500; color: #a9b8bc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line2 { font-size: 15px; font-weight: 600; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.fitword .move-word { color: #f39a2b; }
+/* UPDATE READY: the calm green of FIT UPDATED, whatever the tile's colour. */
+.tile.updateword .move-word { color: #8fe0b4; }
 .status, .move-sub {
   font-size: 11px;
   font-weight: 600;
@@ -232,6 +237,18 @@ body.aside #tiles { visibility: hidden; }
   cursor: pointer;
 }
 .quit svg { display: block; }
+/* An update waits: a small green dot on the power button (it installs at quit). */
+.quit.waiting::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fe0b4;
+  box-shadow: 0 0 4px rgba(143, 224, 180, 0.6);
+}
 .quit:hover { border-color: #e06a5a; color: #e06a5a; }
 .quit-ask {
   position: absolute;

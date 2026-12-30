@@ -21,6 +21,9 @@ Last changed: 16 December 2026.
 - **Trip reports you export:** `Documents\Vigil\exports`, or the folder you pick.
 - **EVE sign-in tokens:** Windows Credential Manager, never in a file.
 - **The External Mapper's sign-in and cookies:** `%APPDATA%\app.vigil.overlay\mapper-webview`.
+- **The External Websites' sign-ins and cookies**, one folder per website:
+  `%APPDATA%\app.vigil.overlay\site-1-webview` to `site-4-webview`. Settings › Files and data ›
+  CLEAR WEBSITE SIGN-INS deletes them.
 - **The zKillboard window's cookies** (and zKillboard sign-in, if you sign in there):
   `%APPDATA%\app.vigil.overlay\zkill-webview`.
 - **Window data** (Microsoft WebView2, which draws Vigil's windows) and a downloaded update, until it is
@@ -68,6 +71,12 @@ These happen only when you click, so the switch does not cover them.
   would. zKillboard has its own privacy policy. Vigil reads nothing from the page and sends it
   nothing. The window keeps its own cookies (see above). Links to other sites in it open in your
   browser. It opens only when you click a link, and not again at the next start.
+- **The External Websites** (up to four, set in Settings › External Websites): a click on a website's
+  tab on the main tile shows the website you chose in its own window inside the overlay. It loads that
+  site, and whatever the page loads itself, like a browser would. Each site has its own privacy
+  policy. Vigil reads nothing from the page and sends it nothing; links to other sites open in your
+  browser. Each window keeps its own cookies (see above). If you leave one open, it opens again at the
+  next start, unless Online features is off.
 - **Links** (the EVE University wiki, Discord, the setup guide, the other credits) open in your
   browser.
 - **Share links:** SHARE puts a link on your clipboard. The analysis is inside the link, and Vigil

@@ -206,13 +206,13 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <li><b>Status line:</b> what is happening: UNDER FIRE, SCRAMMED, POINTED, TACKLED, JAMMED, NEUTED, BUBBLED, the DPS coming in, BREAKS ~N s; then activities such as SHOOTING, REPPING, MINING, RELOADING, AUTOPILOT. Otherwise <b>CLEAR</b>.</li>
 <li><b>Gauge</b> (left): shield, armor and hull. With your fit copied, the arcs drain during a fight. If the fit has its own shield boosters or armor repairers, Vigil assumes they run from the first hit, and the arcs refill after the fight. Without a fit the arcs are dim. Hover it for the numbers.</li>
 <li><b>Effect lights:</b> warp scramble, ECM, energy neutralizer and warp bubble. Each stays lit 20 s after its last log line.</li>
-<li><b>Big word,</b> for 4 s: JUMPED (with the new system), NEW SYSTEM (wormhole, filament or clone jump), UNDOCKED, DOCKING, IN WARP, CLOAK DROPPED, OUT OF AMMO and more. <b>UPDATE FIT</b> asks you to copy your ship's fit; <b>FIT UPDATED</b> confirms it.</li>
+<li><b>Big word,</b> for 4 s: JUMPED (with the new system), NEW SYSTEM (wormhole, filament or clone jump), UNDOCKED, DOCKING, IN WARP, CLOAK DROPPED, OUT OF AMMO and more. <b>UPDATE FIT</b> asks you to copy your ship's fit; <b>FIT UPDATED</b> confirms it. <b>UPDATE READY</b> (main tile) says a new version of Vigil is downloaded.</li>
 <li><b>Dimmed:</b> a signed-in character that is docked.</li>
 </ul>
 <h3>The main tile's buttons</h3>
 <figure>
-<a href="img/main-tile.webp"><img src="img/main-tile.webp" width="780" height="250" alt="The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip"></a>
-<figcaption>The main tile, unlocked, with a Mapper URL set.</figcaption>
+<a href="img/main-tile.webp"><img src="img/main-tile.webp" width="780" height="250" alt="The main tile, shown larger, with numbered markers: 1 to 6 the six buttons, 7 the power button, 8 the MAP edge tab, 9 the resize grip, 10 the two website tabs on its top edge"></a>
+<figcaption>The main tile, unlocked, with a Mapper URL and two websites set.</figcaption>
 </figure>
 <dl class="keys">
 <dt>1</dt><dd><b>Settings:</b> opens or closes the Settings window.</dd>
@@ -224,6 +224,7 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <dt>7</dt><dd><b>Power:</b> asks "Quit Vigil? YES NO". <b>YES</b> quits.</dd>
 <dt>8</dt><dd><b>MAP</b> edge tab: opens or closes the External Mapper. It shows only when a Mapper URL is set.</dd>
 <dt>9</dt><dd><b>Resize grip:</b> drag to make this tile bigger or smaller (60% to 200%). It shows while unlocked.</dd>
+<dt>10</dt><dd><b>Website tabs:</b> one per website set in Settings › External Websites, up to four. Point at one to see its letters; a click opens or closes that website. Lit while open.</dd>
 </dl>
 <h3>Layout, lock and size</h3>
 <ul>
@@ -298,19 +299,30 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <p><b>Mapper URL:</b> click <b>SET</b>, paste your chain mapper's address (your map's link on Wanderer, or your group's Pathfinder or Tripwire), then press Enter. It must start with <code>https://</code>. The <b>MAP</b> edge tab then appears on the main tile. Vigil shows this page only; it reads nothing from it. Like the travel, context and trip windows, the mapper window folds to its header on a double click on the header, and unfolds on another; the map stays loaded and signed in.</p>
 <figure><a href="img/settings-mapper.webp"><img src="img/settings-mapper.webp" width="591" height="156" loading="lazy" alt="Settings, External Mapper: a Mapper URL is set"></a></figure>
 
-<h3 id="settings-fits">8 · Fits</h3>
+<h3 id="settings-websites">8 · External Websites</h3>
+<p>Up to four websites you keep beside EVE, such as a map or a wiki. Each gets its own tab on top of the main tile and opens in a window like the External Mapper's. For each one:</p>
+<ul>
+<li><b>Address:</b> click <b>SET</b>, paste the address, then press Enter. It must start with <code>https://</code>. No address, no tab.</li>
+<li><b>Tab letters:</b> up to 3 letters or digits shown on the tab. Left blank, the tab uses the first three letters of the website's name.</li>
+<li><b>Tab colour:</b> one of eight colours.</li>
+</ul>
+<p>The preview at the top shows the tabs as they will look. Each website keeps its own sign-in. Vigil shows these pages only; it reads nothing from them.</p>
+<figure><a href="img/settings-websites.webp"><img src="img/settings-websites.webp" width="591" height="830" loading="lazy" alt="Settings, External Websites: the tab preview, Website 1 with its address, letters MAP and cyan, Website 2 with letters from its address, Websites 3 and 4 empty"></a></figure>
+
+<h3 id="settings-fits">9 · Fits</h3>
 <p><b>Assumed skill level</b> (III, IV or V, default IV): used for the shield, armor and hull worked out from a copied fit. It applies to the next fit you copy.</p>
 <figure><a href="img/settings-fits.webp"><img src="img/settings-fits.webp" width="591" height="106" loading="lazy" alt="Settings, Fits: assumed skill level IV"></a></figure>
 
-<h3 id="settings-files">9 · Files and data</h3>
+<h3 id="settings-files">10 · Files and data</h3>
 <ul>
 <li><b>EVE log folder:</b> found automatically. If not, <b>CHANGE</b> and pick the folder with Chatlogs and Gamelogs. Used from the next start.</li>
 <li><b>Trip log folder</b> and <b>Exports folder:</b> where trips and exported trip reports go. <b>DEFAULT</b> goes back to the standard folder.</li>
 <li><b>CLEAR TRIP LOG:</b> deletes every trip but the one in progress, after a confirmation. It cannot be undone.</li>
+<li><b>CLEAR WEBSITE SIGN-INS:</b> closes the External Websites windows and deletes their sign-ins and cookies, after a confirmation. The External Mapper and zKillboard keep theirs.</li>
 </ul>
-<figure><a href="img/settings-files.webp"><img src="img/settings-files.webp" width="591" height="228" loading="lazy" alt="Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, and CLEAR TRIP LOG"></a></figure>
+<figure><a href="img/settings-files.webp"><img src="img/settings-files.webp" width="591" height="286" loading="lazy" alt="Settings, Files and data: the EVE log folder found automatically, the trip log and exports folders, CLEAR TRIP LOG and CLEAR WEBSITE SIGN-INS"></a></figure>
 
-<h3 id="settings-about">10 · About</h3>
+<h3 id="settings-about">11 · About</h3>
 <ul>
 <li><b>Version.</b></li>
 <li><b>Online features:</b> on by default. It covers every lookup Vigil makes by itself: pilots and corporations in local (ESI), kills and danger ratings (zKillboard), Thera and Turnur connections (EVE-Scout), signed-in characters' data and routes sent to EVE, and update checks. Off, Vigil works only from your logs and copies, and nothing leaves your PC: no threat levels, kills or shortcuts, local without corporations or danger, and routes not sent to EVE.</li>
@@ -390,6 +402,9 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 
 <h3 id="mapper">The External Mapper</h3>
 <p>With a Mapper URL set (Settings › External Mapper), the <b>MAP</b> tab on the main tile opens your chain mapper's page in a Vigil window. Sign in to the mapper there, as in a browser. All its tools work: paste signatures, set hole types, add notes. The header has back, reload and close. Vigil only shows the page: it reads nothing from it and sends it nothing.</p>
+
+<h3 id="websites">External Websites</h3>
+<p>Each website set in Settings › External Websites has a tab on top of the main tile. Point at a tab to see its letters, then click to open that website in its own Vigil window; click again to close it. Several can be open at once. Each window works like the mapper's: back, reload and close in the header, a double click on the header folds it, and it keeps its own sign-in. Links to other websites open in your browser.</p>
 </section>
 
 <!-- 8 -->
@@ -398,8 +413,9 @@ footer.bottom{border-top:1px solid #22303a;margin-top:56px}
 <ul>
 <li>While <b>Online features</b> is on, Vigil checks for a new version at start and every 4 hours, and downloads it in the background.</li>
 <li>Each update is signed. Vigil checks the signature before it installs anything.</li>
-<li>It installs at the next start, with a small progress bar, then Vigil opens by itself. The start-up screen says "Updated to X.Y.Z" once.</li>
-<li><b>With Online features off:</b> no check and no download. An update already downloaded still installs at the next start. To update by hand, download the new installer from GitHub Releases and run it.</li>
+<li>When it is ready, the main tile says <b>UPDATE READY</b> (never during a fight), the power button gets a small green dot, and <b>Settings › About</b> says which version waits.</li>
+<li>It installs when you quit Vigil with the power button: a small progress bar, and Vigil stays closed. To install it now, click <b>RESTART NOW</b> in <b>Settings › About</b>: Vigil opens again by itself. If Vigil closed any other way (Windows shut down, say), it installs at the next start. The start-up screen says "Updated to X.Y.Z" once.</li>
+<li><b>With Online features off:</b> no check and no download. An update already downloaded still installs. To update by hand, download the new installer from GitHub Releases and run it.</li>
 </ul>
 </section>
 

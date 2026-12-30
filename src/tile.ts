@@ -2,6 +2,8 @@
 
 import { ICON, LIGHT } from "./icons";
 import { gaugeSvg } from "./mark";
+import { tabHtml, type SiteTab } from "./sitetabs";
+import type { UpdateWord } from "./updateword";
 import { threatTag } from "./tiletags";
 import type { ActivityState, Colour, FitStats, Layout, Presence, ThreatLevel, TileState } from "./types";
 
@@ -29,6 +31,8 @@ export interface TileModel {
   mapperSet: boolean;
   /** The External Mapper window is open (the edge tab is lit). */
   mapperOpen: boolean;
+  /** The External Websites tabs on top of the main tile (EXTERNAL_WEBSITES.md), in order. */
+  websites: SiteTab[];
   scale: number;
   /** What ESI says about this character (signed in only). */
   presence?: Presence;
@@ -39,6 +43,8 @@ export interface TileModel {
   /** The character's copied fit, worked out; null: none in memory ("UPDATE FIT");
    *  undefined: not a character (no warning). */
   fit?: FitStats | null;
+  /** The UPDATE READY word and the power button's dot (main tile only; null: none). */
+  update?: UpdateWord | null;
 }
 
 export interface TileHandlers {
@@ -54,6 +60,8 @@ export interface TileHandlers {
   context(): void;
   /** The External Mapper edge tab (main tile only). */
   mapper(): void;
+  /** An External Websites tab (main tile only): website 0-3. */
+  website(index: number): void;
   lock(): void;
   sound(): void;
   /** A fit word (UPDATE FIT, FIT UPDATED) has just come up on this tile. */
@@ -189,12 +197,15 @@ export class TileView {
   private fitAt: number | null | undefined = undefined;
   /** The fit word being shown and until when (ms). */
   private fitShown: { word: string; sub: string | null; until: number } | null = null;
+  private lastPower: string | null = null;
   /** When UPDATE FIT is next shown again, while there is still no fit. */
   private fitNag = 0;
   /** Starts as no valid key, so the first update always shows or hides the controls (an
    *  alt's key is "", and its empty controls box would otherwise keep its space). */
   private lastControls: string | null = null;
   private scale = 1;
+  /** The website tabs drawn (redrawn only when they change, so a hover is not lost). */
+  private lastSites = "";
 
   constructor(
     readonly name: string,
@@ -215,6 +226,7 @@ export class TileView {
       <div class="controls"></div>
       <span class="grip" title="Drag to resize this tile">${ICON.grip}</span>
       <button type="button" class="mapper-tab" title="External mapper" aria-label="External mapper"><span class="letters">M<br>A<br>P</span></button>
+      <div class="site-tabs"></div>
       <button type="button" class="quit" title="Quit Vigil" aria-label="Quit Vigil">${ICON.power}</button>
       <div class="quit-ask" hidden>Quit Vigil?<button type="button" class="yes">YES</button><button type="button" class="no">NO</button></div>`;
     this.el = el;
@@ -253,6 +265,10 @@ export class TileView {
     });
     this.wireGrip();
     this.q<HTMLElement>(".mapper-tab").addEventListener("click", () => this.on.mapper());
+    this.q<HTMLElement>(".site-tabs").addEventListener("click", (e) => {
+      const tab = (e.target as Element).closest<HTMLElement>(".site-tab");
+      if (tab) this.on.website(Number(tab.dataset.site));
+    });
     this.wireQuit();
   }
 
@@ -285,6 +301,11 @@ export class TileView {
     el.classList.toggle("red", s.colour === "red");
     el.classList.toggle("has-mapper", m.main && m.mapperSet);
     this.q<HTMLElement>(".mapper-tab").classList.toggle("lit", m.main && m.mapperOpen);
+    const sites = m.main ? m.websites.map(tabHtml).join("") : "";
+    if (sites !== this.lastSites) {
+      this.lastSites = sites;
+      this.q<HTMLElement>(".site-tabs").innerHTML = sites;
+    }
     // Docked dims the tile (signed-in characters: ESI knows; the logs only see docking start).
     const p = m.presence;
     el.classList.toggle("docked", !!p?.docked);
@@ -338,10 +359,13 @@ export class TileView {
     if (g.title !== tip) g.title = tip;
     this.q<HTMLElement>(".status").textContent = statusText(s);
 
-    // The large word: the logs' word first (JUMPED, DECLOAKED...), else the fit's.
-    const big = s.word ?? this.fitWord(m.fit, p?.ship ?? s.ship);
+    // The large word: the logs' word first (JUMPED, DECLOAKED...), else the fit's, else UPDATE
+    // READY (main tile only, when nothing else shows).
+    const big = s.word ?? this.fitWord(m.fit, p?.ship ?? s.ship) ?? (main && m.update ? m.update.word(Date.now()) : null);
     el.classList.toggle("moving", big !== null);
     el.classList.toggle("fitword", s.word === null && big?.[0] === "UPDATE FIT");
+    el.classList.toggle("updateword", s.word === null && big?.[0] === "UPDATE READY");
+    this.updatePower(main ? (m.update?.waiting ?? null) : null);
     if (big) {
       const word = this.q<HTMLElement>(".move-word");
       if (word.textContent !== big[0]) {
@@ -421,6 +445,17 @@ export class TileView {
       button(m.locked ? "Unlock position and size" : "Lock position and size", m.locked ? ICON.locked : ICON.unlocked, () => this.on.lock(), m.locked ? "amber" : ""),
       button(m.voice ? "Voice notices on (click to turn off)" : "Voice notices off (click to turn on)", m.voice ? ICON.soundOn : ICON.soundOff, () => this.on.sound(), m.voice ? "" : "amber"),
     );
+  }
+
+  /** While an update waits: a green dot on the power button, and the version in its tooltip. */
+  private updatePower(version: string | null): void {
+    if (version === this.lastPower) return;
+    this.lastPower = version;
+    const b = this.q<HTMLElement>(".quit");
+    const label = version ? `Quit Vigil · installs ${version}` : "Quit Vigil";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.classList.toggle("waiting", version !== null);
   }
 
   /** The resize grip: drag right/down to grow this tile, left/up to shrink it. */

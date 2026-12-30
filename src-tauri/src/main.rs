@@ -34,6 +34,7 @@ mod trip;
 mod updater;
 mod voice;
 mod wh_groups;
+mod websites;
 mod zkill;
 
 use clients::WindowMode;
@@ -251,8 +252,10 @@ fn load_settings(state: State<'_, AppState>) -> Result<Settings, String> {
 fn update_settings(
     app: AppHandle,
     state: State<'_, AppState>,
-    patch: serde_json::Map<String, serde_json::Value>,
+    mut patch: serde_json::Map<String, serde_json::Value>,
 ) -> Result<Settings, String> {
+    // The websites change one at a time, checked (update_website).
+    patch.remove("websites");
     let (settings, panels_changed, switched) = {
         let mut current = state.settings.lock().map_err(|e| e.to_string())?;
         let next = current.merge(patch)?;
@@ -329,7 +332,55 @@ fn show_panels(app: &AppHandle) -> Result<(), String> {
     }
     mapper::sync(app);
     zkill::sync(app);
+    websites::sync(app);
     Ok(())
+}
+
+/// Changes one External Website (EXTERNAL_WEBSITES.md): Settings (address, letters, colour) and its
+/// tab on the main tile (open). Checked in websites::apply; an empty address closes its window.
+#[tauri::command]
+fn update_website(app: AppHandle, state: State<'_, AppState>, index: usize, patch: serde_json::Map<String, serde_json::Value>) -> Result<Settings, String> {
+    set_website(&app, &state, index, patch)
+}
+
+fn set_website(app: &AppHandle, state: &AppState, index: usize, patch: serde_json::Map<String, serde_json::Value>) -> Result<Settings, String> {
+    let settings = {
+        let mut current = state.settings.lock().map_err(|e| e.to_string())?;
+        let next = websites::apply(&current, index, patch)?;
+        *current = next.clone();
+        next
+    };
+    settings.save(&state.settings_path).map_err(|e| e.to_string())?;
+    let _ = app.emit("vigil-settings", &settings);
+    websites::sync(app);
+    Ok(settings)
+}
+
+/// CLEAR WEBSITE SIGN-INS: after Windows' confirmation dialog, closes the four website windows and
+/// deletes their web data folders (sign-ins, cookies). The External Mapper's and zKillboard's are
+/// left alone. Returns how many folders were deleted; none if cancelled.
+#[tauri::command]
+async fn clear_websites(app: AppHandle) -> Result<usize, String> {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+    let mut dialog = app
+        .dialog()
+        .message("Close the website windows and delete their sign-ins and cookies? The External Mapper and zKillboard keep theirs. This cannot be undone.")
+        .title("Clear website sign-ins")
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom("Clear website sign-ins".into(), "Cancel".into()));
+    if let Some(window) = app.get_webview_window("settings") {
+        dialog = dialog.parent(&window);
+    }
+    if !dialog.blocking_show() {
+        return Ok(0);
+    }
+    let state = app.state::<AppState>();
+    for i in 0..websites::COUNT {
+        set_website(&app, &state, i, serde_json::Map::from_iter([("open".to_owned(), serde_json::Value::Bool(false))]))?;
+    }
+    // Closing happens on the main thread; then WebView2 lets go of the folders.
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    websites::delete_dirs(&websites::data_dirs(&app))
 }
 
 // ---- The site windows: External Mapper (EXTERNAL_MAPPER.md) and zKillboard (ZKILL_WINDOW.md) ------
@@ -346,6 +397,9 @@ fn site_of(webview: &tauri::Webview) -> Result<&'static site::Site, String> {
 fn site_host(state: State<'_, AppState>, webview: tauri::Webview) -> Result<String, String> {
     if site_of(&webview)?.window == zkill::WINDOW {
         return Ok(zkill::HOST.into());
+    }
+    if websites::index_of_bar(webview.label()).is_some() {
+        return Ok(website_header(state, webview)?.host);
     }
     Ok(state.settings.lock().ok().and_then(|s| mapper::valid_url(&s.mapper_url)).and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default())
 }
@@ -372,6 +426,33 @@ fn site_reload(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
 #[tauri::command]
 fn site_fold(app: AppHandle, webview: tauri::Webview, folded: bool) -> Result<(), String> {
     site_of(&webview)?.fold(&app, folded).map_err(|e| e.to_string())
+}
+
+/// What a website window's header shows: its tab's letters and colours, and the host.
+#[derive(serde::Serialize)]
+struct WebsiteHeader {
+    letters: String,
+    host: String,
+    border: &'static str,
+    fill: &'static str,
+}
+
+#[tauri::command]
+fn website_header(state: State<'_, AppState>, webview: tauri::Webview) -> Result<WebsiteHeader, String> {
+    let i = websites::index_of_bar(webview.label()).ok_or("only a website window's header")?;
+    let w = state.settings.lock().map_err(|e| e.to_string())?.websites[i].clone();
+    let (border, fill) = w.palette();
+    let host = websites::valid_url(&w.url).and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default();
+    Ok(WebsiteHeader { letters: w.shown_letters(), host, border, fill })
+}
+
+/// A website window's header: its × (`open: false`) and its place and size (`rect`), for that
+/// website only.
+#[tauri::command]
+fn website_window(app: AppHandle, state: State<'_, AppState>, webview: tauri::Webview, mut patch: serde_json::Map<String, serde_json::Value>) -> Result<(), String> {
+    let i = websites::index_of_bar(webview.label()).ok_or("only a website window's header")?;
+    patch.retain(|k, v| k == "rect" || (k == "open" && v == &serde_json::Value::Bool(false)));
+    set_website(&app, &state, i, patch).map(|_| ())
 }
 
 /// The zKillboard window's × (the mapper's closes through its setting, mapper_open).
@@ -1275,9 +1356,53 @@ fn sso_sign_out(app: AppHandle, state: State<'_, AppState>, character_id: String
     Ok(())
 }
 
+/// YES in the power button's "Quit Vigil?". With an update waiting, Vigil's windows close, the
+/// update installs and Vigil is not started again (the pilot asked to quit). Only this quit
+/// installs: a Windows shutdown or log-off never comes here.
 #[tauri::command]
-fn quit(app: AppHandle) {
+async fn quit(app: AppHandle) {
+    if updater::waiting(&app).is_some() {
+        hide_all_windows(&app);
+        // Returns only if the install failed (logged); nothing waits any more, so the next
+        // check downloads it again.
+        let _ = updater::install(&app, false);
+    }
     app.exit(0);
+}
+
+/// RESTART NOW in Settings › About: installs the waiting update and starts Vigil again, as an
+/// install at start does. Returns only with an error.
+#[tauri::command]
+async fn restart_to_update(app: AppHandle) -> Result<(), String> {
+    if updater::waiting(&app).is_none() {
+        return Err(updater::NOTHING_WAITING.into());
+    }
+    hide_all_windows(&app);
+    let result = updater::install(&app, true);
+    // Failed: show the windows again so the pilot is not left with nothing.
+    if let Some(win) = app.get_webview_window("overlay") {
+        let _ = win.show();
+    }
+    if let Some(win) = app.get_webview_window("settings") {
+        let _ = win.show();
+    }
+    result
+}
+
+/// The version of the update that waits (Settings › About, the power button, UPDATE READY);
+/// the event `vigil-update-ready` says the same when a download completes.
+#[tauri::command]
+fn update_waiting(app: AppHandle) -> Option<String> {
+    updater::waiting(&app)
+}
+
+/// Nothing of Vigil's stays over the game while the installer runs. The pause lets the web
+/// windows (mapper, websites) write their sign-ins before the installer closes Vigil.
+fn hide_all_windows(app: &AppHandle) {
+    for win in app.windows().values() {
+        let _ = win.hide();
+    }
+    std::thread::sleep(Duration::from_millis(500));
 }
 
 /// Extra room around each clickable area, so a pointer at a tile's edge still counts.
@@ -1459,6 +1584,10 @@ fn main() {
             site_fold,
             zkill_close,
             zkill_in_browser,
+            update_website,
+            website_header,
+            website_window,
+            clear_websites,
             chat_channels,
             intel_now,
             pick_folder,
@@ -1492,7 +1621,9 @@ fn main() {
             sso_sign_in,
             sso_cancel,
             sso_sign_out,
-            quit
+            quit,
+            restart_to_update,
+            update_waiting
         ])
         .run(tauri::generate_context!())
         .expect("error while running Vigil");

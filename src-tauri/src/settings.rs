@@ -116,7 +116,13 @@ pub struct Settings {
     /// The zKillboard window's place and size (ZKILL_WINDOW.md). Whether it is open is not saved:
     /// it opens only with a click on a zKillboard link.
     pub zkill_rect: Option<(i32, i32, u32, u32)>,
-    /// 10 About: every network call Vigil makes by itself (online.rs).
+    /// 8 External Websites (EXTERNAL_WEBSITES.md): four websites, each with its address, tab
+    /// letters and colour, and its window open, place and size. Changed one at a time through
+    /// websites::apply (checked there), never by a whole-settings patch. A missing, short or broken
+    /// list loads as the defaults.
+    #[serde(deserialize_with = "crate::websites::lenient")]
+    pub websites: [crate::websites::Website; crate::websites::COUNT],
+    /// 11 About: every network call Vigil makes by itself (online.rs).
     pub online_features: bool,
     /// The version that ran last ("Updated to …" on the start-up screen). Set by the Rust side.
     pub last_version: Option<String>,
@@ -193,6 +199,7 @@ impl Default for Settings {
             mapper_open: false,
             mapper_rect: None,
             zkill_rect: None,
+            websites: crate::websites::defaults(),
             online_features: true,
             last_version: None,
         }
@@ -207,6 +214,9 @@ impl Settings {
         s.placing = false;
         // Online features off: no page loads without a click, so the mapper does not reopen.
         s.mapper_open &= s.online_features;
+        for w in &mut s.websites {
+            w.open &= s.online_features;
+        }
         if let Some(old) = s.alerts.take() {
             for (kind, clip) in OLD_ALERTS {
                 if let Some(&on) = old.get(kind) {

@@ -11,7 +11,9 @@ import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { mainName } from "./common";
 import { calloutClip, say, wordClip } from "./sounds";
 import { applyLook } from "./panel";
+import { siteTabs } from "./sitetabs";
 import { TileView, type TileHandlers } from "./tile";
+import { busy, UpdateWord } from "./updateword";
 import type { FitStats, IntelReport, Layout, Presence, Settings, ThreatView, TileState, Update } from "./types";
 
 const win = getCurrentWindow();
@@ -92,9 +94,22 @@ void listen<ThreatView>("vigil-threat", ({ payload }) => {
   render();
 });
 
+/** A verified update downloaded and waiting (version only): UPDATE READY and the power dot. */
+const update = new UpdateWord();
+void invoke<string | null>("update_waiting").then((v) => {
+  update.set(v ?? null);
+  render();
+}).catch(() => {});
+void listen<string | null>("vigil-update-ready", ({ payload }) => {
+  update.set(payload ?? null);
+  render();
+});
+
 
 /** The Mapper URL is usable (the Rust side checks it the same way). */
 const mapperReady = () => /^https:\/\/[^\s/]+/.test((settings.mapper_url ?? "").trim());
+/** The External Websites tabs that show (a website with a usable address). */
+const shownSites = () => siteTabs(settings.websites);
 
 // ---- tiles --------------------------------------------------------------------------------------
 
@@ -131,6 +146,11 @@ const handlers: TileHandlers = {
   // The edge tab (shown only with a Mapper URL set): opens or closes the External Mapper.
   mapper() {
     if (mapperReady()) void invoke("update_settings", { patch: { mapper_open: !settings.mapper_open } });
+  },
+  // An External Websites tab: opens or closes that website's window.
+  website(index) {
+    const w = settings.websites?.[index];
+    if (w) void invoke("update_website", { index, patch: { open: !w.open } });
   },
   lock() {
     settings.locked = !settings.locked;
@@ -200,6 +220,7 @@ function speak(character: string, clip: string): void {
 
 function render(): void {
   const states = tiles.length ? tiles : [waitingState()];
+  const sites = shownSites();
   const names = states.map((t) => t.character);
   const main =
     settings.main && names.includes(settings.main)
@@ -208,6 +229,7 @@ function render(): void {
         ? shownMain
         : mainName(names, settings.main);
   shownMain = main;
+  update.note(Date.now(), busy(tiles));
   // Tiles switched off in the settings window (never the main's: it holds the buttons).
   const hidden = new Set(settings.hidden_tiles ?? []);
   const ordered = states
@@ -234,10 +256,12 @@ function render(): void {
       settingsOpen: settings.settings_open,
       mapperSet: mapperReady(),
       mapperOpen: !!settings.mapper_open && mapperReady(),
+      websites: sites,
       scale: settings.tile_scale[s.character] ?? 1,
       presence: s.character_id !== null ? presence[s.character_id] : undefined,
       threat: s.system && settings.online_features ? threat.systems[s.system]?.level : undefined,
       intel: intelFor(s.character),
+      update: s.character === main ? update : null,
     });
   }
   for (const [name, view] of views) {
@@ -258,6 +282,7 @@ function render(): void {
   box.className = free ? "free" : settings.layout === "column" ? "column" : "";
   box.style.setProperty("--main-zoom", String(settings.tile_scale[main ?? ""] ?? 1));
   box.classList.toggle("has-mapper", mapperReady());
+  box.classList.toggle("has-sites", sites.length > 0);
   if (free) placeFreeTiles(ordered.map((s) => s.character), main);
   else clearFreePlacement();
   void fit();
@@ -338,9 +363,11 @@ function tabRoom(name: string, main: string | undefined): number {
   return Math.max(mapperReady() ? TAB_ROOM : 0, CORNER_ROOM) * (settings.tile_scale[name] ?? 1);
 }
 
-/** Room the main tile needs above it ("free" layout): the corner power button. */
+/** Room the main tile needs above it ("free" layout): the corner power button, or the website
+ *  tabs slid out. */
 function topRoom(name: string, main: string | undefined): number {
-  return name === main ? CORNER_ROOM * (settings.tile_scale[name] ?? 1) : 0;
+  if (name !== main) return 0;
+  return Math.max(shownSites().length ? SITE_ROOM : 0, CORNER_ROOM) * (settings.tile_scale[name] ?? 1);
 }
 
 function clearFreePlacement(): void {
@@ -451,6 +478,11 @@ const TAB_ROOM = 20;
 const TAB_OPEN = 17;
 /** The corner power button sticks out this far above and right of the main tile (scaled). */
 const CORNER_ROOM = 10;
+/** Room above the main tile for the website tabs slid out (overlay.css: 15 px tall, 1 px outside
+ *  the border, 1 px for the glow; scaled with the tile). */
+const SITE_ROOM = 17;
+/** A website tab's height when slid out (sitetabs.css .site-tab:hover). */
+const SITE_OPEN = 15;
 
 /** Tells the Rust side where the tiles, the main's mapper tab, its corner power button and the
  *  quit question are; clicks elsewhere pass to EVE. The tab counts at its widened size while the
@@ -461,11 +493,17 @@ function reportHitRects(): void {
   if (aside) parts = [];
   else if (draggingTile) parts = [[0, 0, innerWidth, innerHeight]];
   else
-    parts = [...box.querySelectorAll<HTMLElement>(".tile, .tile.main.has-mapper .mapper-tab, .tile.main .quit, .tile.main .quit-ask:not([hidden])")].map((el) => {
+    parts = [...box.querySelectorAll<HTMLElement>(".tile, .tile.main.has-mapper .mapper-tab, .tile.main .site-tab, .tile.main .quit, .tile.main .quit-ask:not([hidden])")].map((el) => {
       const r = el.getBoundingClientRect();
+      const zoom = Number((el.closest(".tile") as HTMLElement).style.zoom || "1");
       let w = r.width;
       if (el.classList.contains("mapper-tab") && el.matches(":hover")) {
-        w = Math.max(w, TAB_OPEN * Number((el.closest(".tile") as HTMLElement).style.zoom || "1"));
+        w = Math.max(w, TAB_OPEN * zoom);
+      }
+      // A website tab slides up from the tile's edge: its full height while the pointer is on it.
+      if (el.classList.contains("site-tab") && el.matches(":hover")) {
+        const h = Math.max(r.height, SITE_OPEN * zoom);
+        return [r.left, r.bottom - h, w, h].map((v) => Math.round(v));
       }
       return [r.left, r.top, w, r.height].map((v) => Math.round(v));
     });
@@ -530,10 +568,11 @@ void listen<Update>("vigil-update", ({ payload }) => {
 });
 
 
-// The mapper tab widens under the pointer: its click area follows (and shrinks back after).
+// The mapper tab widens and the website tabs slide up under the pointer: their click areas follow
+// (and shrink back after).
 for (const type of ["mouseover", "mouseout", "transitionend"]) {
   box.addEventListener(type, (e) => {
-    if ((e.target as Element).closest(".mapper-tab")) requestAnimationFrame(reportHitRects);
+    if ((e.target as Element).closest(".mapper-tab, .site-tab")) requestAnimationFrame(reportHitRects);
   });
 }
 

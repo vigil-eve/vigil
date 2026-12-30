@@ -12,7 +12,10 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { mainName } from "./common";
 import { markdownHtml } from "./markdown";
 import { applyLook, panel, patch } from "./panel";
-import type { Settings, SsoView, TileState, Update, VoiceInfo } from "./types";
+import { COLOURS, cleanLetters, siteHost, siteTabs, tabHtml, tabLetters } from "./sitetabs";
+import type { Settings, SsoView, TileState, Update, VoiceInfo, Website } from "./types";
+
+const BAD_ADDRESS = "The address must start with https://";
 
 interface FolderView {
   which: "logs" | "trips" | "exports";
@@ -86,9 +89,10 @@ const SECTIONS: [string, string][] = [
   ["intel", "5 · Intel"],
   ["local", "6 · D-Scan"],
   ["mapper", "7 · External Mapper"],
-  ["fits", "8 · Fits"],
-  ["files", "9 · Files and data"],
-  ["about", "10 · About"],
+  ["websites", "8 · External Websites"],
+  ["fits", "9 · Fits"],
+  ["files", "10 · Files and data"],
+  ["about", "11 · About"],
 ];
 
 const HOTKEYS: [string, string][] = [
@@ -227,6 +231,66 @@ function mapperHtml(): string {
   ].join("");
 }
 
+// 8 · External Websites (docs/design/EXTERNAL_WEBSITES.md): four websites, each with an address,
+// tab letters and a tab colour; saved one at a time through update_website (checked in Rust).
+
+/** The preview of the main tile's top edge with the tabs that will show (slid out). */
+function sitesPreview(): string {
+  const tabs = siteTabs(settings.websites)
+    .map((t) => tabHtml({ ...t, open: false }).replace('class="site-tab"', 'class="site-tab out" tabindex="-1"'))
+    .join("");
+  return `<div class="tab-preview" aria-hidden="true"><div class="pv-tile"><div class="site-tabs">${tabs}</div><span class="pv-power"></span>${tabs ? "" : '<span class="pv-none">No tabs yet</span>'}</div></div>`;
+}
+
+function websiteStatus(i: number, w: Website): string {
+  if (notes[`site-url-${i}`]?.cls === "err") return `<span class="err">${BAD_ADDRESS}</span>`;
+  if (!siteHost(w.url)) return '<span class="dim">No address: no tab on the main tile</span>';
+  if (!w.letters) return '<span class="warnmsg">Tab shown, letters from the address until set</span>';
+  return '<span class="okmsg">Tab shown</span>';
+}
+
+function websiteHtml(i: number): string {
+  const w = settings.websites[i];
+  const urlKey = `site-url-${i}`;
+  const lettersKey = `site-letters-${i}`;
+  const address =
+    adding === urlKey
+      ? `<input class="chip-input url-input" data-input="${urlKey}" value="${esc(w.url)}" placeholder="https://…" spellcheck="false" autocomplete="off">`
+      : `<span class="info url-text">${w.url ? esc(w.url) : "not set"}</span>${button(`data-add="${urlKey}"`, w.url ? "CHANGE" : "SET")}`;
+  const shown = tabLetters(w);
+  const letters =
+    adding === lettersKey
+      ? `<input class="chip-input letters-input" data-input="${lettersKey}" value="${esc(w.letters)}" maxlength="3" spellcheck="false" autocomplete="off">`
+      : `<span class="info">${w.letters ? esc(w.letters) : shown ? `${esc(shown)} <span class="dim">(from the address)</span>` : "not set"}</span>${button(`data-add="${lettersKey}"`, w.letters ? "CHANGE" : "SET")}`;
+  const swatches = COLOURS.map(
+    ([name, border, fill]) =>
+      `<button type="button" class="swatch${w.colour === name ? " on" : ""}" data-swatch="${i}" data-value="${name}" style="--tab:${border};--tab-fill:${fill}" title="${name}" aria-label="${name}" aria-pressed="${w.colour === name}"></button>`,
+  ).join("");
+  return [
+    `<div class="site-head">Website ${i + 1}</div>`,
+    row(urlKey, "Address", adding === urlKey ? "Paste the address, then Enter. Esc cancels." : "", address),
+    row(lettersKey, "Tab letters", adding === lettersKey ? "Up to 3 letters or digits, then Enter. Esc cancels." : "3 letters or digits; blank: from the address", letters),
+    row(`site-colour-${i}`, "Tab colour", "", `<span class="swatches">${swatches}</span>`),
+    `<div class="site-status">${websiteStatus(i, w)}</div>`,
+  ].join("");
+}
+
+function websitesHtml(): string {
+  return [
+    `<div class="foot">Up to four websites, each opened by its own tab on top of the main tile, in a window like the External Mapper. A website with no address has no tab. Vigil shows these pages only; it reads nothing from them.</div>`,
+    sitesPreview(),
+    ...[0, 1, 2, 3].map(websiteHtml),
+  ].join("");
+}
+
+/** Saves one website; the Rust side checks it and answers with the settings. */
+function setWebsite(index: number, fields: Partial<Website>): Promise<void> {
+  return invoke<Settings>("update_website", { index, patch: fields }).then((s) => {
+    settings = s;
+    draw();
+  });
+}
+
 function fitsHtml(): string {
   return row(
     "fit_skills",
@@ -259,6 +323,12 @@ function filesHtml(): string {
       "Clear data",
       "Asks for confirmation; cannot be undone. The trip in progress stays.",
       button('data-act="clear-trips"', "CLEAR TRIP LOG", "warn"),
+    ),
+    row(
+      "clear-sites",
+      "Website sign-ins",
+      "Closes the External Websites windows and deletes their sign-ins and cookies. Asks for confirmation; cannot be undone. The External Mapper and zKillboard keep theirs.",
+      button('data-act="clear-sites"', "CLEAR WEBSITE SIGN-INS", "warn"),
     ),
   ].join("");
 }
@@ -299,6 +369,13 @@ const FENRIS =
   "<p>Vigil uses EVE Online game data under the Developer License Agreement of CCP hf. (Fenris Creations). Vigil is an independent, fan-made tool. It is not affiliated with, endorsed by or supported by Fenris Creations.</p>";
 
 /** Vigil's Discord invite (config/links.json), or null: no row. */
+/** The version of a downloaded update waiting to install (SETTINGS.md "Updates"); null: none. */
+let updateReady: string | null = await invoke<string | null>("update_waiting").catch(() => null);
+void listen<string | null>("vigil-update-ready", ({ payload }) => {
+  updateReady = payload ?? null;
+  draw();
+});
+
 let discord: string | null = null;
 void invoke<string | null>("discord_invite").then((url) => {
   discord = url;
@@ -308,6 +385,15 @@ void invoke<string | null>("discord_invite").then((url) => {
 function aboutHtml(): string {
   return [
     row("version", "Version", siteGuide ? `Site guide: ${esc(siteGuide)}` : "", `<span class="info">${esc(version)}</span>`),
+    // A failed RESTART NOW keeps the row for its error (nothing waits any more).
+    updateReady || notes.update
+      ? row(
+          "update",
+          "Update",
+          updateReady ? `<span class="ready">${esc(updateReady)} is ready. It installs when you quit Vigil.</span>` : "",
+          updateReady ? button('data-act="restart-update"', "RESTART NOW") : "",
+        )
+      : "",
     row(
       "online_features",
       "Online features",
@@ -355,6 +441,7 @@ const BODY: Record<string, () => string> = {
   intel: intelHtml,
   local: localHtml,
   mapper: mapperHtml,
+  websites: websitesHtml,
   fits: fitsHtml,
   files: filesHtml,
   about: aboutHtml,
@@ -421,6 +508,12 @@ list.addEventListener("pointerdown", (e) => {
 });
 list.addEventListener("input", (e) => {
   const t = e.target as HTMLInputElement;
+  // Tab letters: capitals, letters and digits only, at most 3, as they are typed.
+  if (/^site-letters-/.test(t.dataset.input ?? "")) {
+    const clean = cleanLetters(t.value);
+    if (t.value !== clean) t.value = clean;
+    return;
+  }
   const key = t.dataset.slider as "tiles_opacity" | "travel_opacity" | "context_opacity" | "volume" | undefined;
   if (!key) return;
   const v = Number(t.value) / 100;
@@ -473,6 +566,7 @@ list.addEventListener("click", (e) => {
       });
     return;
   }
+  if (d.swatch) return void setWebsite(Number(d.swatch), { colour: d.value }).catch(() => {});
   if (d.main) return set({ main: d.main });
   if (d.tile) {
     const hidden = new Set(settings.hidden_tiles ?? []);
@@ -512,6 +606,22 @@ list.addEventListener("click", (e) => {
       return set({ tile_scale: {} });
     case "reset-zoom":
       return set({ context_zoom: 1 });
+    case "restart-update":
+      // Vigil closes, installs and starts again; only an error comes back.
+      delete notes.update;
+      void invoke("restart_to_update")
+        .catch((err) => (notes.update = { cls: "err", text: String(err) }))
+        .finally(() => {
+          void invoke<string | null>("update_waiting").then((v) => (updateReady = v ?? null)).finally(() => draw());
+        });
+      return;
+    case "clear-sites":
+      delete notes["clear-sites"];
+      void invoke<number>("clear_websites")
+        .then((n) => n && (notes["clear-sites"] = { cls: "okmsg", text: "Website sign-ins deleted." }))
+        .catch((err) => (notes["clear-sites"] = { cls: "err", text: String(err) }))
+        .finally(() => draw());
+      return;
     case "clear-trips":
       void invoke<number>("clear_trips")
         .then((n) => n && (notes.clear = { cls: "okmsg", text: `${n} trip${n === 1 ? "" : "s"} deleted.` }))
@@ -625,6 +735,25 @@ list.addEventListener("keydown", (e) => {
     delete notes.mapper_url;
     settings.mapper_url = value;
     patch({ mapper_url: value, ...(value ? {} : { mapper_open: false }) });
+    return stopTyping();
+  }
+  const site = /^site-(url|letters)-(\d)$/.exec(input.dataset.input ?? "");
+  if (site) {
+    if (e.key === "Escape") return stopTyping();
+    if (e.key !== "Enter") return;
+    const key = input.dataset.input!;
+    const index = Number(site[2]);
+    const value = input.value.trim();
+    if (site[1] === "url" && value && !siteHost(value)) {
+      notes[key] = { cls: "err", text: BAD_ADDRESS };
+      return draw(true);
+    }
+    delete notes[key];
+    const fields = site[1] === "url" ? { url: value } : { letters: cleanLetters(value) };
+    void setWebsite(index, fields).catch((err) => {
+      notes[key] = { cls: "err", text: String(err) };
+      draw(true);
+    });
     return stopTyping();
   }
   if (input.dataset.input === "hotkey") {
