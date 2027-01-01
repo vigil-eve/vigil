@@ -42,11 +42,16 @@ Footer: "Arrival briefing · from the logs on every system change".
    - **DANGER:** a counted kill in the last 30 min, or a dangerous non-blue pilot in Local whose
      group killed here in the last 2 h.
    - **ACTIVE:** counted kills in the last 2 h, or dangerous non-blue pilots in Local.
-   - **QUIET:** zKillboard answered and none of the above.
-   - **UNKNOWN:** no answer from zKillboard yet.
-   - zKillboard's kills for the system are asked again after its max-age (1 hour; 2026-12-19). Its
-     CDN gives the same answer until then, so asking sooner would show nothing newer: a kill
-     can reach the threat level up to an hour late. A failure is asked again after 5 minutes.
+   - **QUIET:** zKillboard's system query answered and none of the above.
+   - **UNKNOWN:** no answer from zKillboard yet (a kill from its live feed is enough to show
+     ACTIVE or DANGER before that).
+   - **Kills come from two zKillboard sources** (owner, 2027-01-01), one entry per killmail:
+     - its system query, the last 2 hours, asked again after its max-age (1 hour; 2026-12-19; its
+       CDN gives the same answer until then). A failure is asked again after 5 minutes;
+     - its live feed, R2Z2 (NETWORK.md): a new kill in a system a character is in shows **within
+       seconds of reaching zKillboard**, through the same rules. Kills reach zKillboard a few
+       minutes after they happen (about 4 minutes in the middle when measured, 2027-01-01), so
+       that is how late the threat level is now, instead of up to an hour.
    - A kill counts when a player attacked and not every attacker is on the pilot's side.
    - A Local copy counts when it is from this system and under 15 min old.
 3. **CORPS SEEN HERE · LAST 2 H**: corporations with counted kills here (ticker, name, alliance,

@@ -22,14 +22,23 @@ pub const USER_AGENT: &str = concat!("Vigil/", env!("CARGO_PKG_VERSION"), " (+ht
 
 /// The only hosts Vigil talks to, over https (`*`: any name before the rest). GitHub serves
 /// the updates: github.com sends on to its file servers, on githubusercontent.com.
-pub const HOSTS: [&str; 6] =
-    ["esi.evetech.net", "zkillboard.com", "api.eve-scout.com", "login.eveonline.com", "github.com", "*.githubusercontent.com"];
+/// zKillboard's live feed is on its own name, r2z2.zkillboard.com (not covered by "zkillboard.com").
+pub const HOSTS: [&str; 7] = [
+    "esi.evetech.net",
+    "zkillboard.com",
+    "r2z2.zkillboard.com",
+    "api.eve-scout.com",
+    "login.eveonline.com",
+    "github.com",
+    "*.githubusercontent.com",
+];
 /// The ESI behaviour Vigil was built and tested against (`X-Compatibility-Date`). Before 0.1.3
 /// Vigil sent none, which ESI answers as 2020-01-01. Move it on purpose only, after checking
 /// ESI's changes for every route Vigil asks (docs/design/NETWORK.md).
 pub const ESI_COMPATIBILITY_DATE: &str = "2020-01-01";
 const ESI_HOST: &str = "esi.evetech.net";
 const ZKILL_HOST: &str = "zkillboard.com";
+const R2Z2_HOST: &str = "r2z2.zkillboard.com";
 /// A whole download may take this long.
 const FILE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
@@ -137,6 +146,8 @@ pub struct Request<'a> {
 enum Service {
     Esi,
     Zkill,
+    /// zKillboard's live feed: its own state, never the zKillboard API queue.
+    R2z2,
     Other,
 }
 
@@ -144,6 +155,7 @@ fn service(url: &reqwest::Url) -> Service {
     match url.host_str() {
         Some(ESI_HOST) => Service::Esi,
         Some(ZKILL_HOST) => Service::Zkill,
+        Some(R2Z2_HOST) => Service::R2z2,
         _ => Service::Other,
     }
 }
@@ -192,6 +204,7 @@ impl Request<'_> {
         match which {
             Service::Esi if limits::esi_wait(&url) > 0 => return Err(NoAnswer::Busy),
             Service::Zkill => turn = Some(limits::zkill_turn(self.gap).ok_or(NoAnswer::Busy)?),
+            Service::R2z2 if limits::r2z2_wait() > 0 => return Err(NoAnswer::Busy),
             _ => {}
         }
         // Switched off while waiting for the turn: nothing goes.
@@ -203,6 +216,7 @@ impl Request<'_> {
             match which {
                 Service::Esi => limits::esi_note(&url, &r.esi_headers()),
                 Service::Zkill => turn.iter_mut().for_each(|t| t.answered(r.status, r.header("retry-after"))),
+                Service::R2z2 => limits::r2z2_note(r.status, r.header("retry-after").as_deref()),
                 Service::Other => {}
             }
         }
@@ -356,6 +370,18 @@ mod tests {
             let _ = s.write_all(b"ho");
         });
         assert_eq!(c.get(&url).send_file(Why::Background, 10).err(), Some(NoAnswer::Off));
+    }
+
+    /// zKillboard's live feed is allowed by its own name, and kept apart from the API queue.
+    #[test]
+    fn r2z2_is_allowed_and_is_its_own_service() {
+        let url = |u: &str| reqwest::Url::parse(u).unwrap();
+        assert!(allowed(&url(crate::r2z2::POINTER)) && allowed(&url(&crate::r2z2::file_url(101_000_000))));
+        assert_eq!(service(&url(crate::r2z2::POINTER)), Service::R2z2);
+        assert_eq!(service(&url("https://zkillboard.com/api/kills/solarSystemID/30000142/pastSeconds/7200/")), Service::Zkill);
+        for bad in ["https://r2z2.zkillboard.com.example.com/x.json", "https://eve-kill.com/", "https://other.zkillboard.com/", "http://r2z2.zkillboard.com/ephemeral/1.json"] {
+            assert!(!allowed(&url(bad)), "{bad}");
+        }
     }
 
     #[test]

@@ -8,7 +8,9 @@ with gzip.
 Rules checked on 2026-12-19 against:
 - zKillboard: https://zkillboard.com/api/docs/ and https://zkillboard.com/llms.txt;
 - ESI: developers.eveonline.com (best practices, rate limiting, overview);
-- EVE-Scout: `https://api.eve-scout.com/ui/openapi.yaml`.
+- EVE-Scout: `https://api.eve-scout.com/ui/openapi.yaml`;
+- R2Z2 (zKillboard's live feed): the archives section of https://zkillboard.com/api/api.json and
+  https://zkillboard.com/llms.txt (checked 2027-01-01).
 
 Check them again before changing anything here.
 
@@ -40,6 +42,47 @@ Check them again before changing anything here.
 - **Errors in a 200:** an answer with a JSON `error` field is a failure.
 - API paths end with a slash. zKillboard publishes no thresholds and may change them without
   notice: these limits are kept even when nothing goes wrong.
+
+## R2Z2: zKillboard's live feed
+
+Owner, 2027-01-01. So a kill in a system a character is in reaches the threat level within seconds
+of reaching zKillboard, instead of after the system query's hour (r2z2.rs).
+
+| What | Who asks | How often |
+|---|---|---|
+| `r2z2.zkillboard.com/ephemeral/sequence.json`: the pointer | r2z2.rs | At start without a recent position, when lost, after a long backlog; at most every 5 minutes |
+| `r2z2.zkillboard.com/ephemeral/{sequence}.json`: one kill per file | r2z2.rs | In order, one at a time: 0.2 s apart while catching up; at the live edge, see below |
+
+- **When:** only while an EVE client runs, a character's system is known, Online features is on,
+  and the overlay has not stepped aside for 5 minutes.
+- **Files:** read one, add 1, read the next, 5 a second at most (R2Z2 allows 15). Each holds the
+  ESI killmail and zKillboard's `zkb` (the same record as the system query's), its upload time and
+  sequence number. Measured 2027-01-01: about 720 bytes gzipped, about 20 kills a minute, so some
+  1,500 to 2,500 requests and 2 to 4 MB an hour with the waits and headers. Files are kept at least
+  24 hours.
+- **The live edge (404):** wait 6 s and ask for the **same** number again, ×1.5 each time up to
+  30 s; never skip ahead or go back to the pointer for it.
+- **Start:** from the saved position (`r2z2.json` next to the settings, written every minute, when
+  reading stops and when Vigil quits) if it is under 10 minutes old; else the pointer, once. The
+  pointer lags (it moves every 51 kills and comes from Cloudflare's cache), so a start from it is
+  a minute or three behind and catches up in seconds.
+- **Backlog:** 300 files in a row uploaded more than 10 minutes ago: start again from the pointer
+  instead of catching up.
+- **Lost:** 10 minutes without a new file: the pointer again (at most every 5 minutes), going on
+  from the newer of the two numbers.
+- **Failure** (no answer, or a status other than 200, 404 and 429): 10 s, doubling up to 10 min.
+  A file that cannot be read is skipped.
+- **429 (`temporarily_blocked`):** every R2Z2 request stops for its `Retry-After` or the backoff,
+  whichever is longer: 10 minutes, doubling up to an hour (limits.rs).
+- **Apart from the zKillboard API queue:** another host (`r2z2.zkillboard.com`, its own entry in
+  `online::HOSTS`) and its own state in limits.rs. Reading the feed never waits for, slows or
+  pauses Local, the travel window, route kills or corporation stats, and a block on one does not
+  touch the other.
+- **Filter:** only kills in a system a character is in are kept, in memory, for the threat level's
+  2 hours, one entry per killmail ID (a reprocessed kill under a new number counts once). Every
+  other kill is dropped at once: not stored, not logged.
+- Kills reach zKillboard a few minutes after they happen (about 4 minutes in the middle,
+  measured 2027-01-01); the feed adds seconds on top.
 
 ## ESI
 
@@ -99,5 +142,7 @@ separate page, outside this app's limits.
 
 - `src-tauri/src/online.rs`: the gate, the User-Agent, the compatibility date, and where every
   request passes the limits.
-- `src-tauri/src/limits.rs`: the shared zKillboard queue and the shared ESI state, with their tests.
-- Each caller keeps its own cache times: live.rs, local.rs, presence.rs, evescout.rs.
+- `src-tauri/src/limits.rs`: the shared zKillboard queue, the shared ESI state and R2Z2's block
+  state, with their tests.
+- `src-tauri/src/r2z2.rs`: the live feed's reader (schedule, position, filter).
+- Each caller keeps its own cache times: live.rs, local.rs, presence.rs, evescout.rs, r2z2.rs.

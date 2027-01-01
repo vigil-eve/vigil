@@ -59,6 +59,10 @@ guide and other third-party material below keep their own terms.
 - [EVEShipFit dogma engine](https://github.com/EVEShipFit/dogma-engine) by the EVEShipFit Team:
   shield, armor and hull, and the local reps and capacitor, from a copied fit.
 
+**Inspiration.** Thanks to [EVE-O Preview](https://github.com/Proopai/eve-o-preview) and
+[EVE-X-Preview](https://github.com/g0nzo83/EVE-X-Preview), whose projects inspired Vigil's client
+previews. No code from either project is used in Vigil.
+
 **Game data.** Ship, system and map data comes from CCP's
 [Static Data Export](https://developers.eveonline.com/static-data) and EVE's public
 [ESI service](https://developers.eveonline.com/docs/services/esi/overview/), used under the

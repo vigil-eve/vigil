@@ -5,11 +5,13 @@
 
 use tauri::AppHandle;
 
-const LINKS: [(&str, &str); 18] = [
+const LINKS: [(&str, &str); 20] = [
     ("vigil", "https://github.com/vigil-eve/vigil"),
     ("guide", "https://vigil-eve.github.io/vigil/guide/"),
     ("haruspex", "https://github.com/mogglemoss/haruspex"),
     ("eveshipfit", "https://github.com/EVEShipFit/dogma-engine"),
+    ("eve-o-preview", "https://github.com/Proopai/eve-o-preview"),
+    ("eve-x-preview", "https://github.com/g0nzo83/EVE-X-Preview"),
     ("sde", "https://developers.eveonline.com/static-data"),
     ("esi", "https://developers.eveonline.com/docs/services/esi/overview/"),
     ("dla", "https://developers.eveonline.com/license-agreement"),

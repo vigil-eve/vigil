@@ -10,6 +10,7 @@ Some features ask online services for information:
 
 - ESI, EVE's public data service: the pilot names in a Local list you copy, and public data about systems, corporations and alliances.
 - zKillboard: the IDs of pilots, corporations and systems, for kills and danger ratings.
+- zKillboard's live feed: every new kill in New Eden, of which Vigil keeps only those in your characters' systems. Nothing about you is sent.
 - EVE-Scout: the list of Thera and Turnur connections. Nothing about you is sent.
 - GitHub: the check for new versions of Vigil, and their download. Nothing about you is sent.
 - If you sign a character in (optional): EVE's login, and ESI for where it is, its ship, contacts and routes.

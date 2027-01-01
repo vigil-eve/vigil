@@ -56,6 +56,12 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
+## Inspiration
+
+Thanks to EVE-O Preview (https://github.com/Proopai/eve-o-preview) and EVE-X-Preview
+(https://github.com/g0nzo83/EVE-X-Preview), whose projects inspired Vigil's client previews. No code
+from either project is used in Vigil.
+
 ## Data and services
 
 Vigil uses these projects' data or public services. It is not affiliated with or endorsed by

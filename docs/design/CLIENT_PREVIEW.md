@@ -120,8 +120,8 @@ tile and preview:
 
 ## 5. Settings
 `SETTINGS.md` › 4 · Client Preview: Client previews (off), Dock side (Top), Size (100%), Opacity
-(100%), Zoom on hover (3×), Per-pilot changes (RESET), a half-size live sample, and the box
-"ALWAYS".
+(100%), Zoom on hover (3×), Per-pilot changes (RESET) and a half-size live sample (the ALWAYS
+box was removed, owner, 2027-01-01).
 
 ## What must not change
 The previews only add a picture next to each tile. They read the tile's state to copy its look and

@@ -196,7 +196,6 @@ function previewHtml(): string {
     "</div></div>",
     `<div class="${on ? "" : "dimmed"}">${previewSample()}</div>`,
     "</div>",
-    '<div class="always"><span class="always-h">ALWAYS</span>Click a preview: that client comes to the front. The whole client, never cropped. Windows draws it; Vigil reads nothing and sends nothing.</div>',
   ].join("");
 }
 
@@ -405,6 +404,8 @@ const LICENCES = [
   `<p>${link("haruspex", "Haruspex")} by mogglemoss (Cormorant Fell). D-scan and Local analysis.</p>`,
   `<p>${link("eveshipfit", "EVEShipFit dogma engine")} by the EVEShipFit Team. Shield, armor and hull from a copied fit.</p>`,
   "<p>Their full licence notices are in THIRD_PARTY_NOTICES.md, which comes with Vigil.</p>",
+  '<p class="vh">Inspiration</p>',
+  `<p>Thanks to ${link("eve-o-preview", "EVE-O Preview")} and ${link("eve-x-preview", "EVE-X-Preview")}, whose projects inspired Vigil's client previews. No code from either project is used in Vigil.</p>`,
   '<p class="vh">Game data</p>',
   `<p>Ship, system and map data comes from CCP's ${link("sde", "Static Data Export")} and EVE's public ${link("esi", "ESI service")}. It is used under the ${link("dla", "Developer License Agreement")}. See the Fenris Creations notice.</p>`,
   '<p class="vh">Data and services Vigil uses</p>',

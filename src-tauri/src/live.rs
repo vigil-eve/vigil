@@ -7,6 +7,8 @@
 //! - Threat level (milestone 4 step 1): for each system where one of the pilot's characters
 //!   is, zKillboard's kills of the last 2 hours (full killmails); for the top attacking
 //!   corporations, zKillboard corporation stats and ESI names and tickers.
+//!   Kills from zKillboard's live feed (r2z2.rs) in those systems join the list, one entry per
+//!   killmail ID, so a new kill shows within seconds of reaching zKillboard.
 //!
 //! Every zKillboard answer is kept for its `Cache-Control: max-age` (1 hour when absent, never
 //! less than 10 minutes): zKillboard's CDN gives the same answer until then. ESI names follow
@@ -116,6 +118,28 @@ struct Here {
     kills: Option<Vec<threat::Kill>>,
     failed: bool,
     next: i64,
+    /// Kills from zKillboard's live feed (r2z2.rs), by killmail ID: a kill sent again under a new
+    /// sequence number counts once. Only for systems the pilot is in; forgotten on leaving.
+    live: BTreeMap<u64, threat::Kill>,
+    /// zKillboard's list plus the live kills not in it (empty while there are no live kills).
+    merged: Vec<threat::Kill>,
+}
+
+impl Here {
+    /// Drops live kills older than the threat level's 2 hours and rebuilds the merged list: one
+    /// entry per killmail ID.
+    fn merge(&mut self, now: i64) {
+        self.live.retain(|_, k| k.time > now - threat::WINDOW);
+        self.merged.clear();
+        if self.live.is_empty() {
+            return;
+        }
+        let mut all = self.kills.clone().unwrap_or_default();
+        let known: std::collections::HashSet<u64> = all.iter().map(|k| k.id).collect();
+        all.extend(self.live.values().filter(|k| !known.contains(&k.id)).cloned());
+        all.sort_by_key(|k| std::cmp::Reverse((k.time, k.id)));
+        self.merged = all;
+    }
 }
 
 /// The parts of an answer that matter.
@@ -248,13 +272,26 @@ impl Live {
         self.alliances = alliances.into_iter().collect();
     }
 
-    /// A system's kills of the last 2 hours, for the threat level.
+    /// A system's kills of the last 2 hours, for the threat level: zKillboard's list with the live
+    /// feed's kills added. Live kills alone are enough to show (they can only raise the level);
+    /// QUIET still needs zKillboard's answer.
     pub fn here_kills(&self, id: u32) -> threat::Kills<'_> {
         match self.here.get(&id) {
+            Some(h) if !h.merged.is_empty() => threat::Kills::List(&h.merged),
             Some(Here { kills: Some(k), .. }) => threat::Kills::List(k),
             Some(Here { failed: true, .. }) => threat::Kills::Failed,
             _ => threat::Kills::Waiting,
         }
+    }
+
+    /// A kill from zKillboard's live feed (r2z2.rs) in `system`. Kept only while a character is
+    /// there; false (dropped) otherwise.
+    pub fn add_live_kill(&mut self, system: u32, kill: threat::Kill, now: i64) -> bool {
+        let Some(h) = self.here.get_mut(&system) else { return false };
+        h.live.insert(kill.id, kill);
+        h.merge(now);
+        self.changed = true;
+        true
     }
 
     /// The systems the pilot's characters are in.
@@ -332,6 +369,7 @@ impl Live {
                         h.kills = Some(kills);
                         h.failed = false;
                         h.next = now + zkill_keep(a);
+                        h.merge(now);
                     }
                     _ => {
                         h.failed = h.kills.is_none();
@@ -633,6 +671,40 @@ mod tests {
         assert_eq!(l.here[&30000142].next, T0 + HOUR + RETRY);
         // Leaving the system forgets it.
         l.want_here([]);
+        assert!(matches!(l.here_kills(30000142), threat::Kills::Waiting));
+    }
+
+    /// zKillboard's live feed adds to the hourly list: one entry per killmail, old ones dropped.
+    #[test]
+    fn live_kills_join_zkillboards_list_once() {
+        let kill = |id: u64, time: i64| threat::Kill {
+            id,
+            time,
+            victim_ship: Some(670),
+            attackers: vec![threat::Attacker { character: Some(90000001), corp: Some(98000001), alliance: None }],
+            npc: false,
+            location: None,
+        };
+        let mut l = Live::default();
+        l.want_here([30000142]);
+        assert!(!l.add_live_kill(30000144, kill(7, T0), T0), "not where a character is: dropped");
+        assert!(l.add_live_kill(30000142, kill(6, T0 - 5 * MINUTE), T0));
+        let threat::Kills::List(k) = l.here_kills(30000142) else { panic!("a live kill shows before zKillboard answers") };
+        assert_eq!(k.len(), 1);
+        // zKillboard's hour arrives with the same killmail 5 and another one.
+        l.apply(Job::ZkillHere(30000142), T0, &answer(200, KILLS_HERE));
+        let threat::Kills::List(k) = l.here_kills(30000142) else { panic!() };
+        assert_eq!(k.iter().map(|k| k.id).collect::<Vec<_>>(), [6, 5], "zKillboard's kill 5 plus the live kill 6");
+        l.add_live_kill(30000142, kill(5, T0 - 10 * MINUTE), T0);
+        let threat::Kills::List(k) = l.here_kills(30000142) else { panic!() };
+        assert_eq!(k.len(), 2, "kill 5 from both sources counts once");
+        // Two hours on, the live kill has aged out.
+        l.add_live_kill(30000142, kill(8, T0 + 2 * HOUR), T0 + 2 * HOUR);
+        let threat::Kills::List(k) = l.here_kills(30000142) else { panic!() };
+        assert!(!k.iter().any(|k| k.id == 6));
+        // Leaving the system forgets them.
+        l.want_here([]);
+        l.want_here([30000142]);
         assert!(matches!(l.here_kills(30000142), threat::Kills::Waiting));
     }
 

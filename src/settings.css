@@ -163,5 +163,3 @@ body.locked #grip { display: none; }
 .pv-sample { position: relative; flex: none; margin: 14px 4px 10px; }
 .pv-sample .s-tile, .pv-sample .s-frame { position: absolute; box-sizing: border-box; border: 1px solid #2f7a52; background: rgba(10, 16, 20, 0.6); }
 .pv-sample .s-pic { position: absolute; inset: 1px; border-radius: 1px; background: linear-gradient(135deg, #1d3a52, #0c1822 60%, #24384a); }
-.always { margin: 8px 0 4px; padding: 8px 10px; border: 1px solid #2a383d; border-radius: 4px; color: #a9b8bc; font-size: 11px; line-height: 15px; }
-.always-h { display: inline-block; margin-right: 8px; padding: 0 4px; border: 1px solid #3fc6d8; border-radius: 2px; color: #3fc6d8; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; line-height: 12px; }

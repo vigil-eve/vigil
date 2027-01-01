@@ -57,7 +57,8 @@ boards and this file differ, **this file wins**.
      - the nearest report;
      - the hover gives the details;
    - the **threat level** of the system: QUIET green, ACTIVE amber, DANGER red; nothing while
-     unknown. QUIET reads **SYSTEM** over **QUIET** in two small lines, QUIET set larger to the
+     unknown. Its kills come from zKillboard's hourly system query and its live feed (CONTEXT.md,
+     THREAT): a new kill shows within seconds of reaching zKillboard. QUIET reads **SYSTEM** over **QUIET** in two small lines, QUIET set larger to the
      same width as SYSTEM, without making the line taller (owner, 2026-12-14).
      While an INTEL tag shows, QUIET is not shown, so the name keeps its room (an alt tile's
      name line holds little); ACTIVE and DANGER always show (owner, 2026-12-17).

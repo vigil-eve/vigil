@@ -48,6 +48,7 @@ and contact address. Like any website, each service sees your IP address.
 | **zKillboard**, `zkillboard.com` | The IDs of systems your characters are in, wormhole systems on your path, and systems on your route with recent kills | While Vigil runs, every 5 minutes or more |
 | | The IDs of the first 50 pilots in a Local list you copy, never your own characters nor pilots in your corporations or alliances | When you copy Local |
 | | The IDs of corporations with recent kills where you are | When they appear in the threat level |
+| **zKillboard's live feed**, `r2z2.zkillboard.com` | Nothing about you: Vigil downloads zKillboard's public feed of every kill in New Eden, one small file at a time, and keeps only the kills in systems your characters are in (in memory, for 2 hours); every other kill is dropped at once. It remembers its place in the feed in `r2z2.json`, next to the settings | While an EVE client runs and your characters' systems are known; stops when every client closes or the overlay has stepped aside for 5 minutes |
 | **EVE-Scout**, `api.eve-scout.com` | Nothing about you: it gives the list of Thera and Turnur connections | Every 5 minutes while a destination is set |
 | **GitHub**, `github.com` and `*.githubusercontent.com` | Nothing about you: Vigil fetches the number of the newest version, and downloads it if it is newer | At start-up and every 4 hours |
 

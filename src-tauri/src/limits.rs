@@ -11,6 +11,9 @@
 //!   pauses all of ESI until the error window resets. A 429 pauses its rate-limit group for its
 //!   Retry-After (all of ESI when the group is not known). A group with few tokens left is
 //!   slowed to the pace its bucket refills at.
+//! - R2Z2, zKillboard's live feed (r2z2.zkillboard.com): its own state, apart from the zKillboard
+//!   API queue. A 429 stops every R2Z2 request for its Retry-After or a backoff from 10 minutes up
+//!   to an hour. Its pacing (one file at a time, the waits at the live edge) is in r2z2.rs.
 //!
 //! The state is plain data (`Zkill`, `Esi`), tested with given times; the shared instances and
 //! the waiting live at the bottom.
@@ -70,6 +73,45 @@ impl Zkill {
         self.busy = false;
         if status == 429 {
             self.pause = self.pause.max(now + retry_after(retry) * 1000);
+        }
+    }
+}
+
+// ---- R2Z2 (zKillboard's live feed) ---------------------------------------------------------------
+
+/// A 429 from R2Z2 with no Retry-After, the first time: later ones double, up to `R2Z2_BLOCK_LAST`.
+pub const R2Z2_BLOCK_FIRST: i64 = 10 * 60_000;
+pub const R2Z2_BLOCK_LAST: i64 = 60 * 60_000;
+
+/// R2Z2 (r2z2.zkillboard.com) is its own service with its own state: a block there stops every
+/// R2Z2 request and never touches the zKillboard API queue above (docs/design/NETWORK.md).
+#[derive(Debug, Default)]
+pub struct R2z2 {
+    /// Nothing before this time (a 429).
+    pause: i64,
+    /// 429s in a row.
+    blocks: u32,
+}
+
+impl R2z2 {
+    /// How long (ms) before any R2Z2 request may go; 0: now.
+    pub fn wait(&self, now: i64) -> i64 {
+        (self.pause - now).max(0)
+    }
+
+    /// An answer came (`status` 0: none). A 429 (zKillboard: `temporarily_blocked`) stops all of
+    /// R2Z2 for its Retry-After or the backoff, whichever is longer: 10 minutes, doubling each
+    /// time, up to an hour. Any other answer ends the run of blocks.
+    pub fn done(&mut self, now: i64, status: u16, retry: Option<&str>) {
+        match status {
+            429 => {
+                let backoff = (R2Z2_BLOCK_FIRST << self.blocks.min(8)).min(R2Z2_BLOCK_LAST);
+                let asked = retry.and_then(|v| v.trim().parse::<i64>().ok()).filter(|&s| s >= 0).map_or(0, |s| s * 1000);
+                self.pause = self.pause.max(now + backoff.max(asked));
+                self.blocks += 1;
+            }
+            0 => {}
+            _ => self.blocks = 0,
         }
     }
 }
@@ -174,6 +216,18 @@ impl Esi {
 
 static ZKILL: LazyLock<(Mutex<Zkill>, Condvar)> = LazyLock::new(|| (Mutex::new(Zkill::default()), Condvar::new()));
 static ESI: LazyLock<Mutex<Esi>> = LazyLock::new(|| Mutex::new(Esi::default()));
+static R2Z2: LazyLock<Mutex<R2z2>> = LazyLock::new(|| Mutex::new(R2z2::default()));
+
+/// How long (ms) before an R2Z2 request may go; 0: now.
+pub fn r2z2_wait() -> i64 {
+    R2Z2.lock().map_or(0, |r| r.wait(now_ms()))
+}
+
+pub fn r2z2_note(status: u16, retry: Option<&str>) {
+    if let Ok(mut r) = R2Z2.lock() {
+        r.done(now_ms(), status, retry);
+    }
+}
 
 pub fn now_ms() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
@@ -307,6 +361,32 @@ mod tests {
             .collect();
         threads.into_iter().for_each(|t| t.join().unwrap());
         assert_eq!(most.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn an_r2z2_block_stops_r2z2_only_and_backs_off() {
+        let mut r = R2z2::default();
+        let mut z = Zkill::default();
+        r.done(T0, 429, None);
+        assert_eq!(r.wait(T0), R2Z2_BLOCK_FIRST, "10 minutes without Retry-After");
+        assert_eq!(z.wait(T0, 0), 0, "the zKillboard API queue is not touched");
+        assert!(z.start(T0, 0));
+        r.done(T0 + R2Z2_BLOCK_FIRST, 429, None);
+        assert_eq!(r.wait(T0 + R2Z2_BLOCK_FIRST), 2 * R2Z2_BLOCK_FIRST, "then longer");
+        r.done(T0, 429, Some("7200"));
+        assert_eq!(r.wait(T0), 7_200_000, "a longer Retry-After is honoured");
+        let mut r = R2z2::default();
+        for _ in 0..10 {
+            r.done(T0, 429, Some("5"));
+        }
+        assert_eq!(r.wait(T0), R2Z2_BLOCK_LAST, "at most an hour of backoff, never a 5 s retry loop");
+        let mut r = R2z2::default();
+        r.done(T0, 429, None);
+        r.done(T0 + R2Z2_BLOCK_FIRST, 200, None);
+        r.done(T0 + R2Z2_BLOCK_FIRST, 429, None);
+        assert_eq!(r.wait(T0 + R2Z2_BLOCK_FIRST), R2Z2_BLOCK_FIRST, "a good answer ends the run of blocks");
+        r.done(T0 + R2Z2_BLOCK_FIRST, 404, None);
+        assert_eq!(r.wait(T0 + R2Z2_BLOCK_FIRST), R2Z2_BLOCK_FIRST, "a later 404 does not shorten the pause");
     }
 
     #[test]

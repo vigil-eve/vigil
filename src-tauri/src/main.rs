@@ -24,6 +24,7 @@ mod mapper;
 mod online;
 mod presence;
 mod preview;
+mod r2z2;
 mod safety;
 mod threat_view;
 mod settings;
@@ -196,6 +197,11 @@ fn start_overlay(app: AppHandle, state: State<'_, AppState>) -> Result<(), Strin
     start_presence(&app, &state);
     start_threat(&app);
     live::run(state.live.clone(), app.clone());
+    // zKillboard's live feed (r2z2.rs): its position is kept next to the settings.
+    if let Some(dir) = state.settings_path.parent() {
+        let asks = app.clone();
+        r2z2::run(state.live.clone(), dir.join("r2z2.json"), move || asks.state::<AppState>().aside.load(Ordering::SeqCst));
+    }
     let (wants, tells) = (app.clone(), app.clone());
     evescout::run(
         state.scout.clone(),
@@ -1644,6 +1650,12 @@ fn main() {
             preview::preview_zoom,
             preview::preview_sizes
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Vigil");
+        .build(tauri::generate_context!())
+        .expect("error while running Vigil")
+        .run(|_, event| {
+            // zKillboard's live feed goes on from here next time ("persist your sequence").
+            if let tauri::RunEvent::Exit = event {
+                r2z2::save_on_quit();
+            }
+        });
 }
